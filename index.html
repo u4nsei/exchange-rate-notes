@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f5fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>환율 모형 오답노트</title>
+<script>document.documentElement.className += " js";</script>
+<style>
+  :root{
+    --bg:#f2f5fa;
+    --card:#ffffff;
+    --ink:#1b2233;
+    --sub:#5d6884;
+    --line:#e4e9f3;
+    --brand:#4b62e0;
+    --brand-soft:#eef1fe;
+    --ok:#0e9f6e;
+    --ok-soft:#e6f7ef;
+    --no:#dd2626;
+    --no-soft:#fdeceb;
+    --warn:#a1620a;
+    --warn-soft:#fff8e8;
+    --shadow:0 1px 2px rgba(21,32,66,.05), 0 6px 18px rgba(21,32,66,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1320;
+      --card:#171d2c;
+      --ink:#e9edf7;
+      --sub:#9aa6c2;
+      --line:#262d42;
+      --brand:#93a4ff;
+      --brand-soft:#1e2542;
+      --ok:#5ade9e;
+      --ok-soft:#12291f;
+      --no:#ff8080;
+      --no-soft:#2c1719;
+      --warn:#f5c06a;
+      --warn-soft:#2a2213;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 20px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    padding:0 env(safe-area-inset-right) calc(28px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    word-break:keep-all;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px;}
+
+  header.top{padding:22px 0 12px;}
+  .kicker{
+    display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;
+    color:var(--brand);background:var(--brand-soft);
+    padding:4px 10px;border-radius:999px;
+  }
+  h1{font-size:24px;line-height:1.3;margin:10px 0 4px;letter-spacing:-.02em;}
+  .sub{font-size:13px;color:var(--sub);margin:0;}
+
+  .toolbar{
+    position:sticky;top:0;z-index:20;
+    margin:0 -14px 14px;padding:8px 14px;
+    background:var(--bg);
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter:saturate(180%) blur(12px);
+    backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .row + .row{margin-top:6px;}
+  .chip{
+    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--sub);
+    font:inherit;font-size:14px;font-weight:600;line-height:1;
+    padding:8px 12px;border-radius:999px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .chip .n{font-size:12px;opacity:.8;font-variant-numeric:tabular-nums;}
+  .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .chip.pin-chip[aria-pressed="true"]{background:#e2703a;border-color:#e2703a;}
+  .btn-all{
+    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font:inherit;font-size:14px;font-weight:700;line-height:1;
+    padding:10px 14px;border-radius:12px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;width:100%;
+    justify-content:center;
+  }
+  .btn-all:active{transform:scale(.99);}
+  .stat{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;margin-left:auto;}
+  .stat b{color:var(--ok);font-weight:700;}
+  .stat i{color:var(--no);font-style:normal;font-weight:700;}
+
+  details.cheat{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden;
+  }
+  details.cheat > summary{
+    list-style:none;cursor:pointer;padding:15px 16px;
+    display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;
+  }
+  details.cheat > summary::-webkit-details-marker{display:none;}
+  details.cheat > summary .arw{margin-left:auto;color:var(--sub);font-size:11px;transition:transform .2s;}
+  details.cheat[open] > summary .arw{transform:rotate(180deg);}
+  .cheat-body{padding:0 16px 16px;border-top:1px solid var(--line);}
+  .cheat-body h3{font-size:13px;color:var(--brand);letter-spacing:.02em;margin:16px 0 8px;}
+  .cmp{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .cmp .ch{display:grid;grid-template-columns:72px 1fr 1fr;font-size:12.5px;line-height:1.5;}
+  .cmp .ch > div{padding:9px 8px;border-bottom:1px solid var(--line);}
+  .cmp .ch:last-child > div{border-bottom:0;}
+  .cmp .hd{background:var(--brand-soft);font-weight:800;font-size:12px;}
+  .cmp .k{color:var(--sub);font-weight:700;background:var(--brand-soft);background:color-mix(in srgb, var(--line) 40%, transparent);}
+  .cmp .hd.k{background:var(--brand-soft);}
+  .rule{display:flex;gap:9px;font-size:14px;line-height:1.6;padding:9px 0;border-bottom:1px dashed var(--line);}
+  .rule:last-of-type{border-bottom:0;}
+  .rule .mk{
+    flex:0 0 auto;width:20px;height:20px;border-radius:6px;
+    background:var(--brand-soft);color:var(--brand);
+    font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:3px;
+  }
+  .rule b{color:var(--brand);}
+  .note{font-size:12.5px;color:var(--sub);margin:10px 0 0;}
+
+  .list{display:flex;flex-direction:column;gap:14px;}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:15px 15px 14px;
+  }
+  .card.off{display:none;}
+  .card.pinned{border-color:#f0b48c;}
+  .chead{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+  .badge{
+    flex:0 0 auto;min-width:38px;height:30px;padding:0 8px;border-radius:9px;
+    background:var(--brand);color:#fff;font-weight:800;font-size:15px;
+    display:grid;place-items:center;font-variant-numeric:tabular-nums;
+  }
+  .tag{
+    font-size:11.5px;font-weight:700;color:var(--sub);
+    background:var(--bg);background:color-mix(in srgb, var(--line) 55%, transparent);
+    padding:4px 8px;border-radius:6px;
+  }
+  .pin{
+    margin-left:auto;appearance:none;border:1px solid var(--line);background:transparent;color:var(--sub);
+    font:inherit;font-size:12.5px;font-weight:700;line-height:1;
+    padding:8px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  }
+  .pin[aria-pressed="true"]{background:#fff1e6;border-color:#f0b48c;color:#c2540f;}
+  @media (prefers-color-scheme: dark){
+    .pin[aria-pressed="true"]{background:#2c1f16;border-color:#8a5a33;color:#f7b47c;}
+  }
+  .stem{font-size:15px;margin:0 0 11px;font-weight:600;line-height:1.62;}
+  .box{
+    background:var(--brand-soft);
+    background:color-mix(in srgb, var(--brand-soft) 55%, var(--card));
+    border:1px solid var(--line);
+    border-color:color-mix(in srgb, var(--brand) 18%, var(--line));
+    border-radius:12px;padding:11px 12px;margin:0 0 12px;
+    font-size:14px;line-height:1.7;
+  }
+  .box .bh{
+    display:block;font-size:11.5px;font-weight:800;color:var(--brand);
+    letter-spacing:.06em;margin-bottom:5px;
+  }
+  .box p{margin:0;}
+  .box .flow div{margin:0;}
+  .box .flow div + div{margin-top:5px;}
+  .cap{font-size:12px;color:var(--sub);margin:-6px 0 10px;}
+
+  .choices{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+  .choice{
+    width:100%;appearance:none;text-align:left;font:inherit;
+    display:flex;gap:9px;align-items:flex-start;
+    background:var(--bg);border:1px solid var(--line);border-radius:11px;
+    padding:11px 12px;min-height:44px;cursor:pointer;color:var(--ink);
+    font-size:14.2px;line-height:1.6;
+    transition:background .12s, border-color .12s;
+  }
+  .choice .num{
+    flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+    border:1.4px solid var(--sub);color:var(--sub);
+    font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:2px;
+  }
+  .choice:active{background:var(--brand-soft);}
+  .choice.ok{background:var(--ok-soft);border-color:var(--ok);}
+  .choice.ok .num{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .choice.no{background:var(--no-soft);border-color:var(--no);}
+  .choice.no .num{background:var(--no);border-color:var(--no);color:#fff;}
+  .choice[disabled]{cursor:default;}
+  .choice .mark{margin-left:auto;font-size:12.5px;font-weight:800;flex:0 0 auto;padding-top:1px;}
+  .choice.ok .mark{color:var(--ok);}
+  .choice.no .mark{color:var(--no);}
+
+  .ans{
+    margin-top:12px;border-radius:12px;overflow:hidden;
+    border:1px solid var(--line);
+    border-color:color-mix(in srgb, var(--brand) 22%, var(--line));
+  }
+  .ans[hidden]{display:none;}
+  html.js .ans{display:none;}
+  html.js .ans.open{display:block;}
+  .ansTop{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:9px 12px;background:var(--brand-soft);
+    font-size:13.5px;font-weight:800;color:var(--brand);
+  }
+  .ansTop .big{font-size:16px;}
+  .ansBody{padding:11px 12px 12px;font-size:14px;line-height:1.7;}
+  .ansBody p{margin:0;}
+  .ansBody .part + .part{margin-top:10px;}
+  .lbl{
+    display:block;font-size:11.5px;font-weight:800;color:var(--sub);
+    letter-spacing:.05em;margin:0 0 3px;
+  }
+  .trap{
+    margin-top:10px;background:var(--warn-soft);
+    border:1px solid var(--line);
+    border-color:color-mix(in srgb, var(--warn) 30%, var(--line));
+    border-radius:10px;padding:9px 11px;font-size:13.5px;line-height:1.6;color:var(--warn);
+  }
+  .trap b{font-weight:800;}
+  .ansBottom{display:flex;gap:8px;padding:0 12px 12px;}
+
+  .toggle{
+    width:100%;appearance:none;margin-top:11px;
+    border:1px dashed var(--line);
+    border-color:color-mix(in srgb, var(--brand) 45%, var(--line));
+    background:transparent;color:var(--brand);
+    font:inherit;font-size:13.5px;font-weight:800;line-height:1;
+    padding:12px;border-radius:11px;cursor:pointer;
+  }
+  .toggle:active{background:var(--brand-soft);}
+  .mini{
+    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--sub);
+    font:inherit;font-size:12.5px;font-weight:700;line-height:1;
+    padding:9px 12px;border-radius:9px;cursor:pointer;
+  }
+
+  .empty{
+    display:none;text-align:center;color:var(--sub);font-size:14px;line-height:1.7;
+    background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px 18px;
+  }
+  .empty.show{display:block;}
+  .nojs{
+    display:block;margin:0 0 12px;padding:9px 12px;border-radius:10px;
+    background:var(--warn-soft);color:var(--warn);font-size:12.5px;line-height:1.6;
+  }
+  footer{margin-top:22px;text-align:center;font-size:12px;color:var(--sub);line-height:1.9;}
+  footer button{
+    appearance:none;background:none;border:0;color:var(--sub);
+    font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="kicker">기본 문제 · 환율 모형과 작동 원리</span>
+    <h1>환율 모형 오답노트</h1>
+    <p class="sub">틀린 8문항 · 선지를 눌러 바로 채점할 수 있어요</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="row">
+      <button class="chip" id="f-all" type="button" aria-pressed="true">전체 <span class="n">8</span></button>
+      <button class="chip pin-chip" id="f-pin" type="button" aria-pressed="false">헷갈린 문제만 <span class="n" id="pinCount">0</span></button>
+      <span class="stat" id="stat">정답 <b>0</b> · 오답 <i>0</i></span>
+    </div>
+    <div class="row">
+      <button class="btn-all" id="btnAll" type="button">정답·해설 모두 보기</button>
+    </div>
+  </div>
+
+  <details class="cheat">
+    <summary>🧭 먼델-플레밍 vs 통화주의 한눈에 요약<span class="arw">▼</span></summary>
+    <div class="cheat-body">
+      <div class="cmp">
+        <div class="ch hd"><div class="k">구분</div><div>먼델-플레밍 (유량 접근법)</div><div>통화주의 (자산 시장 접근법)</div></div>
+        <div class="ch"><div class="k">환율 결정</div><div>국제 수지(경상+자본)의 흐름이 균형을 이루는 수준</div><div>두 나라 통화 표시 자산의 상대적 수요</div></div>
+        <div class="ch"><div class="k">핵심 변수</div><div>소득 · 이자율 · 수출입 · 자본 이동성</div><div>화폐 수요 · 자산 구성</div></div>
+        <div class="ch"><div class="k">전제</div><div>가격 경직, 총생산은 수요가 결정, 변동 환율제</div><div>변동 환율제, 거래 규모는 수출입보다 훨씬 큼</div></div>
+        <div class="ch"><div class="k">소득 ↑이면</div><div>수입 ↑ → 경상 수지 적자 → 환율 <b>↑</b></div><div>화폐 수요 ↑ → 자국 통화 가치 ↑ → 환율 <b>↓</b></div></div>
+      </div>
+
+      <h3>한 줄 규칙</h3>
+      <div class="rule"><span class="mk">1</span><div><b>통화량 ↑ → 환율 ↑.</b> 이자율 ↓ → 자본 유출. 자본 이동성이 높으면 상승 폭이 크고, 낮으면 폭이 작을 뿐 <b>방향은 언제나 상승</b>.</div></div>
+      <div class="rule"><span class="mk">2</span><div><b>재정 지출 ↑은 자본 이동성에 따라 방향이 갈린다.</b> 높으면 자본 유입이 경상 적자를 덮어 환율 ↓, 낮으면 유입이 적어 경상 적자가 남아 환율 ↑.</div></div>
+      <div class="rule"><span class="mk">3</span><div><b>환율 ↑ = 자국 통화 가치 ↓ = 수출 유리.</b> 환율이 올라 수출이 늘면 줄어드는 것은 <b>경상 수지 적자</b>이고, 자본 수지 흑자가 아니다.</div></div>
+      <div class="rule"><span class="mk">4</span><div><b>두 모형 모두 변동 환율제를 전제.</b> 예측이 갈리는 까닭은 환율 제도가 아니라 환율을 결정한다고 보는 논리(모형)가 달라서.</div></div>
+      <p class="note">모형은 논리가 맞아야 할 뿐 아니라 현실 경제를 설명해야 선택된다. 내적 정합성만으로는 부족.</p>
+    </div>
+  </details>
+
+  <p class="nojs" id="nojs">지금은 자바스크립트가 꺼진 상태라 정답·해설이 모두 펼쳐져 있어요. 문제와 해설은 그대로 볼 수 있습니다.</p>
+
+  <main class="list" id="list">
+<article class="card" data-no="24" data-answer="3"><div class="chead"><span class="badge">24</span><span class="tag">먼델-플레밍</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">먼델-플레밍 모형에 대한 설명으로 적절하지 않은 것은?</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">유량 접근법에서 자주 이용되는 모형으로, 국제 수지가 균형을 이루는 수준에서 적정 환율이 결정된다고 본다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">경상 수지 적자와 자본 수지 흑자가 함께 나타날 때 국제 수지의 방향은 두 수지의 상대적 규모에 달려 있다고 본다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">환율 상승이 수출을 늘려 경상 수지 적자를 줄여 가는 과정을 통해 국제 수지가 균형을 회복한다고 본다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">통화량 증가가 환율에 미치는 효과는 자본 이동성이 높은 국가와 낮은 국가에서 서로 반대 방향으로 나타난다고 본다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">가격이 경직적이라고 가정하므로 한 경제의 총생산이 전적으로 수요 요인에 의해 결정된다고 본다.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">④</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>통화량이 늘면 자본 이동성이 높든 낮든 환율은 같은 방향(상승)으로 움직이고, 상승 폭만 달라진다.</p></div><div class="part"><span class="lbl">해설</span><p>통화량 ↑ → 이자율 ↓ → 자본 이동성이 높은 나라는 자본이 빠져나가 자본 수지 적자가 되고, 낮은 나라는 유출은 적지만 수입 물가·경상 수지 경로로 역시 환율이 오른다. 갈리는 것은 방향이 아니라 폭이다.</p></div><div class="trap"><b>조심!</b> ‘자본 이동성에 따라 방향이 갈린다’는 말이 그럴듯하게 들리지만, 방향은 같고 크기만 다르다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
+<article class="card" data-no="25" data-answer="2"><div class="chead"><span class="badge">25</span><span class="tag">먼델-플레밍 · 구조도</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">〈보기〉는 ㉡에서 환율이 상승하기까지의 과정을 먼델-플레밍 모형에 따라 정리한 것이다. (가)~(다)에 들어갈 말을 바르게 짝지은 것은?</p><div class="box"><span class="bh">보기</span><div class="flow"><div>소득 증가 → 수입재에 대한 추가 수요 → 수입 증가 → 경상 수지 (가) ↓</div><div>소득 증가 → 화폐 수요 증가 → 국내 이자율 (나) → 외국 자본 유입 → 자본 수지 흑자</div><div>자본 이동성이 (다) 경우 : 외국 통화의 유출량이 유입량을 상회 → 자국 통화 가치 하락 → 환율 상승</div></div></div><p class="cap">선지는 (가) · (나) · (다) 순서</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">적자 · 하락 · 높은</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">흑자 · 상승 · 낮은</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">적자 · 상승 · 낮은</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">적자 · 상승 · 높은</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">흑자 · 하락 · 낮은</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">③</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>경상 수지 적자(유출)가 자본 수지 흑자(유입)보다 커야 환율이 오르므로, 외국 자본이 조금만 들어오는 ‘자본 이동성이 낮은’ 나라다.</p></div><div class="part"><span class="lbl">해설</span><p>소득 ↑ → 수입 ↑ → 경상 수지는 적자(가). 소득 ↑ → 화폐 수요 ↑ → 이자율 상승(나) → 외국 자본 유입 → 자본 수지 흑자. 자본 이동성이 높으면 유입이 커서 적자를 덮지만, 낮으면(다) 유출량이 유입량보다 많아 환율이 상승한다.</p></div><div class="trap"><b>조심!</b> (나)는 ‘이자율 상승’이다. 소득이 늘면 화폐 수요가 늘어 이자율이 오른다 — 통화량 증가(이자율 하락)와 헷갈리지 말 것.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
+<article class="card" data-no="26" data-answer="4"><div class="chead"><span class="badge">26</span><span class="tag">먼델-플레밍 · 상황 적용</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글의 먼델-플레밍 모형에 따라 〈보기〉의 상황을 이해한 내용으로 적절하지 않은 것은?</p><div class="box"><span class="bh">보기</span><p>갑국과 을국은 모두 경상 수지와 자본 수지가 0인 상태에서 재정 지출을 확대하여 소득이 증가하였다. 갑국은 외국 자본이 매우 자유롭게 드나드는 나라고, 을국은 외국 자본의 이동이 크게 제한된 나라이다.</p></div><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">갑국과 을국 모두 수입재에 대한 수요가 늘어 경상 수지는 적자가 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">갑국과 을국 모두 국내 이자율이 올라 이자율 수익에 민감한 자본이 유입된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">갑국은 자본 수지 흑자 규모가 경상 수지 적자 규모를 상회하여 국제 수지가 흑자가 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">을국은 경상 수지 적자에 따른 외국 통화의 유출량이 자본 수지 흑자에 따른 유입량보다 많아 환율이 상승한다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">을국에서는 환율 상승으로 수출이 늘어 자본 수지 흑자가 축소되면서 국제 수지가 균형을 회복한다.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">⑤</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>환율이 올라 수출이 늘면 줄어드는 것은 ‘경상 수지 적자’다. 자본 수지 흑자가 줄어드는 게 아니다.</p></div><div class="part"><span class="lbl">해설</span><p>을국(자본 이동성 낮음)은 재정 확대 → 소득 ↑ → 경상 수지 적자, 자본 유입은 적어 유출량 &gt; 유입량 → 환율 상승. 이때 환율 상승으로 수출이 늘어 줄어드는 것은 경상 수지 적자이며, 국제 수지는 그 경로로 균형을 되찾는다.</p></div><div class="trap"><b>조심!</b> ⑤는 주체를 바꿔치기했다. ‘적자 축소’의 대상은 경상 수지다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
+<article class="card" data-no="30" data-answer="4"><div class="chead"><span class="badge">30</span><span class="tag">두 모형 비교</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글을 바탕으로 〈보기〉를 이해한 내용으로 적절하지 않은 것은?</p><div class="box"><span class="bh">보기</span><p>최근 A국의 소득이 크게 증가하였다. 이에 대해 경제학자 갑은 A국의 환율이 상승할 것이라고 예측하였고, 경제학자 을은 A국의 환율이 하락할 것이라고 예측하였다. 갑은 먼델-플레밍 모형에, 을은 통화주의 모형에 기대어 판단하였다.</p></div><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">갑은 A국의 소득 증가가 생산성 증가가 아니라 수요 증가에 의한 것이라고 보았을 것이다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">갑은 늘어난 수요를 채우기 위한 수입 증가로 A국의 경상 수지가 적자를 보일 것이라고 판단하였을 것이다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">을은 A국의 소득 증가가 기술 혁신과 같은 공급 요인의 개선에서 비롯되었다고 보았을 것이다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">을은 A국 통화 표시 자산에 대한 수요가 외국 통화 표시 자산에 비해 상대적으로 커질 것이라고 보았을 것이다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">갑과 을의 예측이 갈린 것은 두 사람이 서로 다른 환율 제도를 가정하였기 때문이다.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">⑤</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>먼델-플레밍과 통화주의 모형은 둘 다 변동 환율제를 전제로 한다. 예측이 갈린 것은 환율 제도 때문이 아니라 모형(논리)이 달라서다.</p></div><div class="part"><span class="lbl">해설</span><p>갑(먼델-플레밍): 소득 ↑는 수요 ↑ → 수입 ↑ → 경상 수지 적자 → 환율 ↑. 을(통화주의): 소득 ↑ → 화폐 수요 ↑ → 자국 통화 표시 자산 수요 ↑ → 자국 통화 가치 ↑ → 환율 ↓. 두 사람의 전제는 같고 결론만 다르다.</p></div><div class="trap"><b>조심!</b> ‘예측이 다르니 제도 가정이 다를 것’이라는 추론이 함정. 제도는 같고 모형이 다르다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
+<article class="card" data-no="32" data-answer="0"><div class="chead"><span class="badge">32</span><span class="tag">자산 시장 접근법</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">㉠을 전제로 삼음으로써 가능해지는 설명으로 가장 적절한 것은?</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">외환의 수요와 공급을 수출입에 따른 외국 화폐의 증감이 아니라 투자자들이 어떤 자산을 보유하려 하는가의 결과로 설명할 수 있게 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">화폐가 이자와 배당금을 지급하는 금융 상품이라는 점을 근거로 환율의 변동을 예측할 수 있게 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">국제 수지가 영(0)이 되는 균형 수준에서 적정 환율이 결정된다는 설명이 가능해진다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">환율이 고정된 수준에서 유지되는 고정 환율제의 작동 원리를 설명할 수 있게 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">자국 통화와 외국 통화의 교환 비율이 두 나라의 수출입 규모에 비례함을 보일 수 있게 된다.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">①</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>자산 시장 접근법(통화주의)은 환율을 ‘수출입 규모’가 아니라 ‘투자자들이 어떤 통화 표시 자산을 갖고 싶어 하는가’로 설명한다.</p></div><div class="part"><span class="lbl">해설</span><p>자산 구성 목적의 거래 규모가 수출입에 따른 외국 화폐의 증감보다 훨씬 크므로, 외환의 수요·공급을 자산 수요의 결과로 보는 것이다.</p></div><div class="trap"><b>조심!</b> ⑤(수출입 규모에 비례)와 ③(국제 수지 균형점)은 유량 접근법 쪽 설명이다. 모형을 바꿔 끼운 선지를 조심.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
+<article class="card" data-no="33" data-answer="4"><div class="chead"><span class="badge">33</span><span class="tag">모형의 성립 조건</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글을 읽은 학생의 반응으로 적절하지 않은 것은?</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">환율 상승이 자국 통화의 가치 하락을 뜻한다는 말은 환율을 어느 통화로 평가하여 표시하느냐를 전제로 한 말이겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">같은 경제 충격을 두고 예측이 엇갈리는 것은 경제학자들이 어떤 환율 결정 모형을 상정하느냐와도 관련이 있겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">먼델-플레밍 모형에서 재정 지출 확대가 환율에 미치는 영향은 그 나라의 자본 이동성이 어느 정도인지에 따라 달라지겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">통화주의 모형은 자산 구성을 위한 거래 규모가 수출입에 따른 외국 화폐의 증감보다 훨씬 크다고 보니까, 환율을 설명할 때 자산 시장을 중시하겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">내적 정합성을 갖춘 모형이라면 현실 경제와 맞지 않더라도 모형으로 선택되는 데 아무 문제가 없겠군.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">⑤</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>모형은 논리적으로 앞뒤가 맞아야 할 뿐 아니라 현실 경제를 설명할 수 있어야 선택된다. 내적 정합성만으로는 부족하다.</p></div><div class="part"><span class="lbl">해설</span><p>⑤처럼 생각하면 현실과 동떨어진 이론도 모두 채택된다는 뜻이 되어 틀린다. 모형은 현실에 대한 설명력까지 갖춰야 한다.</p></div><div class="trap"><b>조심!</b> 논리적 일관성(내적 정합성)과 현실 적합성을 같은 것으로 보는 것이 함정.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
+<article class="card" data-no="45" data-answer="0"><div class="chead"><span class="badge">45</span><span class="tag">통화량 증가 · 자본 유출</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글을 바탕으로 〈보기〉의 (가)~(다)에 들어갈 말을 바르게 짝지은 것은?</p><div class="box"><span class="bh">보기</span><p>먼델-플레밍 모형에서 경상 수지와 자본 수지가 모두 0인 국가가 자국 통화의 공급량을 늘리면, 국내 이자율이 (가) 하여 해외 투자의 수익률이 상대적으로 높아진다. 그 결과 자본 (나) 이 발생하여 자본 수지는 적자를 보이지만, 이 과정에서 환율이 상승하여 수출이 증가하므로 경상 수지는 (다) 를 기록하여 국제 수지는 균형을 이룬다.</p></div><p class="cap">선지는 (가) · (나) · (다) 순서</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">하락 · 유출 · 흑자</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">하락 · 유입 · 흑자</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">하락 · 유출 · 적자</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">상승 · 유입 · 흑자</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">상승 · 유출 · 적자</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">①</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>통화량 ↑ → 이자율 ↓ → 해외 투자 수익률이 상대적으로 높아짐 → 자본 유출(자본 수지 적자) → 환율 ↑ → 수출 ↑ → 경상 수지 흑자 → 국제 수지 균형.</p></div><div class="part"><span class="lbl">해설</span><p>국내 이자율이 하락하면 국내 자산의 수익률이 낮아져 자본이 해외로 나간다. 환율 상승이 수출을 늘려 경상 수지가 흑자가 되면서 자본 수지 적자를 상쇄한다.</p></div><div class="trap"><b>조심!</b> ‘이자율이 오르면 자본이 유출된다’고 뒤집어 외우면 ④·⑤로 간다. 이자율 ↓일 때 유출이다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
+<article class="card" data-no="60" data-answer="4"><div class="chead"><span class="badge">60</span><span class="tag">자본 이동성 · 방향 불변</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글을 바탕으로 〈보기〉를 이해한 내용으로 적절하지 않은 것은?</p><div class="box"><span class="bh">보기</span><p>자본 이동성이란 나라 사이의 이자율 차이에 자본이 얼마나 민감하게 반응하여 국경을 넘어 이동하는가를 뜻한다. 자본 이동이 완전히 자유로운 나라에서는 작은 이자율 차이에도 대규모 자본이 이동하지만, 자본 통제가 강한 나라에서는 이자율 차이가 커도 자본이 거의 움직이지 않는다.</p></div><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">자본 통제가 강한 나라는 윗글에서 말한 낮은 수준의 자본 이동성을 가진 나라에 해당하겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">자본 이동이 완전히 자유로운 나라에서 재정 지출 확대로 이자율이 오르면 자본 수지 흑자 규모가 경상 수지 적자 규모를 상회하기 쉽겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">자본 통제가 강한 나라에서 재정 지출이 확대되면 외국 자본의 유입이 적어 외국 통화의 유출량이 유입량을 상회하겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">자본 이동이 자유로운 나라와 자본 통제가 강한 나라는 통화량 증가에 따른 환율 변화의 크기가 서로 다르게 나타나겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">자본 통제가 강한 나라에서는 통화량이 늘어도 자본이 거의 움직이지 않으므로 환율은 통화량 증가 이전과 같은 수준에 머물겠군.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">⑤</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>자본 통제가 강하면 환율이 ‘덜’ 오를 뿐, 통화량이 늘면 환율은 오른다. 원래 수준에 머물지 않는다.</p></div><div class="part"><span class="lbl">해설</span><p>자본 이동성이 낮으면 자본 유출이 작아 상승 폭이 작을 뿐, 이자율 하락 → 수입 물가·경상 수지 악화 경로로 환율은 여전히 상승한다. 크기만 다르고 방향은 같다.</p></div><div class="trap"><b>조심!</b> 24번·45번과 같은 뿌리다. ‘자본 이동성이 낮다’를 ‘환율이 안 변한다’로 읽으면 틀린다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>  </main>
+
+  <div class="empty" id="empty">아직 ‘헷갈림’으로 표시한 문제가 없어요.<br>카드 오른쪽 <b>헷갈림</b>을 누르면 여기에 모여요.</div>
+
+  <footer>
+    <div>영파여고 기말 대비 · 환율 모형 오답 8문항</div>
+    <button id="resetAll" type="button">기록(체크·채점) 모두 지우기</button>
+  </footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  var K_PIN = "fxnote.pin.v1", K_PICK = "fxnote.pick.v1";
+  var pinned = {}, picks = {};
+
+  try{
+    var a = JSON.parse(localStorage.getItem(K_PIN) || "{}");
+    if (a && typeof a === "object") pinned = a;
+    var b = JSON.parse(localStorage.getItem(K_PICK) || "{}");
+    if (b && typeof b === "object") picks = b;
+  }catch(e){}
+
+  function save(){
+    try{
+      localStorage.setItem(K_PIN, JSON.stringify(pinned));
+      localStorage.setItem(K_PICK, JSON.stringify(picks));
+    }catch(e){}
+  }
+
+  var cards = [].slice.call(document.querySelectorAll(".card"));
+  var list = document.getElementById("list");
+  var empty = document.getElementById("empty");
+  var pinCountEl = document.getElementById("pinCount");
+  var statEl = document.getElementById("stat");
+  var fAll = document.getElementById("f-all");
+  var fPin = document.getElementById("f-pin");
+  var btnAll = document.getElementById("btnAll");
+  var filter = "all";
+  var nojs = document.getElementById("nojs");
+  function hideNojs(){ if (nojs) nojs.style.display = "none"; }
+
+  function no(c){ return parseInt(c.getAttribute("data-no"), 10); }
+  function ansIdx(c){ return parseInt(c.getAttribute("data-answer"), 10); }
+
+  function paint(c){
+    var n = no(c), pick = picks[n], answered = (typeof pick === "number");
+    var right = ansIdx(c);
+    var btns = c.querySelectorAll(".choice");
+    for (var i = 0; i < btns.length; i++){
+      var b = btns[i], mk = b.querySelector(".mark");
+      b.classList.remove("ok", "no");
+      mk.textContent = "";
+      if (answered){
+        b.disabled = true;
+        if (i === right){ b.classList.add("ok"); mk.textContent = "정답"; }
+        else if (i === pick){ b.classList.add("no"); mk.textContent = "내 선택"; }
+      } else {
+        b.disabled = false;
+      }
+    }
+  }
+
+  function revealCard(c, on){
+    var ans = c.querySelector(".ans");
+    var tg = c.querySelector(".toggle");
+    if (on){ ans.classList.add("open"); ans.removeAttribute("hidden"); }
+    else { ans.classList.remove("open"); }
+    tg.textContent = on ? "해설 접기" : "정답·해설 보기";
+  }
+
+  function isOpen(c){ return c.querySelector(".ans").classList.contains("open"); }
+
+  function stats(){
+    var ok = 0, bad = 0;
+    cards.forEach(function(c){
+      var p = picks[no(c)];
+      if (typeof p === "number"){
+        if (p === ansIdx(c)) ok++; else bad++;
+      }
+    });
+    statEl.innerHTML = "정답 <b>" + ok + "</b> · 오답 <i>" + bad + "</i>";
+  }
+
+  function pinState(){
+    var n = 0;
+    cards.forEach(function(c){
+      var on = !!pinned[no(c)];
+      var p = c.querySelector(".pin");
+      c.classList.toggle("pinned", on);
+      p.setAttribute("aria-pressed", on ? "true" : "false");
+      p.textContent = on ? "★ 헷갈림" : "헷갈림";
+      if (on) n++;
+    });
+    pinCountEl.textContent = String(n);
+  }
+
+  function applyFilter(){
+    var shown = 0;
+    cards.forEach(function(c){
+      var show = (filter === "all") || !!pinned[no(c)];
+      c.classList.toggle("off", !show);
+      if (show) shown++;
+    });
+    empty.classList.toggle("show", shown === 0);
+    fAll.setAttribute("aria-pressed", filter === "all" ? "true" : "false");
+    fPin.setAttribute("aria-pressed", filter === "pin" ? "true" : "false");
+  }
+
+  function visibleAnyOpen(){
+    var any = false;
+    cards.forEach(function(c){
+      if (c.classList.contains("off")) return;
+      if (isOpen(c)) any = true;
+    });
+    return any;
+  }
+
+  function syncBtn(){
+    btnAll.textContent = visibleAnyOpen() ? "정답·해설 모두 가리기" : "정답·해설 모두 보기";
+  }
+
+  list.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("button") : null;
+    if (!t) return;
+    var c = t.closest(".card");
+    if (!c) return;
+    var n = no(c), act = t.getAttribute("data-act");
+
+    if (act === "pin"){
+      if (pinned[n]) delete pinned[n]; else pinned[n] = true;
+      save(); pinState(); applyFilter(); syncBtn();
+      return;
+    }
+    if (act === "pick"){
+      if (typeof picks[n] === "number") return;
+      picks[n] = parseInt(t.getAttribute("data-i"), 10);
+      save(); paint(c); stats(); revealCard(c, true); syncBtn();
+      return;
+    }
+    if (act === "reveal"){
+      revealCard(c, !isOpen(c));
+      syncBtn();
+      return;
+    }
+    if (act === "again"){
+      delete picks[n];
+      save(); paint(c); stats(); syncBtn();
+      c.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+  });
+
+  fAll.addEventListener("click", function(){ filter = "all"; applyFilter(); syncBtn(); });
+  fPin.addEventListener("click", function(){ filter = "pin"; applyFilter(); syncBtn(); });
+
+  btnAll.addEventListener("click", function(){
+    var open = visibleAnyOpen();
+    cards.forEach(function(c){ revealCard(c, !open); });
+    btnAll.textContent = open ? "정답·해설 모두 보기" : "정답·해설 모두 가리기";
+  });
+
+  document.getElementById("resetAll").addEventListener("click", function(){
+    if (!window.confirm("체크한 ‘헷갈림’과 채점 기록을 모두 지울까요?")) return;
+    pinned = {}; picks = {}; save();
+    cards.forEach(function(c){ paint(c); revealCard(c, false); });
+    pinState(); stats(); applyFilter(); syncBtn();
+  });
+
+  try{
+    cards.forEach(function(c){ paint(c); revealCard(c, false); });
+    pinState(); stats(); applyFilter(); syncBtn();
+    hideNojs();
+  }catch(err){
+    // 스크립트가 실패하면 정답·해설이 그대로 보이도록 되돌린다.
+    document.documentElement.className = document.documentElement.className.replace(/\bjs\b/g, "");
+    if (nojs) nojs.style.display = "block";
+  }
+})();
+</script>
+</body>
+</html>
