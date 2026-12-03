@@ -1185,6 +1185,12 @@ const QUESTIONS = [
       html += '<button class="chip' + (curUnit === u.id ? " on" : "") + '" data-u="' + esc(u.id) + '">' + esc(u.title) + "</button>";
     });
     box.innerHTML = html;
+    var cn = document.getElementById("customNote");
+    if (cn) {
+      cn.textContent = (state.custom.units.length || state.custom.questions.length)
+        ? "직접 추가한 범위 " + state.custom.units.length + "개 · 문제 " + state.custom.questions.length + "개"
+        : "";
+    }
   }
 
   function renderBlanks() {
