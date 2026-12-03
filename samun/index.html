@@ -217,6 +217,10 @@ body.onlyWrong .unit:has(.item.has-wrong) .unit-title{display:flex}
 footer{font-size:11.5px;color:var(--ink2);text-align:center;padding:20px 0 10px;line-height:1.7}
 .empty{text-align:center;color:var(--ink2);font-size:14px;padding:40px 0}
 
+/* 직접 추가 항목 삭제 */
+.unit-title .del{margin-left:auto;font-size:11px;padding:3px 8px;min-height:26px;font-weight:700}
+.qhead .del{font-size:11px;padding:3px 7px;min-height:24px;margin-left:4px}
+
 </style>
 </head>
 <body>
@@ -1191,7 +1195,10 @@ const QUESTIONS = [
       if (curUnit !== "all" && curUnit !== u.id) return;
       html += '<section class="unit" data-unit="' + esc(u.id) + '">';
       html += '<h2 class="unit-title">' + esc(u.title) +
-        (u.sub ? '<span class="pages">' + esc(u.sub) + "</span>" : "") + "</h2>";
+        (u.sub ? '<span class="pages">' + esc(u.sub) + "</span>" : "") +
+        (String(u.id).indexOf("cu") === 0
+          ? '<button class="btn mini warn del" data-del="' + esc(u.id) + '">이 범위 삭제</button>' : "") +
+        "</h2>";
       u.items.forEach(function (it, idx) {
         var kp = u.id + "|" + idx;
         if (it.t === "g") { html += '<div class="g">' + esc(it.title) + "</div>"; return; }
@@ -1368,7 +1375,9 @@ const QUESTIONS = [
       html += '<div class="qhead"><span class="qnum">Q' + (i + 1) + "</span>" +
         '<span class="qtag">' + esc(tagOf(q.unit)) + "</span>" +
         '<span class="qstatus ' + (answered ? (isWrong ? "x" : "o") : "") + '">' +
-        (answered ? (isWrong ? "오답" : "정답") : "") + "</span></div>";
+        (answered ? (isWrong ? "오답" : "정답") : "") + "</span>" +
+        (String(q.id).indexOf("cq") === 0 ? '<button class="btn mini warn del" data-delq="' + esc(q.id) + '">삭제</button>' : "") +
+        "</div>";
       html += '<p class="qtext">' + esc(q.q) + "</p>";
       q.opts.forEach(function (o, oi) {
         var cls = "opt";
@@ -1441,6 +1450,26 @@ const QUESTIONS = [
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("[data-r],[data-u],[data-o],[data-tab],#revealAll,#hideAll,#resetAll,#onlyWrong,#addUnitBtn,#addQBtn,#addQReset,#unitSave,#qSave,.modal") : null;
+
+    var delU = e.target.closest ? e.target.closest("[data-del]") : null;
+    if (delU) {
+      var uid = delU.getAttribute("data-del");
+      if (!confirm("이 범위를 삭제할까요? (내용과 입력 기록이 사라집니다)")) return;
+      state.custom.units = state.custom.units.filter(function (u) { return u.id !== uid; });
+      ALL_UNITS = ALL_UNITS.filter(function (u) { return u.id !== uid; });
+      Object.keys(state.blanks).forEach(function (k) { if (k.indexOf(uid + "|") === 0) delete state.blanks[k]; });
+      curUnit = "all";
+      save(); renderChips(); renderBlanks(); return;
+    }
+    var delQ = e.target.closest ? e.target.closest("[data-delq]") : null;
+    if (delQ) {
+      var qid2 = delQ.getAttribute("data-delq");
+      if (!confirm("이 문제를 삭제할까요?")) return;
+      state.custom.questions = state.custom.questions.filter(function (q) { return q.id !== qid2; });
+      ALL_Q = ALL_Q.filter(function (q) { return q.id !== qid2; });
+      delete state.quiz[qid2];
+      save(); renderQuiz(); return;
+    }
 
     var rv = e.target.closest ? e.target.closest("[data-r]") : null;
     if (rv) { reveal(rv.getAttribute("data-r")); return; }
