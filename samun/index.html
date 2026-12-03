@@ -136,6 +136,7 @@ table.tbl th{background:var(--blue-soft);color:var(--blue);font-size:13px;font-w
 /* ── blanks ───────────────────────────── */
 .blk{display:inline-flex;align-items:center;gap:3px;vertical-align:baseline;margin:1px 1px}
 .bi{
+  max-width:100%;
   font-family:inherit;font-size:16px;font-weight:700;color:var(--blue);
   background:var(--blue-soft);border:1.5px solid color-mix(in srgb, var(--blue) 30%, transparent);
   border-bottom-width:2px;border-radius:7px;padding:2px 5px;min-width:2.6em;
@@ -251,7 +252,10 @@ footer{font-size:11.5px;color:var(--ink2);text-align:center;padding:20px 0 10px;
     <button class="btn mini warn" id="qReset">초기화</button>
   </div>
 
-  <div id="paneBlanks"><div id="units"></div></div>
+  <div id="paneBlanks">
+    <div class="empty" id="emptyWrong" style="display:none">아직 틀린 빈칸이 없어요.<br>빈칸을 입력해 채점하면 틀린 것만 여기에 모입니다.</div>
+    <div id="units"></div>
+  </div>
   <div id="paneQuiz"><div id="quizList"></div></div>
 
   <footer>
@@ -702,7 +706,7 @@ const QUESTIONS = [
 },
 {
   id: "q3", unit: "s4", tag: "공동 사회와 이익 사회",
-  q: "귀농한 청년들이 협동조합을 만들어 공동 판매와 창업에 나서는 현대 농촌 마을의 모습을 <보기>의 관점에서 설명한 것으로 가장 적절한 것은?",
+  q: "귀농한 청년들이 협동조합을 만들어 공동 판매와 창업에 나서는 현대 농촌 마을의 모습에 대한 설명으로 가장 적절한 것은?",
   opts: [
     "혈연에 기반한 본질적 의지로 자연 발생적으로 형성된 전형적인 공동 사회이다.",
     "결합 자체가 목적이므로 구성원 모두가 전인적 관계만을 맺는다.",
@@ -1217,6 +1221,13 @@ const QUESTIONS = [
     host.innerHTML = html;
     restoreBlanks();
     updateProgress();
+    var ew = document.getElementById("emptyWrong");
+    if (ew) {
+      var anyWrong = Object.keys(state.blanks).some(function (k) {
+        return state.blanks[k] && state.blanks[k].s === "w";
+      });
+      ew.style.display = (onlyWrong && !anyWrong) ? "block" : "none";
+    }
   }
 
   function restoreBlanks() {
@@ -1394,8 +1405,8 @@ const QUESTIONS = [
     var el = document.getElementById("quizProgress");
     el.innerHTML = "풀이 <b>" + solved + "</b>/" + ALL_Q.length +
       ' <span style="opacity:.75">· 오답 <b>' + wrong + "</b></span>";
-    var b = document.getElementById("wrongTab");
-    if (b) b.textContent = "틀린 문제만" + (wrong ? " " + wrong : "");
+    var b = document.getElementById("qFilterWrong");
+    if (b) b.textContent = "틀린 문제만" + (wrong ? " · " + wrong : "");
   }
 
   /* ── 이벤트 ───────────────────────────── */
