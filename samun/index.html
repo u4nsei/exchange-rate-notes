@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f0">
+<title>사회·문화 Ⅱ단원 초성 빈칸 암기</title>
+<style>
+:root{
+  --bg:#f7f5f0;
+  --card:#ffffff;
+  --ink:#1d1b19;
+  --ink2:#5c5750;
+  --line:#e3ddd2;
+  --accent:#b0304a;
+  --accent-soft:#fbe9ec;
+  --blue:#1f5f8b;
+  --blue-soft:#e7f0f7;
+  --green:#1c7a4a;
+  --green-soft:#e4f5ea;
+  --red:#b3261e;
+  --red-soft:#fbe6e4;
+  --purple:#6a4b9a;
+  --purple-soft:#efe9f8;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(0,0,0,.05), 0 6px 18px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14130f;
+    --card:#1e1c18;
+    --ink:#ece7de;
+    --ink2:#a9a29a;
+    --line:#332f28;
+    --accent:#f08098;
+    --accent-soft:#3a2229;
+    --blue:#8fc3e6;
+    --blue-soft:#1d2c38;
+    --green:#7fd6a4;
+    --green-soft:#17301f;
+    --red:#f0918a;
+    --red-soft:#3a1f1d;
+    --purple:#c6aef0;
+    --purple-soft:#2a2338;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:17px;line-height:1.62;letter-spacing:-.01em;
+  padding-bottom:calc(90px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+
+/* ── header ───────────────────────────── */
+header.top{
+  position:sticky;top:0;z-index:30;
+  background:color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:10px 0 8px;
+}
+header.top .wrap{display:flex;flex-direction:column;gap:8px}
+.titlerow{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.03em}
+h1 small{display:block;font-weight:500;font-size:12px;color:var(--ink2);letter-spacing:0;margin-top:2px}
+.tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:12px}
+.tabs button{
+  flex:1;border:0;background:transparent;color:var(--ink2);
+  font-size:14.5px;font-weight:700;padding:9px 6px;border-radius:9px;font-family:inherit;
+}
+.tabs button.on{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink2);
+  font-size:13px;font-weight:600;padding:7px 11px;border-radius:999px;font-family:inherit;white-space:nowrap;
+}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){.chip.on{color:#14130f}}
+
+/* ── toolbar ──────────────────────────── */
+.bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px 0 6px;
+}
+.progress{font-size:13px;color:var(--ink2);font-weight:600;margin-right:auto;white-space:nowrap}
+.progress b{color:var(--accent);font-size:15px}
+.btn{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:13px;font-weight:700;padding:8px 11px;border-radius:10px;font-family:inherit;
+  min-height:36px;display:inline-flex;align-items:center;gap:5px;
+}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent}
+.btn.tog.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn.mini{font-size:12px;padding:6px 9px;min-height:30px}
+.btn.warn{color:var(--red);border-color:var(--red-soft)}
+
+/* ── units / items ────────────────────── */
+main{padding-top:6px}
+.unit{margin:18px 0 26px}
+.unit-title{
+  font-size:15px;margin:0 0 10px;font-weight:800;color:var(--accent);
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  padding-bottom:7px;border-bottom:2px solid var(--accent-soft);
+}
+.unit-title .pages{font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--line);
+  padding:2px 7px;border-radius:999px;letter-spacing:0}
+.item{margin:0 0 9px}
+.g{
+  margin:20px 0 10px;font-size:14px;font-weight:800;color:var(--ink);
+  padding:8px 12px;border-radius:10px;background:var(--blue-soft);color:var(--blue);
+  border-left:4px solid var(--blue);
+}
+.h{margin:14px 0 6px;font-size:14px;font-weight:800;color:var(--accent)}
+.p{margin:0 0 9px;padding-left:2px}
+.b{margin:0 0 7px;padding-left:16px;position:relative}
+.b::before{content:"·";position:absolute;left:4px;color:var(--ink2)}
+.n{
+  margin:9px 0 12px;padding:10px 12px;border-radius:12px;font-size:15.5px;
+  background:var(--purple-soft);border:1px dashed color-mix(in srgb, var(--purple) 40%, transparent);
+}
+.n .who{
+  display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;
+  color:var(--purple);border:1px solid color-mix(in srgb, var(--purple) 45%, transparent);
+  padding:1px 6px;border-radius:6px;margin-right:6px;vertical-align:2px;
+}
+table.tbl{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:15px}
+table.tbl th,table.tbl td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}
+table.tbl th{background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:800}
+
+/* ── blanks ───────────────────────────── */
+.blk{display:inline-flex;align-items:center;gap:3px;vertical-align:baseline;margin:1px 1px}
+.bi{
+  font-family:inherit;font-size:16px;font-weight:700;color:var(--blue);
+  background:var(--blue-soft);border:1.5px solid color-mix(in srgb, var(--blue) 30%, transparent);
+  border-bottom-width:2px;border-radius:7px;padding:2px 5px;min-width:2.6em;
+  text-align:center;outline:none;letter-spacing:.02em;
+}
+.bi::placeholder{color:color-mix(in srgb, var(--blue) 62%, transparent);font-weight:600;font-size:14px;letter-spacing:.04em}
+.bi:focus{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb, var(--blue) 16%, transparent)}
+.bi.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.bi.ok::placeholder{color:var(--green)}
+.bi.no{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.bi.rv{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:800}
+.rvb{
+  border:0;background:transparent;color:var(--ink2);font-size:12px;font-weight:800;
+  width:24px;height:26px;border-radius:7px;font-family:inherit;opacity:.55;
+}
+.rvb:active{background:var(--line)}
+.item.answered .rvb{opacity:.25}
+
+/* only-wrong filter */
+body.onlyWrong .item:not(.has-wrong){display:none}
+body.onlyWrong .g,body.onlyWrong .h{display:none}
+body.onlyWrong .unit:not(:has(.item.has-wrong)){display:none}
+body.onlyWrong .unit-title{display:none}
+body.onlyWrong .unit:has(.item.has-wrong) .unit-title{display:flex}
+
+/* ── quiz ─────────────────────────────── */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 14px 6px;margin:0 0 14px;box-shadow:var(--shadow)}
+.qhead{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.qnum{font-size:12px;font-weight:800;color:#fff;background:var(--accent);border-radius:8px;padding:2px 8px}
+.qtag{font-size:12px;font-weight:700;color:var(--blue)}
+.qstatus{margin-left:auto;font-size:12px;font-weight:800}
+.qstatus.o{color:var(--green)}.qstatus.x{color:var(--red)}
+.qtext{font-weight:700;margin:0 0 10px;white-space:pre-line}
+.opt{
+  display:flex;gap:9px;width:100%;text-align:left;align-items:flex-start;
+  border:1.5px solid var(--line);background:transparent;color:var(--ink);
+  border-radius:11px;padding:11px 12px;margin:0 0 8px;font-family:inherit;
+  font-size:15.5px;line-height:1.5;min-height:46px;
+}
+.opt .no{font-weight:800;color:var(--ink2);flex:0 0 auto}
+.opt:active{transform:scale(.995)}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.right .no{color:var(--green)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt.wrong .no{color:var(--red)}
+.opt.dim{opacity:.55}
+.sol{background:var(--card);border-top:1px dashed var(--line);margin-top:4px;padding:10px 2px 12px;font-size:14.5px;display:none}
+.qcard.done .sol{display:block}
+.sol h4{margin:0 0 8px;font-size:13px;color:var(--accent)}
+.sol .row{margin:0 0 7px;padding-left:2px;color:var(--ink2)}
+.sol .row b{color:var(--ink)}
+.sol .row.c b{color:var(--green)}
+.sol .row.w b{color:var(--red)}
+
+/* ── modal ────────────────────────────── */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,.42);padding:0}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:88vh;overflow:auto;
+  border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:16px}
+.sheet p.hint{margin:0 0 12px;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.sheet label{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);margin:10px 0 4px}
+.sheet input,.sheet textarea,.sheet select{
+  width:100%;font-family:inherit;font-size:15px;padding:11px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;
+}
+.sheet textarea{min-height:110px;line-height:1.55;resize:vertical}
+.sheet .actions{display:flex;gap:8px;margin-top:16px}
+.sheet .actions .btn{flex:1;justify-content:center;min-height:46px;font-size:15px}
+.sheet .optrow{display:flex;gap:6px;align-items:center}
+.sheet .optrow span{font-weight:800;color:var(--ink2);width:18px;flex:0 0 auto}
+.fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;
+  display:flex;gap:8px}
+.fab .btn{background:var(--card);box-shadow:0 3px 12px rgba(0,0,0,.16);border-radius:999px;
+  font-size:12.5px;padding:10px 13px;min-height:40px}
+footer{font-size:11.5px;color:var(--ink2);text-align:center;padding:20px 0 10px;line-height:1.7}
+.empty{text-align:center;color:var(--ink2);font-size:14px;padding:40px 0}
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="titlerow">
+      <h1>사회·문화 Ⅱ. 사회 구조와 사회 변동
+        <small>초성 빈칸 암기 · 오지선다 실전문제 · p.59~89</small>
+      </h1>
+    </div>
+    <div class="tabs">
+      <button data-tab="blanks" class="on">빈칸 암기</button>
+      <button data-tab="quiz">오지선다 실전</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="bar" id="barBlanks">
+    <span class="progress" id="progress">확인 0/0</span>
+    <button class="btn tog mini" id="onlyWrong">틀린 빈칸만</button>
+    <button class="btn mini" id="revealAll">전체 정답</button>
+    <button class="btn mini ghost" id="hideAll">가리기</button>
+    <button class="btn mini warn" id="resetAll">초기화</button>
+  </div>
+
+  <div class="bar" id="barQuiz" style="display:none">
+    <span class="progress" id="quizProgress">풀이 0/0</span>
+    <button class="btn tog mini on" id="qFilterAll">전체 문제</button>
+    <button class="btn mini" id="qFilterWrong">틀린 문제만</button>
+    <button class="btn mini warn" id="qReset">초기화</button>
+  </div>
+
+  <div id="paneBlanks"><div id="units"></div></div>
+  <div id="paneQuiz"><div id="quizList"></div></div>
+
+  <footer>
+    초성만 보고 답을 떠올린 뒤 입력해 보세요. 띄어쓰기는 없어도 정답으로 인정됩니다.<br>
+    채점 기록은 이 기기에 자동 저장되어, 새로고침해도 그대로 남습니다.<br>
+    <span id="customNote" style="opacity:.8"></span>
+  </footer>
+</main>
+
+<div class="fab">
+  <button class="btn" id="addUnitBtn">＋ 범위</button>
+  <button class="btn" id="addQBtn">＋ 문제</button>
+</div>
+
+<!-- 범위 추가 -->
+<div class="modal" id="modalUnit">
+  <div class="sheet">
+    <h3>범위 직접 추가</h3>
+    <p class="hint">빈칸은 <b>[[정답]]</b>으로 적습니다. (예: 사회화는 [[후천적]]으로 이루어진다)<br>
+      줄머리에 <b>[소제목]</b>, <b>- </b>, <b>* </b>를 쓰면 소제목·목록·필기 상자로 표시됩니다.</p>
+    <label>단원명</label>
+    <input id="unitTitle" placeholder="예) 04-1  사회 불평등 현상의 이해">
+    <label>쪽수 (선택)</label>
+    <input id="unitSub" placeholder="예) p.90~94">
+    <label>내용</label>
+    <textarea id="unitBody" placeholder="[사회 불평등의 의미]&#10;사회 불평등이란 [[사회적 희소가치]]가 불평등하게 분배되는 것이다.&#10;- 계층·계급·신분은 [[사회 이동]]의 가능성에 따라 구분된다.&#10;* 필기: 기능론은 [[불평등]]을 필요하다고 본다."></textarea>
+    <div class="actions">
+      <button class="btn ghost" id="unitCancel">취소</button>
+      <button class="btn" id="unitSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 문제 추가 -->
+<div class="modal" id="modalQ">
+  <div class="sheet">
+    <h3>오지선다 문제 추가</h3>
+    <p class="hint">정답 번호와 선지별 해설을 적으면 기존 문제와 똑같이 채점·해설됩니다.</p>
+    <label>문제</label>
+    <textarea id="qText" style="min-height:78px" placeholder="다음 중 옳지 않은 것은?"></textarea>
+    <label>선지</label>
+    <div class="optrow"><span>①</span><input id="qOpt1"></div>
+    <div class="optrow" style="margin-top:6px"><span>②</span><input id="qOpt2"></div>
+    <div class="optrow" style="margin-top:6px"><span>③</span><input id="qOpt3"></div>
+    <div class="optrow" style="margin-top:6px"><span>④</span><input id="qOpt4"></div>
+    <div class="optrow" style="margin-top:6px"><span>⑤</span><input id="qOpt5"></div>
+    <label>정답</label>
+    <select id="qAns">
+      <option value="1">①</option><option value="2">②</option><option value="3">③</option>
+      <option value="4">④</option><option value="5">⑤</option>
+    </select>
+    <label>선지별 해설 (한 줄에 하나씩, 5줄)</label>
+    <textarea id="qEx" placeholder="① …&#10;② …&#10;③ …&#10;④ …&#10;⑤ …"></textarea>
+    <div class="actions">
+      <button class="btn ghost" id="qCancel">취소</button>
+      <button class="btn" id="qSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   사회·문화 Ⅱ단원 암기 데이터
+   - 빈칸 문법: [[정답]]  또는  [[정답|허용답1/허용답2]]
+   - 새 범위를 추가할 때: 아래 UNITS 배열에 항목을 하나 더 붙이면
+     상단 단원 필터와 진행률이 자동으로 늘어납니다.
+   ========================================================= */
+
+const UNITS = [
+/* ─────────────────────────────────────────────── 1 */
+{
+  id: "s1",
+  title: "01-1  사회 구조와 개인의 관계",
+  sub: "p.59~60",
+  items: [
+    { t: "g", title: "사회 구조의 의미" },
+    { t: "p", text: "우리는 일상생활 속에서 많은 사람들과 다양한 [[사회적 관계]]를 맺으며 살아간다." },
+    { t: "p", text: "예) 부모와 자식 간의 관계, 교사와 학생 간의 관계 등을 바탕으로 [[상호 작용]]한다." },
+    { t: "p", text: "이러한 모습은 한 사회에서 만들어진 [[사회 구조]]가 개인에게 영향을 미친 결과이다." },
+    { t: "p", text: "[[사회 구조]]란 사회적 관계가 오랜 기간 [[일정한 형태]]로 유지되어 개인과 집단이 서로 [[안정된 틀]]을 이룬 상태를 의미한다." },
+    { t: "p", text: "사회는 사용하는 [[재료]]나 각 요소를 [[결합하는 방식]]에 따라 구조가 달라지는 [[건축물]]처럼, 그 구성 요소에 따라 다양한 구조로 형성된다." },
+    { t: "p", text: "사회 구조는 사회 구성원의 행위에 영향을 주는 그 사회의 [[문화]], [[지위와 역할]], [[집단과 조직]], [[규범]] 등의 총체이며, 이러한 사회 구조 속에서 사회 구성원의 행위는 [[유형화]]된다." },
+    { t: "n", who: "개념", text: "[[사회적 관계]] = 사회적 상호 작용이 [[지속]]되고 [[반복]]되어 형성되는 관계" },
+
+    { t: "g", title: "사회 구조와 개인의 행위 : 두 가지 방향" },
+    { t: "h", text: "① 사회 구조 → 개인의 행위" },
+    { t: "p", text: "개인은 사회 구조에 의해 [[구조화된 행동]]을 한다." },
+    { t: "p", text: "학교에서 인사하기 등 [[예절]]을 배우고 익히는 것, 학교에서 다양한 지식·규범을 배워 [[규칙]]에 따라 행동하는 것은 사회 구조를 통해 개인의 행위가 영향을 받는 모습이다." },
+    { t: "p", text: "사회 구조는 구성원의 행위를 [[규제]]하고 [[제약]]하기도 한다 → 구성원의 지위와 상관없이 어떤 행동을 하게끔 [[강제력]]을 행사 → 사회는 [[질서와 안정]]을 유지하고 개인의 행동을 [[예측]]할 수 있다." },
+    { t: "h", text: "② 개인의 행위 → 사회 구조" },
+    { t: "p", text: "개인의 [[가치관]] 변화나 행위가 사회 구조에 영향을 미치기도 한다." },
+    { t: "p", text: "흑인을 차별하는 사회 구조가 옳지 않다고 생각한 사회 구성원의 행동이 [[흑인 인권 운동]]으로 이어지며 사회 구조가 [[변화]]한 것이 그 예이다." },
+    { t: "p", text: "사회 구조와 개인의 행위는 [[떼어 놓을 수 없는]] 관계 → 개인 행위의 [[의도]]와 동시에 이에 영향을 미치는 사회 구조의 [[힘]]도 함께 고려할 필요가 있다." },
+    { t: "n", who: "참고", text: "정보화로 재택근무·비대면 업무가 늘면서 사회적 관계를 맺는 방식과 개인 중심의 생활 양식이 달라졌다 → 사람들이 살아가는 모습은 [[사회 구조]]에 따라 변할 수 있다." }
+  ]
+},
+/* ─────────────────────────────────────────────── 2 */
+{
+  id: "s2",
+  title: "01-2  개인의 사회화 과정",
+  sub: "p.61~63",
+  items: [
+    { t: "g", title: "사회화의 의미" },
+    { t: "p", text: "인간은 처음 태어날 때 [[본능]]에 따라 행동하지만, 자라면서 [[지식과 규범]]을 습득하고 인간답게 사는 [[방법]]을 배운다." },
+    { t: "p", text: "이처럼 다른 사람들과 [[상호 작용]]하며 자신이 속한 사회의 문화를 [[내면화]]하여 [[사회적 존재]]로 변하는 과정을 [[사회화]]라고 한다." },
+    { t: "p", text: "우리는 사회화를 통해 우리가 속한 사회에서 필요한 [[지식]], [[기술]], [[태도]] 등의 행동 양식을 습득한다." },
+    { t: "p", text: "개인은 사회화를 통해 자아 [[정체성]]과 [[인성]]을 형성한다." },
+    { t: "p", text: "사회는 사회화를 통해 새로운 사회 구성원이 기존 사회의 [[가치]], [[규범]] 등을 습득하게 함으로써 [[존속]]하고 발전할 수 있다." },
+    { t: "n", who: "참고", text: "늑대 소녀(8살·2살 추정)는 사람처럼 [[걷지]] 못하고 우유와 날고기만 먹었으며 사람들과 [[의사 소통]]할 수 없었다 → 사회화는 [[선천적]]인 것이 아니라 타인과의 [[상호 작용]]을 통해 [[후천적]]으로 이루어지는 것임을 알 수 있다." },
+
+    { t: "g", title: "사회화 과정 : 생애 과정" },
+    { t: "p", text: "사회화는 개인이 일생을 살아가면서 겪는 [[평생]]의 과정이다." },
+    { t: "p", text: "[[영유아기]]는 어느 시기보다 가족들의 영향이 중요하고, 이 시기에 가족 구성원과의 [[상호 작용]]을 통해 기본적인 [[욕구]]와 [[정서적 안정감]]을 얻고, 개인이 사회적 존재로서 살아가는 데 필요한 기초적인 것들을 습득한다." },
+    { t: "p", text: "이 시기에 경험하는 사회화를 [[1차적 사회화]] 또는 [[원초적 사회화]]라고 한다." },
+    { t: "p", text: "[[청소년기]]에는 학교에서 사회 구성원으로 살아가는 데 필요한 지식이나 가치, 태도 등을 습득하고, [[성인기]]에는 직장에서 직업 활동에 필요한 지식·가치·태도를 형성하는 등 전문적인 수준의 사회화를 경험한다 → [[2차적 사회화]]." },
+    { t: "p", text: "사회 변화나 새로운 환경에 적응하기 위해 이전과 다른 지식, 기술, 가치, 태도 등의 행동 양식을 습득하기도 하는데, 이를 [[재사회화]]라고 한다." },
+    { t: "p", text: "또한 자신이 미래에 속하게 될 집단에서 요구되는 행동 양식을 미리 학습하기도 하는데, 이를 [[예기 사회화]]라고 한다." },
+    { t: "n", who: "예시", text: "재사회화 예) 전직한 사람이 새 직장에서 새로운 직무 기술을 배우는 것 / 예기 사회화 예) 취업을 앞둔 사람이 직장 예절을 미리 익히는 것" },
+
+    { t: "g", title: "사회화 기관" },
+    { t: "p", text: "인간의 사회화에 영향을 미치는 기관을 [[사회화 기관]]이라 한다. 대표적인 사회화 기관에는 [[가족]], [[또래 집단]], [[학교]], [[직장]], [[대중 매체]] 등이 있다." },
+    { t: "h", text: "① 사회화 내용에 따라 : 1차적 / 2차적" },
+    { t: "p", text: "[[1차적 사회화 기관]]은 가장 기초적인 사회화 기관으로 개인의 자아 정체성과 인성 형성에 큰 영향을 미친다. 가족이나 또래 집단이 해당한다." },
+    { t: "p", text: "[[2차적 사회화 기관]]은 전문적인 지식과 기능의 사회화를 담당하는 기관으로서 학교, 직장, 대중 매체 등이 대표적이다." },
+    { t: "h", text: "② 형성된 목적에 따라 : 공식적 / 비공식적" },
+    { t: "p", text: "[[공식적 사회화 기관]]은 학교나 직장 등 훈련처럼 사회화 자체가 목적인 사회화 기관을 의미한다." },
+    { t: "p", text: "이와 달리 [[비공식적 사회화 기관]]은 사회화를 목적으로 형성된 것은 아니지만 사회화에 영향을 미치는 기관으로 가족, 또래 집단, 대중 매체 등이 해당한다." },
+    { t: "t", head: ["기관", "성격과 역할"], rows: [
+      ["가족", "가장 기초적이며 일생에서 가장 중요한 사회화 기관. 가족 구성원의 상호 작용을 통해 언어, 예절 등을 습득하고 생활 습관과 인성의 틀을 형성한다."],
+      ["또래 집단", "청소년기에 영향력이 커지는 사회화 기관. 비슷한 연령의 친구들과 상호 작용하며 규칙, 질서 등을 배운다. 특히 청소년기의 또래 집단은 자아 정체감 형성에 큰 영향을 미친다."],
+      ["대중 매체", "정보화 시대가 도래하면서 그 중요성과 비중이 커진 사회화 기관. 사람들은 대중 매체를 통해 정보와 지식을 얻는다."],
+      ["학교", "가장 대표적인 [[공식적]] 사회화 기관. 학생들은 학교에서 전문화된 지식과 기술 등을 습득하고 다른 친구들, 교사들과 상호 작용하며 규칙을 배우고 사회적 관계를 형성한다."],
+      ["직장", "주로 성인의 사회화를 담당하는 사회화 기관. 사람들은 직장에서 동료들과 사회적 관계를 맺고, 자신의 업무 수행을 위해 필요한 전문적인 지식 등을 습득한다."]
+    ]}
+  ]
+},
+/* ─────────────────────────────────────────────── 3 */
+{
+  id: "s3",
+  title: "01-3  사회를 보는 다양한 관점",
+  sub: "p.64~67",
+  items: [
+    { t: "g", title: "세 관점을 보는 태도" },
+    { t: "p", text: "사회화 과정을 바라보는 이론적 관점은 다양하다. 예를 들어 밥상머리 교육이라는 현상을 예절 교육을 강조하는 [[자연스럽고 긍정적]]인 현상으로 보는 관점이 있기도 하고, 장유유서 논리에 따른 [[부정적]]인 현상으로 보는 관점이 있기도 하다." },
+    { t: "p", text: "사회 구조나 사회 제도 측면에서 사회 현상을 바라볼 수도 있고, 개인 간의 [[상호 작용]] 측면에서도 바라볼 수 있다." },
+    { t: "p", text: "어떤 관점에 근거하여 사회를 바라보는 것이 가장 올바른 관점이라고 [[단정]]지을 수는 없다. 따라서 다양한 관점에 대한 이해를 바탕으로 [[다각적]]인 시각에서 바라볼 필요가 있다." },
+
+    { t: "g", title: "기능론적 관점" },
+    { t: "p", text: "사회화는 사회의 [[안정과 질서]]를 유지하는 데 필요한 과정이다." },
+    { t: "p", text: "사회화의 내용과 과정은 사회적 필요에 따라 사회 구성원들의 [[합의]]를 바탕으로 만들어진 것이다." },
+    { t: "p", text: "가령 학생들이 학교에서 배우는 지식과 규범 등의 내용과 방법은 사회 구성원들 사이에 [[합의]]된 내용이다." },
+    { t: "p", text: "사회화된 사회 구성원들이 사회에서 필요한 각자의 [[기능과 역할]]을 담당할 때 사회가 안정되고 유지된다." },
+    { t: "p", text: "따라서 기능론적 관점에서 사회화는 인재를 [[적재적소]]에 배치하는 데 [[긍정적]]인 기능을 한다고 본다." },
+    { t: "p", text: "개인이 잘못된 사회화를 경험한 경우 [[부적응]], [[소외]], [[일탈]] 등의 문제로 이어져 사회가 일시적으로 [[혼란]]에 빠질 수 있다고 본다. 이 같은 경우 개인이 [[재사회화]] 과정 등을 통하여 다시 사회의 조화와 안정에 이바지할 수 있다." },
+    { t: "n", who: "한계", text: "사회를 통해 사회 [[통합]]과 [[안정]]을 설명하기에는 적합하지만, 사회에서 나타나는 [[갈등]]이나 [[변동]]을 설명하기에는 어렵다는 한계가 있다." },
+    { t: "n", who: "참고", text: "기능론은 사회를 [[유기체]]에 비유한다. 병에 걸린 사회를 치료하듯, 사회 문제는 사회화가 제대로 이루어지지 못한 결과이다." },
+
+    { t: "g", title: "갈등론적 관점" },
+    { t: "p", text: "갈등론적 관점에서는 사회화가 [[지배 집단]]의 이익을 강화하기 위한 수단에 불과하다." },
+    { t: "p", text: "따라서 사회화의 내용과 방법 역시 사회 전체 구성원의 합의가 아닌 지배 집단에서 합의한 내용으로 이루어져 있다." },
+    { t: "p", text: "한 사회의 법이나 제도는 지배 집단에게 [[유리]]한 내용이며, 이를 통해 사회화는 [[불평등한]] 사회 구조 속에서 지배 집단이 [[기득권]]을 유지하는 수단이자, 사회의 불평등한 구조를 [[재생산]]하는 수단으로 작용한다." },
+    { t: "p", text: "갈등론적 관점에서 사회화는 불평등한 사회 구조와 사회 제도의 영향을 받기 때문에 피지배 집단은 지배 집단에 [[순응]]할 수밖에 없다." },
+    { t: "p", text: "이와 같은 불평등한 사회 구조 속에서 지배 집단과 피지배 집단은 끊임없이 [[갈등]]하고 대립하며, 사회 구성원 스스로 사회 변혁이나 개혁 등을 통해서 불평등한 사회 구조를 [[타파]]해야 한다고 본다." },
+    { t: "n", who: "한계", text: "집단 간 지배와 억압된 구조 속에서 나타나는 사회화와 그 속에서 나타나는 사회 갈등을 설명하기에는 적합하지만, 사회가 [[조화]]와 [[균형]]을 이루며 [[안정적]]으로 유지된다는 점을 설명하기에는 한계가 있다." },
+
+    { t: "g", title: "상징적 상호 작용론" },
+    { t: "p", text: "상징적 상호 작용론적 관점은 사회 구성원 간에 사회화가 이루어지는 [[과정]]에 초점을 둔다." },
+    { t: "p", text: "한 개인은 일상생활에서 다른 사람과 상호 작용을 하며 타인의 [[반응]]과 [[평가]]를 통해 자아가 형성된다고 보기 때문이다." },
+    { t: "p", text: "따라서 상징적 상호 작용론적 관점에서는 사회화가 이루어지는 과정과 그 과정이 개인에게 갖는 [[의미]]를 중요하게 여긴다." },
+    { t: "p", text: "예) 교사가 특정 학생에게 계속 예의 바르다고 칭찬을 하면 그 학생은 자신 스스로를 예의 바른 사람으로 인식하고 [[내면화]]하여 실제로 예의 바른 학생처럼 행동한다." },
+    { t: "p", text: "일상생활 속에서 개인 간의 상호 작용을 통한 [[주관적 의미]] 규정과 해석을 중시하며, 특정 상황이나 행위에 대한 [[상징적]] 의미를 중요하게 여긴다." },
+    { t: "n", who: "한계", text: "개인의 행동에 영향을 끼치는 사회 구조나 사회 제도를 [[간과]]한다는 점에서 한계가 있다." },
+
+    { t: "g", title: "미드(Mead)의 자아 발달 과정" },
+    { t: "p", text: "미드는 사회를 상호 작용 과정에서 자기를 타자의 입장에서 보는 것을 강조하였고, 자아 발달에서 [[역할]]의 중요성을 강조하며 3단계로 나누어 설명하였다." },
+    { t: "h", text: "① 준비 단계" },
+    { t: "p", text: "몸짓으로 자신의 의사를 표현하고 다른 사람의 동작을 [[모방]]하며 행동하는 단계" },
+    { t: "h", text: "② 놀이 단계" },
+    { t: "p", text: "말을 배우고 놀이를 하며 다른 사람들의 역할을 [[체험]]해 보는 단계" },
+    { t: "h", text: "③ 게임 단계" },
+    { t: "p", text: "단순한 흥내 내기를 넘어 실제로 구체적인 역할을 맡아 적절한 행동을 [[일관되게]] 할 수 있는 능력을 갖게 되는 단계" },
+    { t: "n", who: "필기", text: "자아는 자발적이고 능동적인 주체자인 '[[주체(I)]]'와 타인에 의해 만들어진 '[[객체(Me)]]' 두 측면으로 구분되며, 자아 발달은 두 측면 사이의 [[내적 상호 작용]] 과정으로 설명된다. 어떤 행위든 나(I)의 충동에 의해 시작되지만, 남이 '나'에게 기대하는 (Me)의 관점에서 [[조정]]된다고 보았다." }
+  ]
+},
+/* ─────────────────────────────────────────────── 4 */
+{
+  id: "s4",
+  title: "02-1  사회 집단의 유형과 변화",
+  sub: "p.71~74",
+  items: [
+    { t: "g", title: "사회 집단의 의미" },
+    { t: "p", text: "우리는 일상생활 속에서 가족 구성원으로서, 친구로서, 학교에 다니는 학생으로서 다양한 사회 집단에 속해 사회적 관계를 맺으며 살아간다." },
+    { t: "p", text: "이와 같이 [[둘 이상]]의 사람들이 모여서 [[소속감]]과 [[공동체 의식]]을 지니고 [[지속적]]으로 상호 작용하는 집단을 [[사회 집단]]이라고 한다." },
+    { t: "p", text: "가족, 또래 집단, 학교, 직장 등은 구성원들이 소속감과 공동체 의식을 느끼기 때문에 사회 집단에 해당한다." },
+    { t: "p", text: "하지만 버스 정류장에서 버스를 기다리는 사람들은 서로 [[소속감]]이나 [[공동체 의식]]을 느끼지 않으므로 사회 집단이라고 할 수 없다." },
+    { t: "p", text: "사람들은 자신이 속한 사회 집단을 통해 그 집단의 [[가치]]와 [[규범]] 등을 습득하고 내면화하여 개인의 자아나 인성 등 자아 [[정체성]]을 형성한다. 그리고 이와 같은 과정을 거쳐 [[사회적 존재]]로 성장한다." },
+    { t: "n", who: "필기", text: "사회 집단의 3요소 = [[소속감]] · [[공동체 의식]] · [[지속적 상호 작용]]. 막연한 기대만으로는 사회적 관계를 맺을 수 없으므로, 단순히 함께 모인 사람들의 '모임'과는 구분된다." },
+
+    { t: "g", title: "1차 집단과 2차 집단" },
+    { t: "p", text: "사회 집단은 구성원 간의 접촉 [[방식]]과 [[친밀도]]에 따라 [[1차 집단]]과 [[2차 집단]]으로 분류할 수 있다." },
+    { t: "p", text: "원초 집단이라고도 불리는 1차 집단은 구성원 간 [[직접적]]인 접촉을 바탕으로 [[전인적]]인 관계를 형성한다." },
+    { t: "p", text: "1차 집단은 대개 [[소규모]]이며 개인의 인성 형성과 정체성 형성에 지대한 영향을 미친다. 가족, 또래 집단 등이 대표적이다." },
+    { t: "p", text: "이와 달리 2차 집단은 구성원 간 [[간접적]]이고 [[수단적]]인 접촉이 중심이 되는 사회 집단이다." },
+    { t: "p", text: "2차 집단은 특정한 [[목적]]을 달성하기 위한 인간관계가 중심이 된다. 특히 2차 집단은 현대 사회에서 개인에게 큰 영향력을 미치는데, 회사, 시민 단체 등이 그 예이다." },
+
+    { t: "g", title: "공동 사회와 이익 사회" },
+    { t: "p", text: "[[공동 사회]]와 [[이익 사회]]는 구성원의 결합 의지에 따라 사회 집단을 구분한 것이다." },
+    { t: "p", text: "공동 사회는 인간이 원래 가지고 있는 [[본질적]] 의지에 따라 [[자연 발생적]]으로 형성된 집단이다." },
+    { t: "p", text: "결합 자체가 목적인 사회 집단인 만큼 공동 사회에 속한 구성원은 [[전인적]]인 관계를 맺는다. 가족, 종족 등이 그 예이다." },
+    { t: "p", text: "반면 이익 사회는 구성원 간 [[선택]] 의지를 바탕으로 [[도구적]]이며 [[인위적]]으로 형성된 사회 집단이다." },
+    { t: "p", text: "이익 사회는 구성원들 사이에 [[수단적]]인 관계가 중심이 되며, 경우에 따라 [[이해타산적]]이고 [[목적 지향적]]인 관계를 맺기도 한다. 회사, 학교 등이 그 예이다." },
+    { t: "n", who: "참고", text: "과거 농촌은 공동 사회의 성격이 강했지만, 현대 사회의 농촌은 [[이익 사회]]의 성격도 함께 보인다. 귀농한 청년들이 협동조합을 만들고 창업에 도전하는 등 [[목적 지향적]] 활동을 하기 때문이다." },
+
+    { t: "g", title: "내집단과 외집단" },
+    { t: "p", text: "사회 집단은 [[소속감]]을 기준으로 [[내집단]]과 [[외집단]]으로 구분할 수 있다." },
+    { t: "p", text: "내집단은 자신이 소속되어 있으며 동시에 소속감을 지니는 사회 집단이다. 내집단에 속한 구성원들은 강한 소속감과 [[일체감]], [[애착심]]을 느끼며 '[[우리]]'라는 공동체 의식을 강하게 갖는다." },
+    { t: "p", text: "내집단은 특히 개인의 자아 [[정체성]] 형성에 큰 영향을 준다." },
+    { t: "p", text: "외집단은 자신이 속해 있지 않은 집단으로, [[이질감]]이나 [[경쟁심]], [[적대감]] 등을 갖는 사회 집단을 의미한다. 외집단은 나와 구별 있는 사람들이 속한 집단인 만큼 '[[그들]]' 집단이라고도 한다." },
+    { t: "p", text: "일반적으로 외집단과 [[경쟁]] 상황이 되면 내집단 구성원 사이에서 [[의식]]이나 [[결속력]]은 더 강화된다." },
+    { t: "n", who: "필기", text: "내집단에 대한 결속력이 강한 사회 집단이 [[배타적]] 태도를 보이면, [[외집단]]을 지나치게 배척하여 [[사회 통합]]을 저해할 수 있다. 내집단의 이익을 지나치게 강조할 경우 [[편견]]이나 [[차별]]을 정당화하는 문제가 생긴다." },
+
+    { t: "g", title: "준거 집단" },
+    { t: "p", text: "준거 집단은 개인이 자신의 [[행동과 판단]]의 기준으로 삼는 사회 집단이다." },
+    { t: "p", text: "준거 집단은 자신이 속해 있는 사회 집단일 수도 있지만, 경우에 따라 속해 있지 않을 수도 있다." },
+    { t: "p", text: "만약 준거 집단에 속해 있다면 개인은 소속 집단에 [[만족감]]을 느끼며 [[안정적인]] 생활을 할 수 있다." },
+    { t: "p", text: "하지만 준거 집단과 소속 집단이 일치하지 않으면 소속 집단에 [[불만]]을 느끼거나 [[상대적 박탈감]]을 느낄 수 있다." },
+    { t: "p", text: "이처럼 준거 집단은 개인의 생각이나 행동에 [[옳고 그름]]을 판단하는 지침이 되어 개인의 삶에 큰 영향을 미친다." },
+
+    { t: "g", title: "사회 집단의 변화" },
+    { t: "p", text: "현대 사회는 과거와 달리 하루가 다르게 빠른 속도로 변화하고 있다." },
+    { t: "p", text: "규모 측면에서는 [[정보 통신 기술]]을 바탕으로 인터넷을 이용해 많은 정보를 소비하고 생산할 수 있게 되었다." },
+    { t: "p", text: "이와 더불어 사회·문화적 측면에서는 [[대중 문화]]의 확산이나 여가 생활을 즐기고 있으며, 가치관 측면에서는 [[개인주의]]나 [[자아실현]]에 대한 욕구가 커지고 있다." },
+    { t: "p", text: "이와 같은 다양한 사회의 변화는 생활 양식을 변화시키고, 사회 집단의 성격에도 큰 영향을 미친다." },
+    { t: "p", text: "과거에 사회 집단으로서의 가족은 전형적인 [[1차 집단]]이자 [[공동 사회]]로 간주되었다." },
+    { t: "p", text: "하지만 현대 사회에서 가족은 전형적인 공동 사회로서의 가족의 형태와 더불어 혈연 관계가 아닌 사람들끼리 집단적으로 모여 함께 삶을 영위해 나가는 [[공동체 가족]], [[1인 가구]]의 형태로도 나타나고 있다." },
+    { t: "p", text: "또한 고도화된 정보 통신 기술을 통해 자신의 취미나 가치관이 비슷한 사람들과 [[가상 공간]]에서 교류하며 [[사회적 관계]]를 맺기도 한다." },
+    { t: "p", text: "이처럼 사회 집단의 변화는 개인의 삶의 형태와 가치관에도 영향을 미칠 뿐만 아니라 사회가 [[다원화]]되는 데 기여한다." }
+  ]
+},
+/* ─────────────────────────────────────────────── 5 */
+{
+  id: "s5",
+  title: "02-2  사회 조직의 유형과 변화",
+  sub: "p.75~78",
+  items: [
+    { t: "g", title: "사회 조직의 의미" },
+    { t: "p", text: "사회 조직이란 [[구체적인 목표]]를 지니고, 집단의 목표를 달성하기 위해 구성원의 [[지위와 역할]]이 명확하게 구분되어 있으며 [[공식적 규범과 절차]] 등이 [[체계화]]되어 있는 사회 집단을 말한다." },
+    { t: "p", text: "일반적으로 사회 조직은 [[공식 조직]]을 가리킨다." },
+    { t: "p", text: "공식 조직은 특정 [[목표]]를 달성하기 위해 [[의도적]]으로 만들어진 조직으로서, [[과업 지향적]]이고 [[수단적]]인 인간관계가 지배적이다." },
+    { t: "p", text: "또한 공식 조직은 공식적인 [[절차]]나 [[규범]] 등에 따라 구성원의 행동을 [[통제]]하기도 한다. 학교나 회사 등이 공식 조직의 대표적인 예이다." },
+    { t: "p", text: "공식 조직 내에서 구성원들이 공동의 관심사나 취미 등에 따라 형성한 조직을 [[비공식 조직]]이라고 한다. 회사 내에서 만들어진 동호회, 동창회 등이 대표적이다." },
+    { t: "p", text: "비공식 조직이 활성화되면 공식 조직 구성원 사이에 [[친밀감]]이 형성되고 긴장이 완화되어 업무의 [[효율성]]이 향상된다는 순기능이 있다." },
+    { t: "p", text: "하지만 비공식 조직의 목표를 공식 조직의 목표보다 [[우선]]하거나 사적인 인간관계를 우선시할 경우, 공식 조직의 업무를 [[저해]]할 수 있는 역기능도 있다." },
+    { t: "n", who: "필기", text: "사내 동호회는 '공식 조직' 안에서 만들어진 '[[비공식 조직]]'이다. 비공식 조직은 공식 조직의 [[구성원]]이면서 동시에 참여하는 이중적 성격을 지닌다." },
+
+    { t: "g", title: "사회 조직의 유형 : 자발적 결사체" },
+    { t: "p", text: "[[자발적 결사체]]란 공통의 관심사나 이해 관계가 있는 사람들이 공동의 목표를 달성하기 위해 [[자발적]]으로 형성한 조직이다." },
+    { t: "p", text: "자발적 결사체에는 구성원의 친목을 중심으로 운영되는 [[친목 집단]], 구성원들의 특수한 이익을 실현하기 위해 만들어진 [[이익 집단]], 사회 문제 해결 등의 [[공익]]을 추구하는 [[시민 단체]] 등이 있다." },
+    { t: "p", text: "과거와 달리 사회가 다원화되면서 사람들의 직업, 관심사 등이 다양해짐에 따라 다양한 자발적 결사체가 나타나고 있다." },
+    { t: "p", text: "자발적 결사체의 경우 관심사나 목표가 같은 사람들이 자발적으로 결성하였으므로, 조직의 [[목표]]에 대한 구성원들의 [[신념]]이 뚜렷하고 [[참여도]]가 높은 편이다." },
+    { t: "p", text: "또한 가입과 탈퇴가 [[자유]]로우며 조직 내 의사 결정에 있어서 [[민주적]] 분위기가 주를 이룬다." },
+    { t: "p", text: "자발적 결사체는 하루가 다르게 변화하는 현대 사회에서 사회의 다원화나 사회 문제 해결 등에 이바지한다는 장점이 있지만, 동시에 자기 집단의 이익만을 추구하는 경우에는 [[사회 통합]]을 저해할 수 있다는 단점도 존재한다." },
+    { t: "t", head: ["유형", "성격", "예시"], rows: [
+      ["친목 집단", "구성원의 친목 도모를 중심으로 운영", "축구 동호회, 대학생 합창 동아리"],
+      ["이익 집단", "구성원의 특수한 이익 실현을 목적", "노동조합, 사용자 단체(경영자 총협회 등)"],
+      ["시민 단체(공익 집단)", "사회 문제 해결 등 [[공익]]을 추구", "환경 단체, 소비자 단체, 인권 단체"]
+    ]},
+
+    { t: "g", title: "관료제" },
+    { t: "p", text: "[[관료제]]는 근대 산업화 이후 사회 조직이 다양해지면서 대규모 조직을 효율적으로 운영하기 위해 등장하였다." },
+    { t: "p", text: "관료제는 조직을 효율적으로 운영하기 위해 조직 내 [[지위]]를 권한과 책임에 따라 [[서열화]]할 뿐만 아니라 업무를 [[세분화]]하고 [[전문화]]한다." },
+    { t: "p", text: "또한 관료제에서는 업무 처리 절차가 [[표준화]]되어 있어 구성원이 변하더라도 업무를 쉽게 [[예측]]할 수 있고, 안정적으로 업무를 처리할 수 있다." },
+    { t: "p", text: "이를 바탕으로 업무에 대한 책임 소재가 [[명확]]해지고, [[규칙]]과 [[절차]]에 의존하는 만큼 조직을 [[안정적]]으로 운영할 수 있다." },
+    { t: "h", text: "관료제의 한계" },
+    { t: "p", text: "① [[목적 전치]] 현상 : 목적 달성보다 목적 달성을 위한 수단과 절차가 중시되면서 수단 자체가 [[목적]]이 되어 버리는 현상. 목표 달성보다는 [[규칙]]을 지키는 데 급급해져 조직의 목표를 달성하지 못할 수 있다." },
+    { t: "p", text: "② [[과두제]]의 문제 : 상위 몇 사람에게 권한이 집중되어 권력의 [[독점]]과 [[남용]]이 발생하기도 하고, [[무사안일]]의 문제가 발생하기도 한다." },
+    { t: "p", text: "③ [[전문성]]을 발휘하기 어려움 : 표준화된 업무 처리로 인해 [[창의성]]을 발휘하기 어려운 문제가 발생할 수 있다." },
+    { t: "p", text: "④ 무엇보다도 조직의 [[효율성]]을 위해 사람을 일종의 부속품으로 여기는 [[인간 소외]] 현상이 발생할 수 있다." },
+    { t: "n", who: "필기", text: "[[과두제의 법칙]] : 조직의 규모가 커지면 [[소수]]의 사람에게 권력이 집중되는 경향. 관료제에서 진행되면 의사 결정이 소수에 의해 이루어져 구성원의 [[참여]]가 제한되고, 조직의 [[민주성]]이 약화되는 결과를 초래한다." },
+    { t: "n", who: "필기", text: "[[목적 전치]] = 수단이 중시되면서 수단 자체가 목적이 되어 버리는 현상 / [[무사안일주의]] = 책임 없이 편하고 한가로운 상태를 유지하려는 태도나 경향" },
+    { t: "n", who: "참고", text: "「필경사 바틀비」의 바틀비는 상사의 지시를 따르지 않는 인물로, 관료 조직에서 나타나는 [[인간 소외]]와 자본주의 사회의 모순을 보여 준다." },
+
+    { t: "g", title: "사회 조직의 변화 : 탈관료제" },
+    { t: "p", text: "현대 사회에서 사회 변동 속도가 빨라지자 관료제가 지닌 장점은 더 이상 장점으로 기능하기 어렵게 되었다." },
+    { t: "p", text: "더불어 [[정보 사회]]로의 이행과 과학 기술의 발달로 인해 과거와 달리 [[수평적]]이거나 [[네트워크화]]된 새로운 조직 형태인 [[탈관료제]]가 등장하였다." },
+    { t: "p", text: "탈관료제 조직은 정보와 지식이 부가 가치의 원천이 되는 현대 사회에서 급변하는 환경에 대처하기 위해 조직의 [[유연성]]을 바탕으로 하고 [[목표 달성]]을 중시하는 특징이 있다." },
+    { t: "p", text: "또한 능력과 [[성과]]에 따라 보상이 주어지며, 개인의 [[창의성]]과 [[자발성]]을 발휘하기 쉽다는 장점이 있다." },
+    { t: "p", text: "이와 같은 탈관료제 조직은 개인의 창의성과 자발성을 발휘하기 쉽다는 장점이 있는 반면, [[조직의 안정성]]을 유지하기 어렵다는 단점이 있다." },
+    { t: "t", head: ["조직 형태", "특징"], rows: [
+      ["[[네트워크형]] 조직", "사로 흩어진 직원들이 간접적으로 연결된 구조로, 주로 정보 기술을 바탕으로 하는 조직에서 적용된다."],
+      ["[[팀제]] 조직", "팀장을 중심으로 각 팀원이 구분된 일을 하며 서로 유기적인 관계를 유지하는 조직으로, 주어진 일을 해결하기 위해 일시적으로 만들어지기도 한다."],
+      ["[[아메바형]] 조직", "목표에 따라 아메바처럼 다양하게 나누어지고 늘어나는 조직으로, 자율성과 유연성을 바탕으로 새로 만들어진다."],
+      ["[[오케스트라형]] 조직", "오케스트라 단원이 각자의 역할에 최선을 다해 함께 조화를 이루며 연주하는 것처럼, 조직 구성원이 각자 역할을 다해 전체의 조화를 이루는 조직."]
+    ]}
+  ]
+},
+/* ─────────────────────────────────────────────── 6 */
+{
+  id: "s6",
+  title: "03-1  일탈 행동의 원인과 해결 방안",
+  sub: "p.81~85",
+  items: [
+    { t: "g", title: "일탈 행동의 의미와 특징" },
+    { t: "p", text: "사회 구성원들은 자신이 속한 사회 집단이나 사회 조직에서 정한 규범에 따라 사회가 기대하는 행동을 하도록 요구된다." },
+    { t: "p", text: "하지만 운동 경기에서 고의로 반칙을 저지르는 선수가 있듯이 우리 사회에서도 모든 사회 구성원이 규범을 따르며 올바르게 행동하는 것은 아니다." },
+    { t: "p", text: "이처럼 사회 규범이 허용하는 [[한계]]를 벗어나는 행동을 [[일탈 행동]]이라고 한다." },
+    { t: "p", text: "일탈 행동을 판단하는 기준은 [[상황]]이나 [[문화]], [[장소]]나 [[시대]]에 따라 달라진다." },
+    { t: "p", text: "우리나라에서는 소고기를 먹는 것이 자연스러운 행동이나, 소고기 먹는 것을 금기로 여기는 나라에서는 일탈 행동으로 여겨질 수 있다." },
+    { t: "n", who: "필기", text: "사우디아라비아에서는 여성이 자동차를 운전하면 경찰에 체포되었지만 [[2018년]]부터는 여성 운전을 허용하고 있다. / 수영장에서 수영복을 입는 것은 당연하지만, 수영복을 입은 채로 시내를 활보하는 것은 사회적으로 받아들이기 힘든 행동이다. → 일탈 행동을 판단하는 기준은 [[시대]]나 [[장소]], [[사회적 상황]]에 따라 달라진다." },
+
+    { t: "g", title: "아노미 이론" },
+    { t: "p", text: "일탈 행동이 발생하는 원인을 설명하는 이론에는 [[아노미 이론]], [[비판 범죄학]], [[차별 교제 이론]], [[낙인 이론]] 등이 있다." },
+    { t: "p", text: "[[아노미 이론]]은 일탈 행동의 원인을 [[사회 구조적]] 요소에서 찾는다." },
+    { t: "h", text: "뒤르켐(Durkheim)" },
+    { t: "p", text: "뒤르켐은 아노미를 급격한 사회 변동으로 기존의 사회 규범이나 가치관 등이 [[무너진]] 상황에서 개인의 생각이나 행동을 통제할 수 있는 [[사회적 규범]]이 확립되지 않은 무규범 상태라고 말하였다." },
+    { t: "p", text: "즉 아노미는 [[무규범]] 상태를 뜻한다. 따라서 일탈 행동을 해결하기 위해서는 사회 규범의 [[통제력]]을 회복하거나 [[사회적으로 합의된]] 가치관을 정립할 필요가 있다." },
+    { t: "h", text: "머튼(Merton)" },
+    { t: "p", text: "머튼은 아노미를 한 사회에서 널리 공유하는 경제적 부나 사회적 위신을 획득하는 것과 같은 [[문화적 목표]]와 그 목표를 달성하기 위한 [[제도적 수단]] 사이에 [[괴리]]가 생긴 상태라고 보았다." },
+    { t: "p", text: "예를 들어 경제적 부를 얻기 위해 도둑질을 하는 것처럼, 문화적 목표를 달성할 수 있는 [[합법적]]인 수단을 지니지 못한 사람들이 [[비합법적]]인 수단을 사용할 때 일탈 행동이 발생한다는 것이다." },
+    { t: "p", text: "이 경우 일탈 행동을 해결하기 위한 해결책으로 [[문화적 목표]]를 이룰 수 있는 적합한 [[수단]]을 제공하는 것을 제시할 수 있다." },
+    { t: "t", head: ["적응 양식", "문화적 목표", "제도적 수단"], rows: [
+      ["① [[혁신형]]", "수용", "거부(불법·편법 사용)"],
+      ["② [[도피형]]", "거부", "거부"],
+      ["③ [[의례형]]", "거부", "수용"],
+      ["④ [[반항형]]", "거부·대체", "거부·대체"]
+    ]},
+    { t: "n", who: "필기", text: "뒤르켐 = 급격한 사회 변동으로 인해 기존의 규범이 제대로 작동하지 못하는 상태([[무규범]]) / 머튼 = 사회가 제시하는 [[문화적 목표]]와 그것을 이루기 위한 [[제도적 수단]] 사이의 괴리" },
+    { t: "n", who: "참고", text: "조선 시대 과거 시험의 부정행위와 현대의 탈세 범죄는 모두 자신이 달성하고 싶은 욕구나 [[문화적 목표]]를 [[비합법적]]인 수단을 이용하여 달성하려고 한 [[아노미]] 현상이라고 볼 수 있다." },
+
+    { t: "g", title: "비판 범죄학" },
+    { t: "p", text: "[[비판 범죄학]]은 자본주의 사회의 [[구조적 모순]]을 중심으로 일탈 행동의 근본적 원인을 설명한다." },
+    { t: "p", text: "비판 범죄학 이론에 따르면, 사회는 생산 수단을 가진 [[지배 계급]]과 생산 수단을 가지지 못한 [[피지배 계급]]으로 구성되어 있다." },
+    { t: "p", text: "피지배 계급은 지배 계급으로부터 노동력을 착취당해 왔을 뿐 아니라, 열악한 환경에 처한 피지배 계급이 이와 같은 상황에 [[저항]]하며 일탈 행동을 저지르면 이들의 행동은 기득권, 즉 지배 집단으로부터 [[범죄 행위]]로 규정되고 통제되는 것이다." },
+    { t: "p", text: "이처럼 비판 범죄학 이론은 지배 계급이 자신들의 이익을 [[옹호]]하는 과정에서 일탈 행동이 나타날 수밖에 없다고 본다." },
+    { t: "p", text: "자본주의 사회의 구조 자체에 일탈 행동의 원인이 있다고 보는 이론인 만큼, [[불평등한 사회 구조]]를 개혁하는 것을 일탈 행동에 대한 해결책으로 제시한다." },
+    { t: "n", who: "필기", text: "법이 규정하는 '범죄'는 [[지배 집단]]에 의해 만들어진다 → 지배 집단의 이익에 반하지 않는 행동은 범죄로 규정되지 않고, 지배 집단의 이익에 반하면 범죄로 규정된다." },
+    { t: "n", who: "참고", text: "생계형 범죄 : 긴축이 지속되는 상황에서 빈곤층이 생계를 유지하기 위해 저지르는 범죄. 전문가들은 생계형 범죄의 원인을 [[사회 구조적]] 문제로 본다." },
+
+    { t: "g", title: "차별 교제 이론" },
+    { t: "p", text: "[[차별 교제 이론]]은 일탈 행동의 원인을 일탈 행동을 하는 사람들과의 [[상호 작용]]에 중점을 두어 설명한다." },
+    { t: "p", text: "일탈 행동을 긍정적으로 평가하는 개인이나 집단과 꾸준히 접촉하고 상호 작용하면서 자연스럽게 일탈의 기술을 [[학습]]하고, 일탈을 하는 이유를 [[합리화]]하고 정당화하며 일탈 행동을 한다고 보는 것이다." },
+    { t: "p", text: "범죄자들은 다른 범죄자들과 친밀하게 접촉하여 서로 범죄 기술을 배운다. 또는 범죄를 가볍게 여기는 태도 등을 받아들여 일탈 행동을 하는 경우가 많다." },
+    { t: "p", text: "비행 [[청소년]]들이 저지르는 일탈 행동이, 일탈 문화가 지배적인 집단에서 일탈 행동을 하는 더 많은 사람들과 상호 작용하는 과정에서 일탈적 가치관과 행동 양식을 쉽게 받아들일 수 있다는 것으로 설명할 수 있다." },
+    { t: "p", text: "다른 사람과의 상호 작용과 학습에 주목하는 만큼, 일탈 행동에 대한 해결책으로서 정상적인 사회 집단과의 [[교류]]를 촉진하거나 일탈자와의 [[접촉]]을 차단하는 것 등을 제시한다." },
+    { t: "n", who: "필기", text: "[[서덜랜드]]는 범죄를 비롯한 일탈 행동이 [[주변 환경]]과의 상호 작용을 통해 [[학습]]된다는 점에 주목하였다. 가족이나 친구 등 친밀한 관계에서의 학습이 중요하다." },
+
+    { t: "g", title: "낙인 이론" },
+    { t: "p", text: "[[낙인 이론]]은 특정한 행동을 일탈 행동으로 규정하면, 그 행동을 저지른 개인은 일탈자로 [[낙인]]이 찍히면서 부정적인 자아가 형성되므로 다시금 일탈 행동을 저지르게 된다고 설명한다." },
+    { t: "p", text: "다시 말해 일탈자로 낙인찍힌 사람이 낙인을 받아들여 스스로 일탈자라는 [[정체성]]을 형성하고 또 다른 일탈 행동을 저지르게 된다는 것이다." },
+    { t: "p", text: "교도소에서 출소한 전과자가 전과자라는 낙인이 찍혀 다시 범죄를 저지르는 것이 낙인 이론의 대표적인 사례이다." },
+    { t: "p", text: "낙인 이론은 일탈을 규정하는 [[객관적 기준]]이 존재하지 않는다고 보기 때문에 일탈 행동의 [[상대성]]을 강조한다." },
+    { t: "p", text: "사람들이 상호 작용을 하는 과정에서 어떤 행위를 일탈 행동으로 규정하고 어떤 사람을 일탈자로 규정하는지 등의 [[상황과 여건]]에 주목한다. 따라서 낙인 이론에서는 일탈 행동 자체보다는 [[낙인 여부]]가 이후 일탈에 미치는 영향이 더 크다고 본다." },
+    { t: "p", text: "일탈 행동에 대한 해결책으로 타인의 행동에 대한 [[신중한 낙인]]을 제시한다. 또한 불필요한 낙인을 줄이기 위해서는 [[사회적 합의]]도 필요하다고 하였다." },
+    { t: "n", who: "필기", text: "베커 = 일탈은 사회가 규정한 '낙인'에 의해 만들어진다 / [[레머트]] = [[1차적 일탈]]과 [[2차적 일탈]]을 구분 / [[고프먼]] = 낙인(스티그마)이 일탈자로서의 정체성을 형성하고 일탈을 [[재생산]]한다." },
+    { t: "n", who: "필기", text: "1차적 일탈은 낙인 이전의 가벼운 일탈이고, 낙인으로 인해 정체성이 형성되면 [[2차적 일탈]]로 발전한다." }
+  ]
+},
+/* ─────────────────────────────────────────────── 7 */
+{
+  id: "s7",
+  title: "03-2  사회 통제의 유형과 특징",
+  sub: "p.86~89",
+  items: [
+    { t: "g", title: "사회 통제의 의미와 필요성" },
+    { t: "p", text: "사회 구성원이 사회 규범을 지키면서 일탈 행동이나 범죄를 저지르지 않도록 규제하고, 이를 통해 사회 질서를 유지하는 과정을 [[사회 통제]]라고 한다." },
+    { t: "p", text: "사회 통제는 사람들이 법을 위반하거나 위반하지 않는 이유를 설명하는 데 초점을 둔다." },
+    { t: "p", text: "일탈 행동이 일어나는 데는 다양한 원인이 있지만, 사회 통제는 [[일탈 행동]]이 사회 통제의 [[부족]]에서 비롯된다는 점에 초점을 둔다." },
+    { t: "p", text: "사회 통제는 사람들이 법규를 지키지 못하게 함으로써 사람들을 사회 질서에 [[순응]]하게 하는데, 이는 사람들이 누구나 법을 위반하거나 규칙을 어기려는 동기를 지니고 있다는 것을 전제로 한다." },
+    { t: "p", text: "사회 통제는 사람들이 사회에서 지켜야 하는 규칙과 법을 통해 비행이나 범죄를 저지르지 못하게 하는 기능을 한다." },
+    { t: "p", text: "이와 같은 맥락에서 사회 통제는 한 사회의 구성원들이 사회 규범에 [[동조]]하도록 하는 과정이며 [[사회 통합]]을 위해 필요하다." },
+    { t: "n", who: "구분", text: "일탈 행동이 사회 규범을 위반한 [[행위]]라면, 사회 통제는 규범을 지키게 하려는 [[노력]]을 의미한다." },
+
+    { t: "g", title: "유형 ① : 내적 통제와 외적 통제" },
+    { t: "p", text: "[[내적 통제]]는 개인이 자신의 [[양심]]과 [[신념]]을 바탕으로 자신의 행동을 스스로 통제하는 것이다." },
+    { t: "p", text: "내적 통제는 사회 통제의 가장 [[기본적]]인 방법으로서 개인이 사회화 과정을 통해서 습득하며, [[도덕적]]으로 행동하고 양심을 지키며 규범을 준수하는 것을 의미한다." },
+    { t: "p", text: "[[외적 통제]]는 내적 통제와 달리 외부의 [[강제]]를 통해 개인의 행동을 통제하는 것이다." },
+    { t: "p", text: "외적 통제는 법칙을 지키는 동기가 없어서 사회 규범에 동조하지 않는다면, 외적인 통제가 있기 때문에 사회 규범에 [[동조]]할 수밖에 없다고 본다." },
+    { t: "n", who: "예시", text: "가정이나 학교 교육을 통해 도덕이나 규범을 지키고 이를 어길 경우 스스로 [[양심의 가책]]을 느끼는 것은 내적 통제 / 규범을 어겼을 때 타인으로부터 [[처벌]]을 받게 되어 이에 따르는 것은 외적 통제" },
+
+    { t: "g", title: "유형 ② : 공식적 통제와 비공식적 통제" },
+    { t: "p", text: "[[공식적 통제]]란 사회 질서를 유지하는 [[공식적 기관]]에 의한 제도적인 통제를 의미한다." },
+    { t: "p", text: "법원, 경찰, 교도소 등의 기관이 공식적 통제를 담당하며, [[벌금]], [[징역]], [[해고]] 등의 방식으로 통제한다." },
+    { t: "p", text: "이와 같은 공식적 통제는 일탈 행위를 한 사람을 처벌함으로써 사람들의 일탈 행동을 [[억제]]한다." },
+    { t: "p", text: "모든 공식적 통제가 [[처벌적]]인 성격을 띠는 것은 아니다. 일탈 행동을 한 사람을 [[재사회화]]하여 다시 사회에 적응할 수 있게 하는 목적도 있다." },
+    { t: "p", text: "[[비공식적 통제]]란 공식적 통제와 달리 부모, 형제, 친구 등 주위 사람들을 통해 이루어지는 사회적이며 [[감정적]]인 형태의 통제를 의미한다." },
+    { t: "p", text: "칭찬받을 행동에 대한 [[눈살]] 찌푸리기, 비난, 모욕, 협박 등이 이에 해당한다." },
+    { t: "p", text: "비공식적 통제도 마찬가지로 보상적 성격을 띠기도 하는데 [[미소]], [[칭찬]] 등이 이에 해당한다." },
+    { t: "n", who: "한계", text: "비공식적 통제는 전통적 관계에서 [[전반적]]·[[포괄적]]으로 작동하는 점에서는 긍정적이지만, [[대규모]]의 [[익명적]] 사회에서는 효과성을 기대하기 어렵다는 한계가 있다." },
+    { t: "n", who: "참고", text: "올림픽에서 금메달을 딴 선수에게 연금 제도, 명예 연금 등의 혜택을 주는 것처럼 [[보상적]] 성격의 공식적 통제도 존재한다." },
+
+    { t: "g", title: "사회 통제의 문제점" },
+    { t: "p", text: "사회 통제는 사회 구성원이 일탈 행동을 저지르지 못하게 하여 [[사회 통합]]에 기여한다는 특징이 있다. 하지만 동시에 [[한계]]점을 지니기도 한다." },
+    { t: "p", text: "먼저 통제하는 방식이 [[처벌]]만 사용할 경우, 효과가 [[제한적]]으로 나타난다." },
+    { t: "p", text: "통제의 경우 사회화를 통해 규범을 [[내면화]]는 것이 가장 효과적이지만, 이러한 내면화가 반드시 완전하게 이루어진다고 볼 수 없다." },
+    { t: "p", text: "일탈 행동에 대한 사회 통제가 [[일방적]]으로 강요되면 사회 구성원들 간에 통제 방식이나 정도 등을 두고 [[의견 대립]]이나 [[갈등]]이 발생할 수 있다." },
+    { t: "p", text: "즉, 법과 제도를 지나치게 강화할 경우 이러한 사회 통제 방식이 또 다른 [[사회 문제]]로 이어질 수 있는 것이다." },
+    { t: "p", text: "또한 사회 통제는 사회 발전·사회 개혁으로 이어질 수 있는 일탈 등 [[사회 구조가 변화]]할 가능성을 억제하는 데 [[악용]]될 수 있다는 문제가 있다." },
+    { t: "p", text: "과거 군사 독재 정권하에서 민주화를 위해 저항하는 사람들의 인권을 무시하고 [[불법적]]으로 처벌했던 것처럼, 사회 통제를 이용하여 저항하는 사람들의 인권을 무시하는 데 악용될 수 있는 것이다." },
+    { t: "p", text: "따라서 사회 통제는 [[다양한]] 통제 유형을 활용하고, 사회 통제의 양상과 내용이 [[인권]], [[자유]] 등의 보편적인 가치에 어긋나지 않도록 사회 구성원의 [[합의]]가 필요하다." },
+    { t: "p", text: "더불어 자연스러운 사회 변화를 억제하는 것보다는 사회 발전에 [[긍정적]]인 영향을 줄 수 있도록 [[균형]] 있는 사회 통제가 필요하다." },
+    { t: "n", who: "참고", text: "유신 체제는 국가 안보와 사회 질서를 최우선적인 과제로 내세우며 지속적인 경제 성장을 이루기 위한 강력하고 안정된 정부의 필요성을 제기하며 도입되었다. 사회 통제가 사회 통합에 기여할 수 있지만, 동시에 사회 발전을 저지할 수도 있다는 점을 보여 준다." }
+  ]
+}
+];
+
+/* =========================================================
+   오지선다 실전문제 (내신 변별용)
+   a = 정답 index(0~4), opts = 5지선다, ex = 선지별 해설 5개
+   ========================================================= */
+const QUESTIONS = [
+{
+  id: "q1", unit: "s4", tag: "사회 집단의 의미",
+  q: "다음 중 ‘사회 집단’에 해당하지 않는 것은?",
+  opts: [
+    "같은 축구 동호회에서 매주 경기를 치르는 회원들",
+    "같은 회사에서 근무하며 업무를 분담하는 직원들",
+    "매일 같은 시간 같은 지하철역에서 마주치지만 서로 알지 못하는 승객들",
+    "같은 아파트에 살면서 입주자 대표 회의를 꾸려 운영하는 주민들",
+    "같은 관심사로 온라인 카페를 만들어 꾸준히 글을 주고받는 회원들"
+  ],
+  a: 2,
+  ex: [
+    "동호회는 공동의 관심사와 소속감을 바탕으로 지속적으로 상호 작용하는 사회 집단이다.",
+    "회사는 소속감과 공동체 의식을 지니고 지속적으로 상호 작용하는 사회 집단(2차 집단, 이익 사회)이다.",
+    "정답. 사회 집단이 되려면 둘 이상의 사람들이 모여 소속감과 공동체 의식을 지니고 지속적으로 상호 작용해야 한다. 이들은 단지 같은 공간에 함께 있을 뿐 소속감이나 공동체 의식이 없으므로 ‘단순한 모임(군중)’에 불과하다.",
+    "입주자 대표 회의는 공동의 목표와 소속감을 지니고 지속적으로 상호 작용하므로 사회 집단에 해당한다.",
+    "온라인 카페도 소속감과 공동체 의식을 지니고 지속적으로 상호 작용한다면 사회 집단에 해당한다(정보 통신 기술로 인해 사회 집단의 형태가 다원화된 사례)."
+  ]
+},
+{
+  id: "q2", unit: "s4", tag: "1차 집단과 2차 집단",
+  q: "1차 집단과 2차 집단에 대한 설명으로 옳은 것은?",
+  opts: [
+    "1차 집단은 구성원 간 간접적이고 수단적인 접촉이 중심이 된다.",
+    "1차 집단은 결합 자체가 목적인 집단으로서 대체로 규모가 크고 공식적 규범이 엄격하다.",
+    "2차 집단은 구성원 간 직접적 접촉을 바탕으로 전인적인 관계를 형성한다.",
+    "2차 집단은 특정한 목적 달성을 위한 인간관계가 중심이 되며, 현대 사회에서 개인에게 큰 영향력을 미친다.",
+    "1차 집단은 개인의 인성 형성에는 영향을 주지 않고, 주로 직업 기술 습득에만 기여한다."
+  ],
+  a: 3,
+  ex: [
+    "간접적·수단적 접촉이 중심이 되는 것은 2차 집단이다. 1차 집단은 직접적 접촉에 기반한다.",
+    "결합 자체가 목적인 것은 공동 사회의 성격이고, 1차 집단은 대개 소규모이며 공식적 규범이 엄격하지 않다. 두 개념을 섞은 함정이다.",
+    "직접적 접촉과 전인적 관계는 1차 집단(원초 집단)의 특징이다.",
+    "정답. 2차 집단은 특정 목적 달성을 위한 인간관계가 중심이고, 회사·시민 단체처럼 현대 사회에서 개인에게 큰 영향력을 미친다.",
+    "1차 집단의 핵심은 인성·정체성 형성에 지대한 영향을 준다는 점이다. 직업 기술 습득은 2차 집단(직장 등)의 성격에 가깝다."
+  ]
+},
+{
+  id: "q3", unit: "s4", tag: "공동 사회와 이익 사회",
+  q: "귀농한 청년들이 협동조합을 만들어 공동 판매와 창업에 나서는 현대 농촌 마을의 모습을 <보기>의 관점에서 설명한 것으로 가장 적절한 것은?",
+  opts: [
+    "혈연에 기반한 본질적 의지로 자연 발생적으로 형성된 전형적인 공동 사회이다.",
+    "결합 자체가 목적이므로 구성원 모두가 전인적 관계만을 맺는다.",
+    "선택 의지에 바탕을 둔 목적 지향적·수단적 관계가 함께 나타나 이익 사회의 성격도 지닌다.",
+    "구성원 간의 접촉이 전혀 없어 사회 집단으로 볼 수 없다.",
+    "2차 집단의 성격이 완전히 사라지고 1차 집단으로만 남은 사례이다."
+  ],
+  a: 2,
+  ex: [
+    "본질적 의지·자연 발생적 형성은 과거 농촌(공동 사회)의 설명이다. 현재의 모습을 설명하지 못한다.",
+    "‘결합 자체가 목적’‘전인적 관계만’은 공동 사회의 특징을 지나치게 단정한 진술이다.",
+    "정답. 협동조합·창업은 이익을 위한 목적 지향적 활동이므로, 현대 농촌은 공동 사회의 성격과 함께 이익 사회(선택 의지·수단적 관계)의 성격도 보인다.",
+    "상호 작용이 없는 것이 아니라 오히려 협동조합을 통해 활발히 상호 작용하고 있다.",
+    "현대 농촌에서도 1차적·공동 사회적 성격이 ‘함께’ 남아 있는 것이지, 2차 집단이 사라진 것이 아니다."
+  ]
+},
+{
+  id: "q4", unit: "s4", tag: "내집단과 외집단",
+  q: "내집단과 외집단에 대한 옳은 설명만을 <보기>에서 고른 것은?\nㄱ. 내집단 구성원은 강한 소속감과 일체감, 애착심을 느낀다.\nㄴ. 외집단과 경쟁이 심해지면 내집단의 결속력은 약화된다.\nㄷ. 내집단에 대한 결속력이 지나치면 외집단에 대한 편견이나 차별을 정당화할 수 있다.\nㄹ. 외집단은 자신이 소속된 집단으로서 ‘우리’라는 공동체 의식을 갖는 집단이다.",
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ", "ㄴ, ㄹ", "ㄷ, ㄹ"],
+  a: 1,
+  ex: [
+    "ㄴ이 틀렸다. 외집단과의 경쟁 상황에서는 내집단의 의식과 결속력이 오히려 더 강화된다.",
+    "정답. ㄱ(내집단의 소속감·일체감·애착심)과 ㄷ(지나친 결속력 → 편견·차별 정당화 → 사회 통합 저해)이 옳다.",
+    "ㄴ이 틀렸다. 경쟁은 결속력을 강화한다.",
+    "ㄴ이 틀렸고, ㄹ은 외집단이 아니라 내집단의 설명이다.",
+    "ㄹ은 내집단에 대한 설명이다. 외집단은 자신이 속하지 않아 이질감·경쟁심·적대감을 갖는 ‘그들’ 집단이다."
+  ]
+},
+{
+  id: "q5", unit: "s4", tag: "준거 집단",
+  q: "준거 집단에 대한 설명으로 옳지 않은 것은?",
+  opts: [
+    "개인이 자신의 행동과 판단의 기준으로 삼는 사회 집단이다.",
+    "반드시 자신이 소속된 집단이어야 하며, 소속되지 않은 집단은 준거 집단이 될 수 없다.",
+    "준거 집단과 소속 집단이 일치하면 소속 집단에 만족감을 느끼며 안정적인 생활을 할 수 있다.",
+    "준거 집단과 소속 집단이 불일치하면 상대적 박탈감을 느낄 수 있다.",
+    "개인의 생각이나 행동에 옳고 그름을 판단하는 지침이 되어 삶에 큰 영향을 미친다."
+  ],
+  a: 1,
+  ex: [
+    "준거 집단의 정의에 해당한다.",
+    "정답(옳지 않음). 준거 집단은 자신이 속한 집단일 수도 있지만, 속해 있지 않은 집단일 수도 있다. ‘반드시 소속되어야 한다’가 함정이다.",
+    "일치할 때의 긍정적 결과이다.",
+    "불일치할 때 나타나는 대표적 결과이다.",
+    "준거 집단이 개인에게 미치는 영향에 대한 옳은 설명이다."
+  ]
+},
+{
+  id: "q6", unit: "s5", tag: "공식 조직과 비공식 조직",
+  q: "공식 조직과 비공식 조직에 대한 설명으로 옳은 것은?",
+  opts: [
+    "비공식 조직은 공식 조직의 목표와 무관하게 만들어질 수 있지만, 공식 조직의 구성원이면서 동시에 참여하는 이중적 성격을 지닌다.",
+    "모든 자발적 결사체는 비공식 조직이며, 공식 조직은 자발적으로 만들 수 없다.",
+    "사내 동호회는 공식 조직이므로 비공식 조직으로 볼 수 없다.",
+    "비공식 조직이 활성화되면 구성원 간 긴장이 높아져 업무 효율성이 반드시 낮아진다.",
+    "공식 조직은 구성원의 행동을 통제하지 않으며, 과업 지향적 인간관계가 배제된다."
+  ],
+  a: 0,
+  ex: [
+    "정답. 비공식 조직은 공동의 관심사·취미에 따라 형성되어 공식 조직의 목표와 무관할 수 있고, 구성원은 공식 조직과 비공식 조직에 동시에 속한다.",
+    "자발적 결사체와 비공식 조직은 개념이 다르다. 비공식 조직은 ‘공식 조직 내에서’ 형성된 조직을 가리키는 경우가 많고, 모든 자발적 결사체가 비공식 조직은 아니다(예: 법인으로 설립된 시민 단체).",
+    "사내 동호회는 공식 조직 ‘안에서’ 만들어진 비공식 조직의 대표 사례이다.",
+    "비공식 조직은 친밀감을 형성해 긴장을 완화하고 업무 효율성을 높이는 순기능이 있다(역기능도 존재하지만 ‘반드시 낮아진다’는 단정은 틀림).",
+    "공식 조직은 공식적 절차·규범으로 구성원의 행동을 통제하고, 과업 지향적·수단적 인간관계가 지배적이다."
+  ]
+},
+{
+  id: "q7", unit: "s5", tag: "자발적 결사체",
+  q: "(가) 축구 동호회, (나) 노동조합의 임금 인상 요구, (다) 환경 보호를 위한 소비자 연대의 캠페인에 대한 설명으로 가장 적절한 것은?",
+  opts: [
+    "(가)는 이익 집단, (나)는 친목 집단, (다)는 이익 집단이다.",
+    "(가)는 친목 집단, (나)는 이익 집단, (다)는 공익을 추구하는 시민 단체이다.",
+    "세 사례 모두 공익 집단으로 분류된다.",
+    "세 사례 모두 공식 조직이 아니므로 사회 조직이라 할 수 없다.",
+    "(다)는 구성원의 특수한 이익만을 추구하므로 이익 집단에 해당한다."
+  ],
+  a: 1,
+  ex: [
+    "동호회는 친목 집단이다. 유형을 모두 뒤바꾼 함정이다.",
+    "정답. 친목 집단(동호회) / 이익 집단(노동조합) / 시민 단체(환경·소비자 단체, 공익 추구)로 구분된다.",
+    "셋의 결성 목적이 서로 다르므로 모두 공익 집단이 될 수 없다.",
+    "자발적 결사체도 공동의 목표·구성원의 지위와 역할·규범을 갖추면 사회 조직으로 볼 수 있다.",
+    "환경 보호 캠페인은 사회 문제 해결이라는 공익을 추구하는 시민 단체의 활동이다."
+  ]
+},
+{
+  id: "q8", unit: "s5", tag: "관료제의 특징",
+  q: "관료제의 특징에 대한 설명으로 옳지 않은 것은?",
+  opts: [
+    "조직 내 지위를 권한과 책임에 따라 서열화한다.",
+    "업무를 세분화하고 전문화한다.",
+    "업무 처리 절차가 표준화되어 구성원이 바뀌더라도 업무를 예측하기 쉽다.",
+    "규칙과 절차에 의존하므로 책임 소재가 불명확해지고 조직 운영이 불안정해진다.",
+    "업무 처리 절차가 표준화되어 있어 안정적으로 업무를 처리할 수 있다."
+  ],
+  a: 3,
+  ex: [
+    "관료제의 대표적 특징(서열화)이다.",
+    "관료제의 대표적 특징(업무의 세분화·전문화)이다.",
+    "표준화로 인한 장점이다.",
+    "정답(옳지 않음). 규칙과 절차에 따라 업무가 처리되므로 책임 소재가 오히려 ‘명확’해지고 조직을 안정적으로 운영할 수 있다. 불명확·불안정은 반대의 진술이다.",
+    "표준화의 장점에 대한 옳은 설명이다."
+  ]
+},
+{
+  id: "q9", unit: "s5", tag: "관료제의 한계",
+  q: "다음 사례에 대한 설명으로 옳은 것은?\n㉠ 담당 공무원이 “규정상 서류가 하나 부족하다”며 민원 자체를 처리해 주지 않아, 정작 민원인의 문제는 해결되지 않았다.\n㉡ 부서 직원들은 상부의 지시만 기다리며, 문제가 생겨도 책임지지 않으려 한다.",
+  opts: [
+    "㉠은 과두제의 법칙, ㉡은 목적 전치 현상에 해당한다.",
+    "㉠은 목적 전치 현상, ㉡은 무사안일의 문제에 해당한다.",
+    "㉠은 인간 소외, ㉡은 전문화의 문제에 해당한다.",
+    "㉠, ㉡ 모두 탈관료제 조직에서 나타나는 특징이다.",
+    "㉠은 내적 통제, ㉡은 외적 통제의 사례이다."
+  ],
+  a: 1,
+  ex: [
+    "㉠은 수단(규정)이 목적이 된 목적 전치이고, ㉡은 과두제가 아니라 무사안일이다.",
+    "정답. 절차 준수 자체가 목적이 되어 조직 목표(민원 해결)를 달성하지 못한 것은 목적 전치, 책임을 지지 않으려는 태도는 무사안일이다.",
+    "인간 소외는 사람이 조직의 부속품으로 여겨지는 현상이며, ㉡은 전문화와 관련이 없다.",
+    "두 사례 모두 관료제의 역기능(한계)이다. 탈관료제는 유연성·성과 중심으로 이를 극복하려는 조직 형태이다.",
+    "사회 통제의 유형(내적·외적)과는 무관한 조직 내부의 문제이다."
+  ]
+},
+{
+  id: "q10", unit: "s5", tag: "과두제의 법칙",
+  q: "과두제의 법칙에 대한 설명으로 가장 적절한 것은?",
+  opts: [
+    "조직의 규모가 커질수록 소수의 사람에게 권력이 집중되어 구성원의 참여가 제한되고 민주성이 약화된다.",
+    "조직의 규모가 커질수록 구성원의 참여가 확대되어 민주적 의사 결정이 이루어진다.",
+    "업무 절차의 표준화로 인해 업무 처리 속도가 느려지는 현상이다.",
+    "조직의 목표보다 규칙 준수가 우선시되어 수단이 목적이 되는 현상이다.",
+    "사람을 조직의 부속품으로 여겨 인간성이 상실되는 현상이다."
+  ],
+  a: 0,
+  ex: [
+    "정답. 규모가 커지면 소수에게 권력이 집중되어 의사 결정이 소수에 의해 이루어지고 조직의 민주성이 약화된다.",
+    "권력 집중과 정반대의 진술이다.",
+    "절차 표준화로 인한 업무 지연은 과두제와 직접 관련이 없다.",
+    "수단이 목적이 되는 것은 목적 전치 현상이다.",
+    "인간 소외에 대한 설명이다."
+  ]
+},
+{
+  id: "q11", unit: "s5", tag: "탈관료제 조직",
+  q: "㉠~㉣에 대한 설명으로 옳은 것은?\n㉠ 목표에 따라 팀이 아메바처럼 다양하게 나누어지고 늘어난다.\n㉡ 오케스트라 단원처럼 각자 역할을 다해 전체의 조화를 이룬다.\n㉢ 팀장을 중심으로 각 팀원이 구분된 일을 하며, 주어진 일을 해결하기 위해 일시적으로 구성된다.\n㉣ 사로 흩어진 직원들이 정보 기술을 바탕으로 간접적으로 연결되어 있다.",
+  opts: [
+    "㉠은 아메바형, ㉡은 오케스트라형, ㉢은 팀제, ㉣은 네트워크형 조직이다.",
+    "㉠은 네트워크형, ㉡은 팀제, ㉢은 아메바형, ㉣은 오케스트라형 조직이다.",
+    "㉠은 팀제, ㉡은 네트워크형, ㉢은 오케스트라형, ㉣은 아메바형 조직이다.",
+    "㉠~㉣은 모두 관료제의 기본 원리에 따라 운영되는 조직이다.",
+    "㉠~㉣은 모두 수직적 서열화를 강화한 조직이다."
+  ],
+  a: 0,
+  ex: [
+    "정답. 아메바형 / 오케스트라형 / 팀제 / 네트워크형의 정의와 정확히 일치한다.",
+    "㉠은 아메바형, ㉣은 네트워크형이다. 정의를 뒤섞은 함정이다.",
+    "㉠은 아메바형, ㉢은 팀제이다.",
+    "이들은 유연성·수평성을 바탕으로 한 탈관료제 조직으로, 관료제의 원리와 대비된다.",
+    "탈관료제 조직은 수평적·유기적 관계를 지향하므로 수직적 서열화 강화와 거리가 멀다."
+  ]
+},
+{
+  id: "q12", unit: "s5", tag: "탈관료제의 장단점",
+  q: "탈관료제 조직에 대한 설명으로 옳은 것은?",
+  opts: [
+    "능력과 성과에 따라 보상이 주어지고 개인의 창의성과 자발성을 발휘하기 쉽지만, 조직의 안정성을 유지하기 어렵다.",
+    "규칙과 절차에 따라 운영되어 안정성이 매우 높고, 개인의 창의성은 발휘되기 어렵다.",
+    "성과와 무관하게 연공서열에 따라 보상이 주어지는 것이 특징이다.",
+    "조직의 목표 달성보다 절차 준수를 중시하여 목적 전치가 필연적으로 발생한다.",
+    "정보와 지식이 부가 가치의 원천이 되는 현대 사회와 무관한 조직 형태이다."
+  ],
+  a: 0,
+  ex: [
+    "정답. 유연성과 성과 중심의 보상, 창의성·자발성 발휘라는 장점, 안정성 유지의 어려움이라는 단점을 모두 담고 있다.",
+    "안정성과 절차 중심은 관료제의 특징이다.",
+    "탈관료제는 능력과 성과에 따른 보상을 중시한다(연공서열은 관료제적 요소).",
+    "절차 준수가 목적이 되는 목적 전치는 관료제의 한계이다.",
+    "탈관료제는 정보·지식이 부가 가치의 원천이 되는 현대 사회에서 급변하는 환경에 대처하기 위해 등장한 조직 형태이다."
+  ]
+},
+{
+  id: "q13", unit: "s6", tag: "일탈 행동의 상대성",
+  q: "일탈 행동의 의미와 특징에 대한 설명으로 옳지 않은 것은?",
+  opts: [
+    "사회 규범이 허용하는 한계를 벗어나는 행동을 일탈 행동이라고 한다.",
+    "일탈 행동을 판단하는 기준은 상황이나 문화, 장소나 시대에 따라 달라진다.",
+    "우리나라에서 소고기를 먹는 행위는 일탈 행동이지만, 소고기를 금기시하는 나라에서는 자연스러운 행동이다.",
+    "사우디아라비아에서 여성의 자동차 운전이 허용된 것은 시대에 따라 일탈의 기준이 달라짐을 보여 주는 사례이다.",
+    "수영복을 입고 수영장에 가는 것과 시내를 활보하는 것에 대한 사회적 평가가 다른 것은 장소에 따라 일탈의 기준이 달라짐을 보여 준다."
+  ],
+  a: 2,
+  ex: [
+    "일탈 행동의 정의에 해당한다.",
+    "일탈 행동의 상대성에 대한 옳은 설명이다.",
+    "정답(옳지 않음). 우리나라에서는 소고기를 먹는 것이 자연스러운 행동이고, 금기로 여기는 나라에서 일탈로 여겨진다. 진술이 반대로 뒤집혀 있다.",
+    "여성 운전 규제와 허용의 변화는 시대에 따른 기준 변화의 사례이다.",
+    "같은 복장이라도 장소에 따라 사회적 수용도가 달라진다는 사례이다."
+  ]
+},
+{
+  id: "q14", unit: "s6", tag: "뒤르켐의 아노미",
+  q: "뒤르켐의 아노미 이론에 대한 설명으로 가장 적절한 것은?",
+  opts: [
+    "급격한 사회 변동으로 기존 규범이 무너져 개인의 행동을 통제할 사회적 규범이 확립되지 않은 상태를 아노미로 본다.",
+    "사회가 제시하는 문화적 목표와 이를 달성하기 위한 제도적 수단 사이의 괴리를 아노미로 본다.",
+    "자본주의 사회의 구조적 모순과 지배 계급의 이익 옹호에서 일탈의 원인을 찾는다.",
+    "일탈자와의 접촉과 학습을 통해 일탈 행동이 습득된다고 본다.",
+    "일탈자로 낙인이 찍히면서 부정적 자아가 형성되어 일탈이 반복된다고 본다."
+  ],
+  a: 0,
+  ex: [
+    "정답. 뒤르켐은 급격한 사회 변동 → 규범의 붕괴 → 무규범 상태를 아노미로 보았다.",
+    "문화적 목표와 제도적 수단의 괴리는 머튼의 아노미 설명이다.",
+    "비판 범죄학의 설명이다.",
+    "차별 교제 이론의 설명이다.",
+    "낙인 이론의 설명이다."
+  ]
+},
+{
+  id: "q15", unit: "s6", tag: "머튼의 아노미",
+  q: "머튼의 아노미 이론에 따른 적응 양식에 대한 설명으로 옳지 않은 것은?",
+  opts: [
+    "혁신형은 문화적 목표는 수용하지만 제도적 수단은 거부하여 불법·편법을 사용한다.",
+    "의례형은 문화적 목표는 거부하지만 제도적 수단은 수용한다.",
+    "도피형은 문화적 목표와 제도적 수단을 모두 거부한다.",
+    "반항형은 기존의 목표와 수단을 모두 거부하고 새로운 것으로 대체하려 한다.",
+    "혁신형은 제도적 수단을 수용하고 문화적 목표를 거부하는 유형이다."
+  ],
+  a: 4,
+  ex: [
+    "혁신형의 옳은 설명이다.",
+    "의례형의 옳은 설명이다.",
+    "도피형의 옳은 설명이다.",
+    "반항형의 옳은 설명이다.",
+    "정답(옳지 않음). 목표를 거부하고 수단을 수용하는 것은 ‘의례형’이다. 혁신형은 목표를 수용하고 수단을 거부한다."
+  ]
+},
+{
+  id: "q16", unit: "s6", tag: "비판 범죄학",
+  q: "비판 범죄학에 대한 설명으로 가장 적절한 것은?",
+  opts: [
+    "지배 계급이 자신들의 이익을 옹호하는 과정에서 일탈 행동이 나타난다고 보고, 불평등한 사회 구조의 개혁을 해결책으로 제시한다.",
+    "일탈 행동을 긍정적으로 평가하는 집단과의 접촉을 통해 범죄 기술이 학습된다고 본다.",
+    "객관적 일탈 기준이 존재하지 않는다는 점을 강조하며 1차적 일탈과 2차적 일탈을 구분한다.",
+    "일탈 행동의 원인을 개인의 선천적 기질과 유전적 요인에서 찾는다.",
+    "사회 규범의 통제력을 회복하고 합의된 가치관을 정립할 것을 해결책으로 제시한다."
+  ],
+  a: 0,
+  ex: [
+    "정답. 자본주의의 구조적 모순, 지배 계급의 이익 옹호, 불평등 구조의 개혁을 핵심으로 한다.",
+    "차별 교제 이론의 설명이다.",
+    "낙인 이론의 설명이다.",
+    "생물학적·심리학적 설명으로, 비판 범죄학과 거리가 멀다.",
+    "뒤르켐의 아노미 이론의 해결책이다."
+  ]
+},
+{
+  id: "q17", unit: "s6", tag: "차별 교제 이론",
+  q: "차별 교제 이론에 대한 설명으로 옳지 않은 것은?",
+  opts: [
+    "일탈 행동을 긍정적으로 평가하는 사람들과의 상호 작용을 통해 일탈의 기술을 학습한다고 본다.",
+    "일탈을 하는 이유를 합리화하고 정당화하는 과정을 중시한다.",
+    "정상적인 사회 집단과의 교류를 촉진하거나 일탈자와의 접촉을 차단하는 것을 해결책으로 제시한다.",
+    "일탈 행동은 개인이 태어날 때부터 지닌 선천적 기질에 의해 결정된다고 본다.",
+    "일탈 문화가 지배적인 집단에서 많은 사람들과 상호 작용하며 일탈적 가치관을 쉽게 받아들일 수 있다고 설명한다."
+  ],
+  a: 3,
+  ex: [
+    "차별 교제 이론의 핵심 진술이다.",
+    "합리화·정당화 과정을 중시하는 것이 이 이론의 특징이다.",
+    "이 이론의 대표적 해결책이다.",
+    "정답(옳지 않음). 이 이론은 일탈을 ‘학습’된 것, 즉 사회적 상호 작용의 결과로 본다. 선천적 기질은 이 이론의 주장과 정반대이다.",
+    "청소년 비행에 대한 이 이론의 전형적 설명이다."
+  ]
+},
+{
+  id: "q18", unit: "s6", tag: "낙인 이론",
+  q: "낙인 이론에 대한 설명으로 가장 적절한 것은?",
+  opts: [
+    "일탈을 규정하는 객관적 기준이 존재하지 않는다고 보아 일탈 행동의 상대성을 강조하고, 신중한 낙인과 사회적 합의를 해결책으로 제시한다.",
+    "일탈 행동 자체의 원인을 규명하는 데 초점을 두고, 낙인은 부차적인 요소로 본다.",
+    "자본주의 사회의 계급 구조를 일탈의 근본 원인으로 지목한다.",
+    "범죄자와의 친밀한 접촉을 통한 기술의 학습을 일탈의 원인으로 본다.",
+    "일탈을 저지른 사람에게 엄격한 처벌을 가할수록 재범률이 낮아진다고 본다."
+  ],
+  a: 0,
+  ex: [
+    "정답. 낙인 이론은 일탈의 상대성을 강조하고, 신중한 낙인과 사회적 합의를 해결책으로 제시한다.",
+    "낙인 이론은 일탈 행동 자체보다 ‘낙인 여부’가 이후 일탈에 미치는 영향이 더 크다고 본다.",
+    "비판 범죄학의 설명이다.",
+    "차별 교제 이론의 설명이다.",
+    "낙인 이론에 따르면 오히려 낙인과 처벌이 일탈자로서의 정체성을 형성해 2차적 일탈을 낳을 수 있다."
+  ]
+},
+{
+  id: "q19", unit: "s7", tag: "내적 통제와 외적 통제",
+  q: "다음 중 내적 통제의 사례로만 묶은 것은?\nㄱ. 교사의 눈이 없어도 시험에서 부정행위를 하지 않는다.\nㄴ. 벌금이 무서워 속도를 줄인다.\nㄷ. 부모님께 실망을 드릴까 봐 거짓말을 하지 않는다.\nㄹ. 회사의 징계가 두려워 규정을 지킨다.",
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ", "ㄴ, ㄹ", "ㄷ, ㄹ"],
+  a: 1,
+  ex: [
+    "ㄴ은 외부의 강제(벌금)에 따른 외적 통제이다.",
+    "정답. ㄱ(양심에 따라 스스로 통제)과 ㄷ(자신의 신념·양심에 기반한 통제)은 내적 통제이다.",
+    "ㄴ은 벌금, ㄷ은 양심이다. 서로 다른 유형이 섞였다.",
+    "ㄴ(벌금)과 ㄹ(징계)은 모두 외적 통제이다.",
+    "ㄹ은 징계라는 외부의 강제에 따른 것이므로 외적 통제이다."
+  ]
+},
+{
+  id: "q20", unit: "s7", tag: "공식적·비공식적 통제",
+  q: "공식적 통제와 비공식적 통제에 대한 설명으로 옳지 않은 것은?",
+  opts: [
+    "공식적 통제는 법원, 경찰, 교도소 등 공식적 기관이 담당한다.",
+    "공식적 통제는 벌금, 징역, 해고 등의 방식으로 이루어지며 처벌적 성격만 지닌다.",
+    "비공식적 통제는 부모, 형제, 친구 등 주위 사람들을 통해 이루어진다.",
+    "비공식적 통제도 미소나 칭찬처럼 보상적 성격을 띠는 경우가 있다.",
+    "비공식적 통제는 대규모의 익명적 사회에서 효과를 기대하기 어렵다는 한계가 있다."
+  ],
+  a: 1,
+  ex: [
+    "공식적 통제의 주체에 대한 옳은 설명이다.",
+    "정답(옳지 않음). 모든 공식적 통제가 처벌적인 것은 아니다. 일탈 행동을 한 사람을 재사회화하여 사회에 적응하도록 돕는 목적도 있다.",
+    "비공식적 통제의 주체에 대한 옳은 설명이다.",
+    "비공식적 통제도 보상적 성격을 띨 수 있다(미소, 칭찬).",
+    "비공식적 통제의 한계에 대한 옳은 설명이다."
+  ]
+},
+{
+  id: "q21", unit: "s7", tag: "사회 통제의 문제점",
+  q: "사회 통제의 문제점과 해결 방안에 대한 설명으로 옳지 않은 것은?",
+  opts: [
+    "통제 방식이 처벌만 사용될 경우 효과가 제한적으로 나타난다.",
+    "사회화를 통한 규범의 내면화가 가장 효과적이지만, 내면화가 반드시 완전하게 이루어지지는 않는다.",
+    "통제가 일방적으로 강요되면 구성원 간 의견 대립이나 갈등이 발생할 수 있다.",
+    "사회 통제는 사회 발전·개혁으로 이어질 수 있는 일탈 등 사회 구조가 변화할 가능성을 억제하는 데 악용될 수 있다.",
+    "사회 통제는 인권이나 자유보다 사회 질서를 우선해야 하므로, 구성원의 합의 없이 법과 제도를 강화하는 것이 바람직하다."
+  ],
+  a: 4,
+  ex: [
+    "처벌 일변도의 통제가 지니는 한계이다.",
+    "내면화의 불완전성에 대한 옳은 지적이다.",
+    "일방적 강요가 낳는 갈등에 대한 옳은 설명이다.",
+    "군사 독재 정권하에서의 악용 사례처럼, 통제가 개혁의 가능성을 억제하는 데 쓰일 수 있다.",
+    "정답(옳지 않음). 사회 통제의 양상과 내용이 인권·자유 등 보편적 가치에 어긋나지 않도록 구성원의 합의가 필요하며, 균형 있는 통제가 요구된다."
+  ]
+},
+{
+  id: "q22", unit: "s3", tag: "세 가지 관점 비교",
+  q: "사회화를 바라보는 관점에 대한 설명으로 옳지 않은 것은?",
+  opts: [
+    "기능론적 관점은 사회화가 사회의 안정과 질서 유지에 필요한 과정이라고 본다.",
+    "갈등론적 관점은 사회화가 지배 집단의 이익을 강화하고 불평등 구조를 재생산하는 수단이라고 본다.",
+    "상징적 상호 작용론은 사회화가 이루어지는 과정과 그 과정이 개인에게 갖는 의미를 중시한다.",
+    "기능론적 관점은 사회의 갈등과 변동을 설명하는 데 적합하지만, 통합과 안정을 설명하는 데는 한계가 있다.",
+    "갈등론적 관점은 사회가 조화와 균형을 이루며 안정적으로 유지되는 측면을 설명하는 데 한계가 있다."
+  ],
+  a: 3,
+  ex: [
+    "기능론의 핵심 주장이다.",
+    "갈등론의 핵심 주장이다.",
+    "상징적 상호 작용론의 핵심 주장이다.",
+    "정답(옳지 않음). 기능론은 통합과 안정을 설명하는 데는 적합하지만 갈등과 변동을 설명하는 데 한계가 있다. 진술이 뒤바뀌었다.",
+    "갈등론의 한계에 대한 옳은 설명이다."
+  ]
+}
+];
+
+</script>
+<script>
+/* ─────────────────────────────────────────────
+   사회·문화 암기 웹 — 엔진
+   데이터: UNITS / QUESTIONS (data.js)
+   ───────────────────────────────────────────── */
+(function () {
+  "use strict";
+
+  var CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  var LS_KEY = "samun_v1";
+
+  /* ── state ─────────────────────────────── */
+  var state = { blanks: {}, quiz: {}, custom: { units: [], questions: [] } };
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p && typeof p === "object") {
+        state.blanks = p.blanks || {};
+        state.quiz = p.quiz || {};
+        state.custom = p.custom || { units: [], questions: [] };
+        state.custom.units = state.custom.units || [];
+        state.custom.questions = state.custom.questions || [];
+      }
+    }
+  } catch (e) {}
+
+  var saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+    }, 200);
+  }
+
+  /* ── helpers ───────────────────────────── */
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function toCho(s) {
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var c = s.codePointAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) out += CHO[Math.floor((c - 0xAC00) / 588)];
+      else out += s[i];
+    }
+    return out;
+  }
+  function norm(s) {
+    return String(s || "").replace(/[\s\u00a0·ㆍ,.\-~!?'"“”‘’()\[\]]/g, "").toLowerCase();
+  }
+
+  /* [[정답]] / [[정답|허용1/허용2]] 파싱 */
+  function parseBlanks(text) {
+    var out = [], i = 0, re = /\[\[(.+?)\]\]/g, m;
+    while ((m = re.exec(text))) {
+      if (m.index > i) out.push({ t: "x", v: text.slice(i, m.index) });
+      var body = m[1].split("|");
+      out.push({
+        t: "b",
+        ans: body[0].trim(),
+        alts: (body[1] || "").split("/").map(function (s) { return s.trim(); }).filter(Boolean)
+      });
+      i = m.index + m[0].length;
+    }
+    if (i < text.length) out.push({ t: "x", v: text.slice(i) });
+    return out;
+  }
+
+  function renderText(text, keyPrefix, blankStore) {
+    var toks = parseBlanks(text), html = "", n = 0;
+    toks.forEach(function (tk) {
+      if (tk.t === "x") { html += esc(tk.v); return; }
+      var key = keyPrefix + "#" + n;
+      n++;
+      blankStore[key] = { ans: tk.ans, alts: tk.alts };
+      var ph = toCho(tk.ans);
+      var w = Math.min(24, Math.max(3.4, tk.ans.length * 1.02 + 1.5));
+      html += '<span class="blk"><input class="bi" data-k="' + esc(key) + '" ' +
+        'style="width:' + w.toFixed(2) + 'em" placeholder="' + esc(ph) + '" ' +
+        'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ' +
+        'enterkeyhint="done" aria-label="빈칸: ' + esc(ph) + '">' +
+        '<button class="rvb" type="button" data-r="' + esc(key) + '" aria-label="정답 보기">?</button></span>';
+      return;
+    });
+    // escaped text already; but parseBlanks passes raw text in tokens -> esc handled above
+    return html;
+  }
+
+  /* ── 병합 데이터 ───────────────────────── */
+  var ALL_UNITS = UNITS.concat(state.custom.units);
+  var ALL_Q = QUESTIONS.concat(state.custom.questions);
+  var BLANK_INDEX = {};           // key -> {ans, alts}
+  var curUnit = "all";
+  var onlyWrong = false;
+  var quizFilter = "all";
+
+  /* ── 빈칸 탭 렌더 ──────────────────────── */
+  function renderChips() {
+    var box = document.getElementById("chips");
+    var html = '<button class="chip' + (curUnit === "all" ? " on" : "") + '" data-u="all">전체</button>';
+    ALL_UNITS.forEach(function (u) {
+      html += '<button class="chip' + (curUnit === u.id ? " on" : "") + '" data-u="' + esc(u.id) + '">' + esc(u.title) + "</button>";
+    });
+    box.innerHTML = html;
+  }
+
+  function renderBlanks() {
+    BLANK_INDEX = {};
+    var host = document.getElementById("units");
+    var html = "";
+    ALL_UNITS.forEach(function (u) {
+      if (curUnit !== "all" && curUnit !== u.id) return;
+      html += '<section class="unit" data-unit="' + esc(u.id) + '">';
+      html += '<h2 class="unit-title">' + esc(u.title) +
+        (u.sub ? '<span class="pages">' + esc(u.sub) + "</span>" : "") + "</h2>";
+      u.items.forEach(function (it, idx) {
+        var kp = u.id + "|" + idx;
+        if (it.t === "g") { html += '<div class="g">' + esc(it.title) + "</div>"; return; }
+        if (it.t === "h") { html += '<div class="h">' + esc(it.text) + "</div>"; return; }
+        if (it.t === "t") {
+          html += '<table class="tbl"><thead><tr>';
+          it.head.forEach(function (h) { html += "<th>" + esc(h) + "</th>"; });
+          html += "</tr></thead><tbody>";
+          it.rows.forEach(function (r, ri) {
+            html += "<tr>";
+            r.forEach(function (c, ci) {
+              var cell = renderText(c, kp + "|t" + ri + "_" + ci, BLANK_INDEX);
+              html += "<td>" + cell + "</td>";
+            });
+            html += "</tr>";
+          });
+          html += "</tbody></table>";
+          return;
+        }
+        var cls = it.t === "b" ? "b" : it.t === "n" ? "n" : "p";
+        var inner = renderText(it.text, kp, BLANK_INDEX);
+        if (it.t === "n" && it.who) inner = '<span class="who">' + esc(it.who) + "</span>" + inner;
+        html += '<div class="item ' + cls + '" data-item="' + esc(kp) + '">' + inner + "</div>";
+      });
+      html += "</section>";
+    });
+    host.innerHTML = html;
+    restoreBlanks();
+    updateProgress();
+  }
+
+  function restoreBlanks() {
+    Object.keys(BLANK_INDEX).forEach(function (k) {
+      var st = state.blanks[k];
+      var el = document.querySelector('.bi[data-k="' + cssEsc(k) + '"]');
+      if (!el) return;
+      if (!st) return;
+      if (typeof st.v === "string") el.value = st.v;
+      paintBlank(el, st.s);
+    });
+    markItems();
+  }
+  function cssEsc(s) { return String(s).replace(/(["\\])/g, "\\$1"); }
+
+  function paintBlank(el, s) {
+    el.classList.remove("ok", "no", "rv");
+    if (s === "c") el.classList.add("ok");
+    else if (s === "w") el.classList.add("no");
+    else if (s === "r") el.classList.add("rv");
+  }
+
+  function infoOf(key) { return BLANK_INDEX[key]; }
+
+  function grade(key, opts) {
+    var el = document.querySelector('.bi[data-k="' + cssEsc(key) + '"]');
+    var info = infoOf(key);
+    if (!el || !info) return;
+    var v = el.value.trim();
+    var st = state.blanks[key] || {};
+    st.v = el.value;
+    if (!v) { st.s = null; state.blanks[key] = st; paintBlank(el, null); save(); markItems(); updateProgress(); return; }
+    var ok = norm(v) === norm(info.ans) || info.alts.some(function (a) { return norm(v) === norm(a); });
+    st.s = ok ? "c" : "w";
+    if (opts && opts.forceReveal) { st.s = "r"; el.value = info.ans; st.v = info.ans; }
+    state.blanks[key] = st;
+    paintBlank(el, st.s);
+    save(); markItems(); updateProgress();
+  }
+
+  function reveal(key) {
+    var el = document.querySelector('.bi[data-k="' + cssEsc(key) + '"]');
+    var info = infoOf(key);
+    if (!el || !info) return;
+    if (state.blanks[key] && state.blanks[key].s === "r" && el.value === info.ans) {
+      // 가리기
+      el.value = "";
+      state.blanks[key] = { v: "", s: null };
+      paintBlank(el, null);
+    } else {
+      el.value = info.ans;
+      state.blanks[key] = { v: info.ans, s: "r" };
+      paintBlank(el, "r");
+    }
+    save(); markItems(); updateProgress();
+  }
+
+  function markItems() {
+    document.querySelectorAll(".item[data-item]").forEach(function (it) {
+      var kp = it.getAttribute("data-item");
+      var has = Object.keys(state.blanks).some(function (k) {
+        return k.indexOf(kp + "#") === 0 && state.blanks[k] && state.blanks[k].s === "w";
+      });
+      it.classList.toggle("has-wrong", has);
+      var any = it.querySelectorAll(".bi").length > 0;
+      it.classList.toggle("answered", any && Array.prototype.every.call(it.querySelectorAll(".bi"), function (b) {
+        var s = state.blanks[b.getAttribute("data-k")];
+        return s && (s.s === "c" || s.s === "r");
+      }));
+    });
+  }
+
+  function updateProgress() {
+    var total = 0, done = 0, right = 0, wrongN = 0;
+    Object.keys(BLANK_INDEX).forEach(function (k) {
+      total++;
+      var s = state.blanks[k] && state.blanks[k].s;
+      if (s === "c") { done++; right++; }
+      else if (s === "r") done++;
+      else if (s === "w") wrongN++;
+    });
+    var el = document.getElementById("progress");
+    el.innerHTML = "확인 <b>" + done + "</b>/" + total +
+      ' <span style="opacity:.75">· 정답 ' + right + " · 오답 " + wrongN + "</span>";
+    var w = document.getElementById("wrongCountBadge");
+    if (w) w.textContent = wrongN > 0 ? wrongN : "";
+  }
+
+  /* 전체 조작 */
+  function revealAll() {
+    Object.keys(BLANK_INDEX).forEach(function (k) {
+      var el = document.querySelector('.bi[data-k="' + cssEsc(k) + '"]');
+      if (!el) return;
+      el.value = BLANK_INDEX[k].ans;
+      state.blanks[k] = { v: BLANK_INDEX[k].ans, s: "r" };
+      paintBlank(el, "r");
+    });
+    save(); markItems(); updateProgress();
+  }
+  function hideAll() {
+    Object.keys(BLANK_INDEX).forEach(function (k) {
+      var el = document.querySelector('.bi[data-k="' + cssEsc(k) + '"]');
+      if (!el) return;
+      var cur = state.blanks[k];
+      if (cur && cur.s === "r") {
+        el.value = "";
+        state.blanks[k] = { v: "", s: null };
+        paintBlank(el, null);
+      }
+    });
+    save(); markItems(); updateProgress();
+  }
+  function resetAll() {
+    if (!confirm("이 단원의 빈칸 입력과 채점 기록을 모두 지울까요?")) return;
+    var keys = Object.keys(BLANK_INDEX);
+    keys.forEach(function (k) {
+      // 범위 밖 데이터는 유지, 화면에 있는 것만 삭제
+      var el = document.querySelector('.bi[data-k="' + cssEsc(k) + '"]');
+      if (el) el.value = "";
+      delete state.blanks[k];
+    });
+    document.querySelectorAll(".bi").forEach(function (el) { el.value = ""; paintBlank(el, false); });
+    save(); markItems(); updateProgress();
+  }
+
+  /* ── 퀴즈 렌더 ─────────────────────────── */
+  function renderQuiz() {
+    var host = document.getElementById("quizList");
+    var wrongOnly = quizFilter === "wrong";
+    var html = "", shown = 0;
+    ALL_Q.forEach(function (q, i) {
+      var picked = state.quiz[q.id];
+      var answered = typeof picked === "number";
+      var isWrong = answered && picked !== q.a;
+      if (wrongOnly && !isWrong) return;
+      shown++;
+      html += '<article class="qcard' + (answered ? " done" : "") + '" data-q="' + esc(q.id) + '">';
+      html += '<div class="qhead"><span class="qnum">Q' + (i + 1) + "</span>" +
+        '<span class="qtag">' + esc(tagOf(q.unit)) + "</span>" +
+        '<span class="qstatus ' + (answered ? (isWrong ? "x" : "o") : "") + '">' +
+        (answered ? (isWrong ? "오답" : "정답") : "") + "</span></div>";
+      html += '<p class="qtext">' + esc(q.q) + "</p>";
+      q.opts.forEach(function (o, oi) {
+        var cls = "opt";
+        if (answered) {
+          if (oi === q.a) cls += " right";
+          else if (oi === picked) cls += " wrong";
+          else cls += " dim";
+        }
+        html += '<button class="' + cls + '" type="button" data-o="' + oi + '" data-qid="' + esc(q.id) + '">' +
+          '<span class="no">' + "①②③④⑤"[oi] + "</span><span>" + esc(o) + "</span></button>";
+      });
+      html += '<div class="sol"><h4>정답 ' + "①②③④⑤"[q.a] + " · 해설</h4>";
+      q.opts.forEach(function (o, oi) {
+        var c = oi === q.a ? "c" : "w";
+        html += '<div class="row ' + c + '"><b>' + "①②③④⑤"[oi] + "</b> " + esc(q.ex[oi] || "") + "</div>";
+      });
+      html += "</div></article>";
+    });
+    host.innerHTML = shown ? html : '<div class="empty">아직 틀린 문제가 없어요. 문제를 풀면 여기에 모입니다.</div>';
+    updateQuizBar();
+  }
+
+  function tagOf(uid) {
+    for (var i = 0; i < ALL_UNITS.length; i++) if (ALL_UNITS[i].id === uid) return ALL_UNITS[i].title;
+    return "추가 범위";
+  }
+
+  function updateQuizBar() {
+    var wrong = 0, solved = 0;
+    ALL_Q.forEach(function (q) {
+      var p = state.quiz[q.id];
+      if (typeof p === "number") { solved++; if (p !== q.a) wrong++; }
+    });
+    var el = document.getElementById("quizProgress");
+    el.innerHTML = "풀이 <b>" + solved + "</b>/" + ALL_Q.length +
+      ' <span style="opacity:.75">· 오답 <b>' + wrong + "</b></span>";
+    var b = document.getElementById("wrongTab");
+    if (b) b.textContent = "틀린 문제만" + (wrong ? " " + wrong : "");
+  }
+
+  /* ── 이벤트 ───────────────────────────── */
+  document.addEventListener("input", function (e) {
+    var el = e.target;
+    if (!el.classList || !el.classList.contains("bi")) return;
+    var k = el.getAttribute("data-k"), info = infoOf(k);
+    if (!info) return;
+    var v = el.value.trim();
+    var st = state.blanks[k] || {};
+    st.v = el.value;
+    if (v && (norm(v) === norm(info.ans) || info.alts.some(function (a) { return norm(v) === norm(a); }))) {
+      st.s = "c"; state.blanks[k] = st; paintBlank(el, "c"); save(); markItems(); updateProgress();
+    } else {
+      if (st.s) { st.s = null; paintBlank(el, null); }
+      state.blanks[k] = st; save();
+      markItems(); updateProgress();
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var el = e.target;
+    if (!el.classList || !el.classList.contains("bi")) return;
+    if (e.key === "Enter") { e.preventDefault(); el.blur(); grade(el.getAttribute("data-k")); }
+  });
+
+  document.addEventListener("blur", function (e) {
+    var el = e.target;
+    if (!el.classList || !el.classList.contains("bi")) return;
+    grade(el.getAttribute("data-k"));
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-r],[data-u],[data-o],[data-tab],#revealAll,#hideAll,#resetAll,#onlyWrong,#addUnitBtn,#addQBtn,#addQReset,#unitSave,#qSave,.modal") : null;
+
+    var rv = e.target.closest ? e.target.closest("[data-r]") : null;
+    if (rv) { reveal(rv.getAttribute("data-r")); return; }
+
+    var chip = e.target.closest ? e.target.closest("[data-u]") : null;
+    if (chip) {
+      curUnit = chip.getAttribute("data-u");
+      renderChips(); renderBlanks();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    var opt = e.target.closest ? e.target.closest("[data-o]") : null;
+    if (opt) {
+      var qid = opt.getAttribute("data-qid");
+      if (typeof state.quiz[qid] === "number") return;
+      state.quiz[qid] = parseInt(opt.getAttribute("data-o"), 10);
+      save();
+      rerenderQuizKeepScroll();
+      return;
+    }
+
+    var tab = e.target.closest ? e.target.closest("[data-tab]") : null;
+    if (tab) {
+      var name = tab.getAttribute("data-tab");
+      document.querySelectorAll("[data-tab]").forEach(function (b) { b.classList.toggle("on", b === tab); });
+      document.getElementById("paneBlanks").style.display = name === "blanks" ? "" : "none";
+      document.getElementById("paneQuiz").style.display = name === "quiz" ? "" : "none";
+      document.getElementById("barBlanks").style.display = name === "blanks" ? "" : "none";
+      document.getElementById("barQuiz").style.display = name === "quiz" ? "" : "none";
+      document.getElementById("chips").style.display = name === "blanks" ? "" : "none";
+      if (name === "quiz") renderQuiz();
+      return;
+    }
+
+    if (e.target.id === "revealAll") { revealAll(); return; }
+    if (e.target.id === "hideAll") { hideAll(); return; }
+    if (e.target.id === "resetAll") { resetAll(); return; }
+    if (e.target.id === "onlyWrong") {
+      onlyWrong = !onlyWrong;
+      document.body.classList.toggle("onlyWrong", onlyWrong);
+      e.target.classList.toggle("on", onlyWrong);
+      return;
+    }
+    if (e.target.id === "qFilterAll" || e.target.id === "qFilterWrong") {
+      quizFilter = e.target.id === "qFilterWrong" ? "wrong" : "all";
+      document.getElementById("qFilterAll").classList.toggle("on", quizFilter === "all");
+      document.getElementById("qFilterWrong").classList.toggle("on", quizFilter === "wrong");
+      renderQuiz();
+      return;
+    }
+    if (e.target.id === "qReset") {
+      if (!confirm("오지선다 풀이 기록을 모두 지울까요?")) return;
+      state.quiz = {}; save(); renderQuiz(); return;
+    }
+    if (e.target.id === "addUnitBtn") { openModal("modalUnit"); return; }
+    if (e.target.id === "addQBtn") { openModal("modalQ"); return; }
+    if (e.target.classList && e.target.classList.contains("modal")) { e.target.classList.remove("on"); return; }
+    if (e.target.id === "unitCancel") { closeModal("modalUnit"); return; }
+    if (e.target.id === "qCancel") { closeModal("modalQ"); return; }
+    if (e.target.id === "unitSave") { saveUnit(); return; }
+    if (e.target.id === "qSave") { saveQuestion(); return; }
+  });
+
+  function rerenderQuizKeepScroll() {
+    var y = window.scrollY;
+    renderQuiz();
+    window.scrollTo(0, y);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("on"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("on"); }
+
+  function saveUnit() {
+    var title = document.getElementById("unitTitle").value.trim();
+    var sub = document.getElementById("unitSub").value.trim();
+    var body = document.getElementById("unitBody").value.trim();
+    if (!title || !body) { alert("단원명과 내용을 채워 주세요."); return; }
+    var items = [], curGroup = null;
+    body.split("\n").forEach(function (line) {
+      var L = line.trim();
+      if (!L) return;
+      if (L.indexOf("[") === 0 && L.indexOf("]") > 1) {
+        curGroup = { t: "g", title: L.slice(1, L.indexOf("]")).trim() };
+        items.push(curGroup);
+      } else if (L.indexOf("- ") === 0) {
+        items.push({ t: "b", text: L.slice(2) });
+      } else if (L.indexOf("* ") === 0) {
+        items.push({ t: "n", who: "필기", text: L.slice(2) });
+      } else {
+        items.push({ t: "p", text: L });
+      }
+    });
+    var u = { id: "cu" + Date.now(), title: title, sub: sub || "", items: items };
+    state.custom.units.push(u);
+    ALL_UNITS.push(u);
+    save();
+    closeModal("modalUnit");
+    document.getElementById("unitTitle").value = "";
+    document.getElementById("unitSub").value = "";
+    document.getElementById("unitBody").value = "";
+    curUnit = u.id;
+    renderChips(); renderBlanks();
+    alert("추가했어요. 상단 단원 필터와 진행률에 자동으로 반영됩니다.");
+  }
+
+  function saveQuestion() {
+    var q = document.getElementById("qText").value.trim();
+    var opts = [], ok = true;
+    for (var i = 1; i <= 5; i++) {
+      var v = document.getElementById("qOpt" + i).value.trim();
+      if (!v) ok = false;
+      opts.push(v);
+    }
+    var ai = parseInt(document.getElementById("qAns").value, 10) - 1;
+    var exRaw = document.getElementById("qEx").value.split("\n").map(function (s) { return s.trim(); });
+    if (!q || !ok) { alert("문제와 다섯 개의 선지를 모두 채워 주세요."); return; }
+    var ex = [];
+    for (var j = 0; j < 5; j++) ex.push(exRaw[j] || (j === ai ? "정답입니다." : "오답 선지입니다."));
+    var item = {
+      id: "cq" + Date.now(), unit: curUnit === "all" ? (ALL_UNITS[0] && ALL_UNITS[0].id) : curUnit,
+      tag: "직접 추가", q: q, opts: opts, a: ai, ex: ex
+    };
+    state.custom.questions.push(item);
+    ALL_Q.push(item);
+    save();
+    closeModal("modalQ");
+    document.getElementById("qText").value = "";
+    for (var k = 1; k <= 5; k++) document.getElementById("qOpt" + k).value = "";
+    document.getElementById("qEx").value = "";
+    renderQuiz();
+    alert("문제를 추가했어요.");
+  }
+
+  /* ── 시작 ─────────────────────────────── */
+  document.addEventListener("DOMContentLoaded", function () {
+    renderChips();
+    renderBlanks();
+    document.getElementById("barQuiz").style.display = "none";
+    document.getElementById("paneQuiz").style.display = "none";
+    var custom = document.getElementById("customNote");
+    if (state.custom.units.length || state.custom.questions.length) {
+      custom.textContent = "직접 추가한 범위 " + state.custom.units.length + "개 · 문제 " + state.custom.questions.length + "개";
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
