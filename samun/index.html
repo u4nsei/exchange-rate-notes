@@ -227,6 +227,12 @@ footer{font-size:11.5px;color:var(--ink2);text-align:center;padding:20px 0 10px;
 #setChips .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
 @media (prefers-color-scheme: dark){#setChips .chip.on{color:#14130f}}
 
+/* 세트 완료 배너 */
+.donebanner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  background:var(--green-soft);color:var(--green);border:1px solid color-mix(in srgb, var(--green) 35%, transparent);
+  border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 0 12px}
+.donebanner .btn{color:var(--green);border-color:color-mix(in srgb, var(--green) 40%, transparent);background:var(--card)}
+
 </style>
 </head>
 <body>
@@ -2043,6 +2049,14 @@ const QUIZ_SETS = [
       });
       html += "</div></article>";
     });
+    var solvedN = 0;
+    QS.forEach(function (q) { if (typeof state.quiz[q.id] === "number") solvedN++; });
+    if (QS.length && solvedN === QS.length && !wrongOnly && SETS.length > 1) {
+      var idx = SETS.findIndex(function (x) { return x.id === curSet; });
+      var next = SETS[(idx + 1) % SETS.length];
+      html = '<div class="donebanner">이 세트 ' + QS.length + '문항을 다 풀었어요. ' +
+        '<button class="btn mini" data-set="' + esc(next.id) + '">→ ' + esc(next.name) + ' 풀기</button></div>' + html;
+    }
     host.innerHTML = shown ? html : '<div class="empty">' +
       (wrongOnly ? "이 세트에는 아직 틀린 문제가 없어요. 문제를 풀면 여기에 모입니다."
                  : "이 세트에는 문제가 없어요. 다른 세트를 골라 보세요.") + "</div>";
