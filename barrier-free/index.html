@@ -1382,9 +1382,14 @@ window.__stats = {};
   Object.keys(ROUTES[mode]).forEach(id=>{
     const i = routeMetrics(ROUTES[mode][id],'injured');
     const n = routeMetrics(ROUTES[mode][id],'normal');
+    const legs = ROUTES[mode][id].legs.map(([nm,nodes])=>{
+      const mi = metrics(nodes,'injured'), mn = metrics(nodes,'normal');
+      return { name:nm, dist:Math.round(mi.dist), steps:mi.steps,
+               tInj:Math.round(mi.t), tNorm:Math.round(mn.t) };
+    });
     window.__stats[mode][id] = {
       steps:i.steps, up:i.up, down:i.down, dist:Math.round(i.dist),
-      tInj:Math.round(i.t), tNorm:Math.round(n.t), maxLeg:Math.round(i.maxLeg)
+      tInj:Math.round(i.t), tNorm:Math.round(n.t), maxLeg:Math.round(i.maxLeg), legs
     };
   });
 });
