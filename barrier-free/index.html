@@ -269,7 +269,7 @@
     <h3>계산 가정</h3>
     <ul>
       <li>층고 3.6m, 층당 계단 <b>22칸</b> 기준 (실제 학교 계단을 발로 세어 본 근사치)</li>
-      <li>보행 속도 — 가방을 메고 문·계단참에서 멈추는 시간까지 넣은 <b>실효 속도</b>. 일반 학생 0.62m/s(실제 등교 4분 20초대), 목발·부상 학생 0.30m/s</li>
+      <li>보행 속도 — 가방을 메고 문·계단참에서 멈추는 시간까지 넣은 <b>실효 속도</b>. 일반 학생 0.66m/s, 목발·부상 학생 0.30m/s (학생이 실제로 재 본 등교·이동수업·점심·보건실 시간에 맞춤)</li>
       <li>계단 1칸당 — 일반 0.30초(오르기)·0.26초(내려가기), 부상 1.05초·0.85초</li>
       <li>등교는 오른쪽 정문에서 운동장 바깥 보행로를 크게 돌아 본관 1층 왼쪽 끝 입구로 들어가는 실제 동선</li>
       <li>지각 판정 — 쉬는 시간 10분 중 준비·이동 여유를 뺀 실효 시간과 비교</li>
@@ -340,7 +340,7 @@ const ROOMS = {
 };
 
 const PROFILE = {
-  normal:  { walk:0.62, up:0.30, down:0.26, label:'일반 학생' },
+  normal:  { walk:0.66, up:0.30, down:0.26, label:'일반 학생' },
   injured: { walk:0.30, up:1.05, down:0.85, label:'부상 학생' }
 };
 
@@ -395,7 +395,9 @@ const LEG_COMMUTE = [
 const LEG_CAFE = [
   ...TO_W_STAIR, ...W_DOWN_4F_1F.slice(1),
   [-33.6,Y.F1,-23.2],[-4,Y.F1,-23.0],[0,Y.F1,-23.0],[0,Y.F1,CS.zTop], ...C_DOWN_B1.slice(1),
-  [0,Y.B1,-28.6],[-16,Y.B1,-28.6],[0,Y.B1,-28.6],[16,Y.B1,-28.6],[0,Y.B1,-28.6],
+  [0,Y.B1,-28.6],[8,Y.B1,-28.0],[14,Y.B1,-26.4],[14,Y.B1,-25.2],[8,Y.B1,-25.2],
+  [-4,Y.B1,-26.0],[-18,Y.B1,-26.8],[-31,Y.B1,-27.4],[-33,Y.B1,-28.4],[-24,Y.B1,-28.8],
+  [-12,Y.B1,-28.8],[0,Y.B1,-28.6],
   ...C_UP_1F,
   [0,Y.F1,-23.0],[-33.6,Y.F1,-23.2],[-38.4,Y.F1,ZB], ...W_UP_1F_4F.slice(1),
   [-33.6,Y.F4,ZT],[-33.6,Y.F4,CORR4],[-26,Y.F4,CORR4],[-26,Y.F4,-29.8],CLASSROOM
@@ -410,13 +412,13 @@ const LEG_NURSE = [
   [-33.6,Y.F4,ZT],[-33.6,Y.F4,CORR4],[-26,Y.F4,CORR4],[-26,Y.F4,-29.8],CLASSROOM
 ];
 
-// 4a) 이동수업 ① 4F ↔ 3F 체육관 (오른쪽 계단 1층)
+// 4) 이동수업: 4F 교실 ↔ 3F 수업 교실 (바로 아래층, 왼쪽 계단) 왕복
 const LEG_GYM = [
-  ...TO_E_STAIR, ...E_DOWN_4F_3F.slice(1),
-  [33.6,Y.F3,ZB],[33.6,Y.F3,CORR4],[26,Y.F3,CORR4],[26,Y.F3,-29.8],[26,Y.F3,-31.2],
-  [26,Y.F3,-29.8],[26,Y.F3,CORR4],[33.6,Y.F3,CORR4],[33.6,Y.F3,ZB],[35.4,Y.F3,ZB],
-  U(35.4,Y.F4,ZT),
-  [33.6,Y.F4,ZT],[33.6,Y.F4,CORR4],[-26,Y.F4,CORR4],[-26,Y.F4,-29.8],CLASSROOM
+  ...TO_W_STAIR, ...W_DOWN_4F_3F.slice(1),
+  [-33.6,Y.F3,ZB],[-33.6,Y.F3,CORR4],[-30.5,Y.F3,CORR4],[-30.5,Y.F3,-29.8],[-30.5,Y.F3,-31.0],
+  [-30.5,Y.F3,-29.8],[-30.5,Y.F3,CORR4],[-33.6,Y.F3,CORR4],[-33.6,Y.F3,ZB],
+  U(-38.4,Y.F4,ZT),
+  ...BACK_FROM_W.slice(1)
 ];
 // 4b) 이동수업 ② 4F ↔ 2F 도서관 (오른쪽 계단 2층)
 const LEG_LIB = [
@@ -466,8 +468,8 @@ const ROUTES = {
       legs:[ ['정문 → 4층 교실', LEG_COMMUTE] ],
       verdict:{ mode:'oneway', limit:900, unit:'아침 등교 여유' }
     },
-    classmove: { name:'이동수업', icon:'🏃', sub:'체육관·도서관·별관 왕복',
-      legs:[ ['4F ↔ 3F 체육관', LEG_GYM], ['4F ↔ 2F 도서관', LEG_LIB], ['4F ↔ 별관 3F', LEG_ANNEX] ],
+    classmove: { name:'이동수업', icon:'🏃', sub:'4F ↔ 3F 수업 교실 왕복',
+      legs:[ ['4F ↔ 3F 수업 교실', LEG_GYM] ],
       verdict:{ mode:'leg', limit:600, unit:'쉬는 시간 10분' }
     },
     lunch: { name:'점심', icon:'🍚', sub:'4F ↔ 가운데 계단 → B1',
@@ -479,8 +481,7 @@ const ROUTES = {
       verdict:{ mode:'roundtrip', limit:600, unit:'10분 이내 왕복' }
     },
     day: { name:'하루 전체', icon:'📅', sub:'등교+이동수업+점심+보건실',
-      legs:[ ['등교', LEG_COMMUTE], ['3F 체육관 왕복', LEG_GYM],
-        ['2F 도서관 왕복', LEG_LIB], ['별관 3F 왕복', LEG_ANNEX],
+      legs:[ ['등교', LEG_COMMUTE], ['3F 수업 교실 왕복', LEG_GYM],
         ['B1 급식실 왕복', LEG_CAFE], ['1F 보건실 왕복', LEG_NURSE] ],
       verdict:{ mode:'none', limit:0, unit:'' }
     }
