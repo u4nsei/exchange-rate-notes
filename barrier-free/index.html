@@ -800,6 +800,22 @@ function buildAnnex(){
 buildMain();
 buildAnnex();
 
+/* ---------- 교실 칸막이 (복도 양옆) ---------- */
+(function partitions(){
+  const mat = new THREE.MeshStandardMaterial({ color:0xd3d9e2, roughness:.92 });
+  const rooms = Object.values(ROOMS);
+  const blocked = (x,y)=> rooms.some(r=> Math.abs(r.y-y)<0.1 && x > r.x1-0.6 && x < r.x2+0.6);
+  [Y.B1, Y.F1, Y.F2, Y.F3, Y.F4].forEach(y=>{
+    for(let x=-32; x<=34; x+=6.8){
+      if(blocked(x,y)) continue;
+      // 북측 교실 벽
+      mkBox(0.24, 2.7, 4.3, mat, x, y+1.35, -31.85);
+      // 남측 교실 벽
+      if(!blocked(x+3.4,y)) mkBox(0.24, 2.7, 4.6, mat, x, y+1.35, -24.7);
+    }
+  });
+})();
+
 /* ---------- 계단실 ---------- */
 const stepMatrices = [];
 const _m4 = new THREE.Matrix4();
