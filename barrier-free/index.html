@@ -149,6 +149,7 @@
   .sheet ul{margin:0 0 8px;padding-left:18px}
   .sheet table{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0 4px}
   .sheet th,.sheet td{padding:6px 5px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;font-variant-numeric:tabular-nums}
+  .sheet th i{display:block;font-style:normal;font-size:9px;color:#6d7f99;font-weight:500}
   .sheet th:first-child,.sheet td:first-child{text-align:left}
   .sheet thead th{color:var(--sub);font-weight:600;font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.16)}
   .sheet .close{position:sticky;top:0;float:right;width:30px;height:30px;border-radius:50%;
@@ -1298,11 +1299,13 @@ el('modal').addEventListener('click', e=>{ if(e.target.id==='modal') el('modal')
 
 function buildCompareTable(){
   const ids = ['commute','classmove','lunch','health','day'];
-  let html = '<thead><tr><th>경로</th><th>기존 계단</th><th>기존 시간</th><th>배려 계단</th><th>배려 시간</th></tr></thead><tbody>';
+  let html = '<thead><tr><th>경로</th><th>계단<i>기존</i></th><th>부상<i>기존</i></th><th>일반<i>기존</i></th><th>계단<i>배려</i></th><th>부상<i>배려</i></th><th>일반<i>배려</i></th></tr></thead><tbody>';
   ids.forEach(id=>{
     const a = routeMetrics(ROUTES.before[id], 'injured');
+    const an = routeMetrics(ROUTES.before[id], 'normal');
     const b = routeMetrics(ROUTES.after[id], 'injured');
-    html += '<tr><td>'+ROUTES.before[id].name+'</td><td>'+a.steps+'칸</td><td>'+fmtLong(a.t)+'</td><td>'+b.steps+'칸</td><td>'+fmtLong(b.t)+'</td></tr>';
+    const bn = routeMetrics(ROUTES.after[id], 'normal');
+    html += '<tr><td>'+ROUTES.before[id].name+'</td><td>'+a.steps+'칸</td><td>'+fmt(a.t)+'</td><td>'+fmt(an.t)+'</td><td>'+b.steps+'칸</td><td>'+fmt(b.t)+'</td><td>'+fmt(bn.t)+'</td></tr>';
   });
   html += '</tbody>';
   el('cmpTable').innerHTML = html;
