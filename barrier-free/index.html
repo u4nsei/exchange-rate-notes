@@ -464,26 +464,22 @@ const ROUTES = {
       legs:[ ['정문 → 4층 교실', LEG_COMMUTE] ],
       verdict:{ mode:'oneway', limit:900, unit:'아침 등교 여유' }
     },
-    classmove: { name:'이동수업', icon:'🏃', sub:'체육관·도서관·별관',
-      legs:[ ['4F → 3F 체육관', LEG_GYM], ['3F → 4F 복귀', rev(LEG_GYM)],
-             ['4F → 2F 도서관', LEG_LIB], ['2F → 4F 복귀', rev(LEG_LIB)],
-             ['4F → 별관 3F', LEG_ANNEX], ['별관 → 4F 복귀', rev(LEG_ANNEX)] ],
+    classmove: { name:'이동수업', icon:'🏃', sub:'체육관·도서관·별관 왕복',
+      legs:[ ['4F ↔ 3F 체육관', LEG_GYM], ['4F ↔ 2F 도서관', LEG_LIB], ['4F ↔ 별관 3F', LEG_ANNEX] ],
       verdict:{ mode:'leg', limit:600, unit:'쉬는 시간 10분' }
     },
     lunch: { name:'점심', icon:'🍚', sub:'4F ↔ 가운데 계단 → B1',
-      legs:[ ['4F → B1 급식실', LEG_CAFE], ['B1 → 4F 복귀', rev(LEG_CAFE)] ],
+      legs:[ ['4F → B1 급식실 왕복', LEG_CAFE] ],
       verdict:{ mode:'roundtrip', limit:1500, unit:'점심시간 25분' }
     },
     health: { name:'보건실', icon:'➕', sub:'4F ↔ 1층 보건실',
-      legs:[ ['4F → 1F 보건실', LEG_NURSE], ['1F → 4F 복귀', rev(LEG_NURSE)] ],
+      legs:[ ['4F ↔ 1F 보건실 왕복', LEG_NURSE] ],
       verdict:{ mode:'roundtrip', limit:600, unit:'10분 이내 왕복' }
     },
     day: { name:'하루 전체', icon:'📅', sub:'등교+이동수업+점심+보건실',
-      legs:[ ['등교', LEG_COMMUTE], ['3F 체육관', LEG_GYM], ['4F 복귀', rev(LEG_GYM)],
-        ['2F 도서관', LEG_LIB], ['4F 복귀', rev(LEG_LIB)],
-        ['별관 3F', LEG_ANNEX], ['4F 복귀', rev(LEG_ANNEX)],
-        ['B1 급식실', LEG_CAFE], ['4F 복귀', rev(LEG_CAFE)],
-        ['1F 보건실', LEG_NURSE], ['4F 복귀', rev(LEG_NURSE)] ],
+      legs:[ ['등교', LEG_COMMUTE], ['3F 체육관 왕복', LEG_GYM],
+        ['2F 도서관 왕복', LEG_LIB], ['별관 3F 왕복', LEG_ANNEX],
+        ['B1 급식실 왕복', LEG_CAFE], ['1F 보건실 왕복', LEG_NURSE] ],
       verdict:{ mode:'none', limit:0, unit:'' }
     }
   },
