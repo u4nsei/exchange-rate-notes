@@ -57,6 +57,12 @@
     display:flex;gap:10px;pointer-events:none
   }
   #hint span{display:inline-flex;gap:4px;align-items:center}
+  #views{position:absolute;top:calc(64px + env(safe-area-inset-top));right:14px;display:flex;gap:4px;
+    background:rgba(9,15,26,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--shadow)}
+  #views button{padding:6px 11px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--sub)}
+  #views button.on{background:rgba(57,216,194,.18);color:#d9fff8;box-shadow:inset 0 0 0 1px rgba(57,216,194,.45)}
+  @media (max-width:860px){ #views{top:calc(58px + env(safe-area-inset-top));right:10px} }
 
   #loader{position:absolute;inset:0;display:grid;place-items:center;gap:0;background:#070c15;z-index:30;
     transition:opacity .5s;text-align:center}
@@ -184,6 +190,11 @@
     </header>
     <div id="hint">
       <span>🖱 드래그 회전</span><span>🔍 휠·두 손가락 확대</span>
+    </div>
+    <div id="views">
+      <button data-v="all" class="on">전체</button>
+      <button data-v="main">본관</button>
+      <button data-v="eye">눈높이</button>
     </div>
     <div id="loader"><div><div class="sp"><i></i><i></i><i></i></div><p>3D 캠퍼스 불러오는 중…</p></div></div>
   </div>
@@ -954,8 +965,8 @@ const avatar = new THREE.Group();
 const targetRing = new THREE.Mesh(new THREE.RingGeometry(1.4,1.75,48),
   new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.85, side:THREE.DoubleSide }));
 targetRing.rotation.x = -Math.PI/2; targetRing.visible = false; scene.add(targetRing);
-const targetPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,9,10),
-  new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.28 }));
+const targetPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,9,10),
+  new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.18 }));
 targetPillar.visible = false; scene.add(targetPillar);
 
 /* ============================================================
@@ -1233,28 +1244,52 @@ function buildCompareTable(){
 }
 
 /* ============================================================
-   9. 카메라 프레이밍
+   9. 카메라 프레이밍 / 시점
    ============================================================ */
-const HOME = new THREE.Vector3(72, 62, 96);
-function frameAll(){
-  const target = new THREE.Vector3(-2, 7, 2);
-  const r = 82;
+const VIEWS = {
+  all:  { pos:null, target: new THREE.Vector3(-4, 6, 2), radius: 57, dir: new THREE.Vector3(0.58,0.50,0.82) },
+  main: { pos:[-40, 30, 46], target: new THREE.Vector3(-8, 7, -22) },
+  eye:  { pos:[-16, 2.2, 22], target: new THREE.Vector3(-30, 3.2, -20) }
+};
+const tween = { on:false, t:0, dur:0.9, p0:null, p1:null, t0:null, t1:null };
+
+function radiusDist(r){
   const vFov = camera.fov * Math.PI/180;
   const hFov = 2*Math.atan(Math.tan(vFov/2)*camera.aspect);
-  const fov = Math.min(vFov, hFov);
-  const dist = Math.min(400, r / Math.sin(fov/2) * 1.02);
-  const dir = new THREE.Vector3(0.62, 0.52, 0.78).normalize();
-  camera.position.copy(target).addScaledVector(dir, dist);
-  controls.target.copy(target);
-  controls.update();
+  return Math.min(420, r / Math.sin(Math.min(vFov,hFov)/2) * 1.02);
 }
+
+function goView(name, instant){
+  const v = VIEWS[name] || VIEWS.all;
+  let pos, target;
+  if(v.radius){
+    target = v.target.clone();
+    pos = target.clone().addScaledVector(v.dir.clone().normalize(), radiusDist(v.radius));
+  }else{
+    pos = new THREE.Vector3(v.pos[0], v.pos[1], v.pos[2]);
+    target = v.target.clone();
+  }
+  if(instant){
+    camera.position.copy(pos); controls.target.copy(target); controls.update(); return;
+  }
+  tween.on = true; tween.t = 0;
+  tween.p0 = camera.position.clone(); tween.p1 = pos;
+  tween.t0 = controls.target.clone(); tween.t1 = target;
+}
+
+document.querySelectorAll('#views button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on', x===b));
+    goView(b.dataset.v);
+  });
+});
 
 function resize(){
   const w = mainEl.clientWidth, h = mainEl.clientHeight;
   if(!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w/h;
-  camera.fov = w/h < 0.85 ? 52 : 38;
+  camera.fov = w/h < 0.85 ? 54 : 38;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', ()=>{ resize(); });
@@ -1288,6 +1323,15 @@ function tick(now){
     }
   }
 
+  // 카메라 트윈
+  if(tween.on){
+    tween.t += dt;
+    const k = Math.min(1, tween.t/tween.dur);
+    const e = 1 - Math.pow(1-k, 3);
+    camera.position.lerpVectors(tween.p0, tween.p1, e);
+    controls.target.lerpVectors(tween.t0, tween.t1, e);
+    if(k>=1) tween.on = false;
+  }
   // 도착 링 펄스
   const pulse = 1 + Math.sin(now/420)*0.08;
   targetRing.scale.set(pulse, pulse, 1);
@@ -1311,7 +1355,7 @@ function tick(now){
 /* ---------- 시작 ---------- */
 let followOn = true;
 resize();
-frameAll();
+goView('all', true);
 buildChips();
 rebuild(true);
 requestAnimationFrame(tick);
