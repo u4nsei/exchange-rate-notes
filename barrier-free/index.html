@@ -664,7 +664,7 @@ const M = {
   glass:   new THREE.MeshStandardMaterial({ color:0xa9d4f0, roughness:.15, metalness:.1, transparent:true, opacity:.13, depthWrite:false, side:THREE.DoubleSide }),
   brick:   new THREE.MeshStandardMaterial({ map:brickTex, roughness:.9 }),
   roof:    new THREE.MeshStandardMaterial({ color:0x46536a, roughness:.9, transparent:true, opacity:.42, depthWrite:false }),
-  roof5:   new THREE.MeshStandardMaterial({ color:0x4a5a72, roughness:.9, transparent:true, opacity:.16, depthWrite:false }),
+  roof5:   new THREE.MeshStandardMaterial({ color:0x4a5a72, roughness:.9, transparent:true, opacity:.10, depthWrite:false }),
   corridor:new THREE.MeshStandardMaterial({ color:0x93a7bf, roughness:.85, transparent:true, opacity:.85 }),
   step:    new THREE.MeshStandardMaterial({ color:0xd2d9e2, roughness:.8 }),
   win:     new THREE.MeshStandardMaterial({ color:0x3a5c80, roughness:.25, metalness:.3, transparent:true, opacity:.55, emissive:0x102638, emissiveIntensity:.8, depthWrite:false }),
@@ -744,8 +744,8 @@ fieldLine(0.18,34,2,13);
 })();
 
 // 앞마당 (포장) — 본관 남쪽 입구 앞
-const fore = new THREE.Mesh(new THREE.PlaneGeometry(94,12), new THREE.MeshStandardMaterial({ map:paveTex, roughness:.95, color:0xb9c0ca }));
-fore.rotation.x = -Math.PI/2; fore.position.set(-2,0.03,-16); scene.add(fore);
+const fore = new THREE.Mesh(new THREE.PlaneGeometry(88,9), new THREE.MeshStandardMaterial({ map:paveTex, roughness:.95, color:0xa7b0bc }));
+fore.rotation.x = -Math.PI/2; fore.position.set(-2,0.03,-17.2); scene.add(fore);
 // 정문 진입로
 const road = new THREE.Mesh(new THREE.PlaneGeometry(10,16), new THREE.MeshStandardMaterial({ map:paveTex, roughness:.95, color:0xa8b0bb }));
 road.rotation.x = -Math.PI/2; road.position.set(0,0.03,42); scene.add(road);
@@ -941,7 +941,7 @@ addFlight(0, CS.zTop, CS.zBot, Y.F1, Y.B1, 2.2);
   mkBox(0.14, 3.4, 6.4, M.wall, CS.x1-0.35, Y.F1-1.4, (CS.zTop+CS.zBot)/2);
   mkBox(0.14, 3.4, 6.4, M.wall, CS.x2+0.35, Y.F1-1.4, (CS.zTop+CS.zBot)/2);
   const l = makeLabel('급식실로 내려가는 계단', { fs:44, scale:0.0125, line:'rgba(255,180,120,.85)' });
-  l.position.set(0, Y.F1+2.6, CS.zTop-0.4); scene.add(l);
+  l.position.set(-3.2, Y.F1+1.6, CS.zTop-2.2); scene.add(l);
 })();
 
 // 모든 계단을 하나의 InstancedMesh로
@@ -1382,7 +1382,7 @@ window.__stats = {};
    9. 카메라 프레이밍 / 시점
    ============================================================ */
 const VIEWS = {
-  all:  { pos:null, target: new THREE.Vector3(-4, 6, -2), radius: 52, dir: new THREE.Vector3(0.56,0.50,0.83) },
+  all:  { pos:null, target: new THREE.Vector3(-6, 6, -4), radius: 44, dir: new THREE.Vector3(0.56,0.48,0.84) },
   main: { pos:[-34, 34, 50], target: new THREE.Vector3(-2, 8, -26) },
   eye:  { pos:[-20, 2.2, 20], target: new THREE.Vector3(-34, 3.2, -20) }
 };
