@@ -1332,7 +1332,9 @@ function goView(name, instant){
   let pos, target;
   if(v.radius){
     target = v.target.clone();
-    pos = target.clone().addScaledVector(v.dir.clone().normalize(), radiusDist(v.radius));
+    const portrait = camera.aspect < 0.85;
+    const dir = portrait ? new THREE.Vector3(0.45,0.62,0.65) : v.dir.clone();
+    pos = target.clone().addScaledVector(dir.normalize(), radiusDist(v.radius));
   }else{
     pos = new THREE.Vector3(v.pos[0], v.pos[1], v.pos[2]);
     target = v.target.clone();
