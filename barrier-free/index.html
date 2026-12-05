@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070c15">
+<meta name="description" content="엘리베이터 없는 2동 캠퍼스·4층 교실 기준 3D 교내 동선 예행 시뮬레이션. 일시적 부상 학생의 학습권과 보편적 학습 설계(UDL) 탐구.">
+<title>3D 교내 동선 예행 시뮬레이션 · UDL</title>
+<style>
+  :root{
+    --bg:#070c15;
+    --bg2:#0c1524;
+    --panel:rgba(13,21,35,.92);
+    --line:rgba(255,255,255,.09);
+    --ink:#eef4ff;
+    --sub:#93a3bd;
+    --brand:#39d8c2;
+    --brand2:#5aa9ff;
+    --ok:#42d392;
+    --warn:#ffb45c;
+    --bad:#ff6b6b;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow:hidden;
+  }
+  button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  #app{display:flex;height:100dvh;width:100%}
+  #main{position:relative;flex:1;min-width:0;background:radial-gradient(120% 90% at 50% 0%,#16243d 0%,#080e18 62%,#05080e 100%)}
+  #c{display:block;width:100%;height:100%}
+
+  /* ---------- overlay ---------- */
+  #top{
+    position:absolute;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 14px 0;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none;
+  }
+  .brand{display:flex;gap:10px;align-items:center;pointer-events:auto;
+    background:rgba(9,15,26,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:16px;padding:9px 14px 9px 10px;box-shadow:var(--shadow)}
+  .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;
+    background:linear-gradient(145deg,var(--brand),#2b8fe0);color:#04121a;font-weight:800;font-size:11px;letter-spacing:.3px}
+  .brand h1{margin:0;font-size:14px;font-weight:700;letter-spacing:-.2px;line-height:1.25}
+  .brand p{margin:2px 0 0;font-size:11px;color:var(--sub);line-height:1.3}
+  #infoBtn{pointer-events:auto;flex:none;width:34px;height:34px;border-radius:50%;
+    background:rgba(9,15,26,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);color:var(--sub);font-size:15px;font-weight:700;box-shadow:var(--shadow)}
+  #infoBtn:active{transform:scale(.94)}
+
+  #hint{
+    position:absolute;left:14px;bottom:12px;font-size:11px;color:rgba(180,196,220,.55);
+    display:flex;gap:10px;pointer-events:none
+  }
+  #hint span{display:inline-flex;gap:4px;align-items:center}
+
+  #loader{position:absolute;inset:0;display:grid;place-items:center;gap:0;background:#070c15;z-index:30;
+    transition:opacity .5s;text-align:center}
+  #loader.hide{opacity:0;pointer-events:none}
+  #loader p{color:var(--sub);font-size:13px;margin:16px 0 0}
+  .sp{display:flex;gap:6px;justify-content:center}
+  .sp i{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:b 1s infinite ease-in-out}
+  .sp i:nth-child(2){animation-delay:.15s}.sp i:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-5px)}}
+
+  /* ---------- panel ---------- */
+  #panel{
+    width:372px;flex:none;display:flex;flex-direction:column;gap:10px;
+    padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#0b1322,#080e18);border-left:1px solid var(--line);
+    overflow-y:auto;overscroll-behavior:contain;
+  }
+  .seg{display:flex;gap:6px;padding:4px;background:rgba(255,255,255,.045);border-radius:13px;border:1px solid var(--line)}
+  .seg button{flex:1;padding:8px 6px;border-radius:10px;font-size:12.5px;font-weight:700;color:var(--sub);
+    display:flex;align-items:center;justify-content:center;gap:6px;transition:.18s}
+  .seg button .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6}
+  .seg button.on{background:linear-gradient(145deg,rgba(57,216,194,.2),rgba(90,169,255,.14));color:#eafcff;
+    box-shadow:inset 0 0 0 1px rgba(57,216,194,.45)}
+  .seg button.on .dot{background:var(--brand);opacity:1}
+
+  .sect-t{font-size:11px;color:var(--sub);letter-spacing:.4px;margin:2px 0 -2px;font-weight:600}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .chip{
+    text-align:left;padding:9px 10px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.035);transition:.16s;display:flex;flex-direction:column;gap:2px
+  }
+  .chip b{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .chip small{font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .chip.on{border-color:rgba(57,216,194,.55);background:linear-gradient(160deg,rgba(57,216,194,.16),rgba(90,169,255,.05))}
+  .chip.on small{color:#9fe9dd}
+  .chip:active{transform:scale(.98)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 6px 7px;text-align:center}
+  .stat b{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums;line-height:1.15}
+  .stat span{display:block;font-size:9.5px;color:var(--sub);margin-top:1px;letter-spacing:-.1px}
+  .stat.hi b{color:var(--brand)}
+  .stat.tI b{color:#ffb3b3}
+
+  .verdict{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;font-size:11.5px;line-height:1.35;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);transition:.2s}
+  .verdict .badge{flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;letter-spacing:-.2px}
+  .verdict[data-s="ok"]{border-color:rgba(66,211,146,.35);background:rgba(66,211,146,.09)}
+  .verdict[data-s="ok"] .badge{background:rgba(66,211,146,.2);color:var(--ok)}
+  .verdict[data-s="warn"]{border-color:rgba(255,180,92,.35);background:rgba(255,180,92,.09)}
+  .verdict[data-s="warn"] .badge{background:rgba(255,180,92,.2);color:var(--warn)}
+  .verdict[data-s="bad"]{border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.1)}
+  .verdict[data-s="bad"] .badge{background:rgba(255,107,107,.22);color:var(--bad)}
+  .verdict b{color:var(--ink);font-weight:700}
+
+  .ctl{display:flex;align-items:center;gap:6px;margin-top:auto}
+  #play{flex:1;padding:12px;border-radius:13px;font-size:13.5px;font-weight:800;letter-spacing:-.2px;
+    background:linear-gradient(145deg,var(--brand),#2ea8cf);color:#04161c;box-shadow:0 6px 20px rgba(57,216,194,.25)}
+  #play:active{transform:scale(.98)}
+  #play.stop{background:linear-gradient(145deg,#ff8f8f,#e05a5a);color:#2a0a0a;box-shadow:0 6px 20px rgba(255,107,107,.2)}
+  .ibtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    display:grid;place-items:center;font-size:15px;color:var(--sub)}
+  .ibtn:active{transform:scale(.94)}
+  .mini{display:flex;gap:4px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:3px}
+  .mini button{padding:6px 8px;border-radius:9px;font-size:11px;font-weight:700;color:var(--sub)}
+  .mini button.on{background:rgba(90,169,255,.2);color:#cfe6ff;box-shadow:inset 0 0 0 1px rgba(90,169,255,.4)}
+  .rowlab{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--sub);margin:0 2px -4px}
+
+  .prog{display:flex;align-items:center;gap:8px}
+  .bar{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bar i{display:block;height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+  #progLabel{font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums;min-width:104px;text-align:right}
+
+  /* ---------- modal ---------- */
+  #modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;
+    background:rgba(3,6,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #modal.on{display:grid}
+  .sheet{width:min(640px,100%);max-height:86dvh;overflow-y:auto;background:#0c1422;border:1px solid var(--line);
+    border-radius:20px;padding:20px 20px 24px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .sheet h2{margin:0 0 12px;font-size:17px;letter-spacing:-.3px}
+  .sheet h3{margin:18px 0 6px;font-size:12.5px;color:var(--brand);letter-spacing:.2px}
+  .sheet p,.sheet li{font-size:12.5px;line-height:1.72;color:#c4d2e6;margin:0 0 8px}
+  .sheet ul{margin:0 0 8px;padding-left:18px}
+  .sheet table{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0 4px}
+  .sheet th,.sheet td{padding:6px 5px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;font-variant-numeric:tabular-nums}
+  .sheet th:first-child,.sheet td:first-child{text-align:left}
+  .sheet thead th{color:var(--sub);font-weight:600;font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.16)}
+  .sheet .close{position:sticky;top:0;float:right;width:30px;height:30px;border-radius:50%;
+    background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:14px}
+  .note{font-size:11px;color:var(--sub);line-height:1.6}
+
+  @media (max-width:860px){
+    #app{flex-direction:column}
+    #main{flex:1}
+    #panel{width:100%;border-left:0;border-top:1px solid var(--line);gap:8px;
+      padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-height:56dvh}
+    .brand h1{font-size:13px}
+    .brand p{font-size:10px}
+    .stats .stat b{font-size:15.5px}
+    #hint{display:none}
+    .chips{grid-template-columns:1fr 1fr}
+    .chip{padding:8px 9px}
+    .chip b{font-size:11.5px}
+    .chip small{font-size:10px}
+    .ctl{margin-top:2px}
+  }
+  @media (max-width:380px){
+    .chip small{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="main">
+    <canvas id="c"></canvas>
+    <header id="top">
+      <div class="brand">
+        <div class="logo">UDL</div>
+        <div>
+          <h1>3D 교내 동선 예행 시뮬레이션</h1>
+          <p>엘리베이터 없는 2동 캠퍼스 · 4층 교실 기준</p>
+        </div>
+      </div>
+      <button id="infoBtn" aria-label="탐구 안내">?</button>
+    </header>
+    <div id="hint">
+      <span>🖱 드래그 회전</span><span>🔍 휠·두 손가락 확대</span>
+    </div>
+    <div id="loader"><div><div class="sp"><i></i><i></i><i></i></div><p>3D 캠퍼스 불러오는 중…</p></div></div>
+  </div>
+
+  <section id="panel">
+    <div class="seg" id="modes">
+      <button data-mode="before" class="on"><span class="dot"></span>기존 환경</button>
+      <button data-mode="after"><span class="dot"></span>UDL 배려</button>
+    </div>
+
+    <div class="chips" id="routes"></div>
+
+    <div class="stats">
+      <div class="stat hi"><b id="sFloor">0</b><span>누적 층</span></div>
+      <div class="stat hi"><b id="sStep">0</b><span>계단(칸)</span></div>
+      <div class="stat"><b id="sNormal">0:00</b><span>일반 학생</span></div>
+      <div class="stat tI"><b id="sInjured">0:00</b><span>부상 학생</span></div>
+    </div>
+
+    <div class="verdict" id="verdict" data-s="ok">
+      <span class="badge" id="vBadge">여유</span>
+      <span id="vText">경로를 선택하세요</span>
+    </div>
+
+    <div class="rowlab"><span>재생 속도</span><span>아바타 <b id="profName" style="color:#ffb3b3">부상 학생</b></span></div>
+    <div class="ctl">
+      <button id="play">▶ 예행 시작</button>
+      <button id="reset" class="ibtn" aria-label="처음으로">↺</button>
+      <div class="mini" id="spd"><button data-s="1">1×</button><button data-s="6" class="on">6×</button><button data-s="16">16×</button></div>
+      <div class="mini" id="prof"><button data-p="injured" class="on">부상</button><button data-p="normal">일반</button></div>
+    </div>
+
+    <div class="prog">
+      <div class="bar"><i id="progress"></i></div>
+      <span id="progLabel">대기 중</span>
+    </div>
+  </section>
+</div>
+
+<div id="modal">
+  <div class="sheet">
+    <button class="close" id="closeModal">✕</button>
+    <h2>이 시뮬레이션에 대하여</h2>
+    <p>엘리베이터가 없는 2개 동(본관·별관) 캠퍼스에서, <b>일시적 부상 학생</b>이 하루 동안 실제로 몇 개의 층과 계단을 오르내리는지를 3D로 미리 걸어 보는 <b>예행(pretrial walk-through)</b> 도구입니다. 시험 기간 발목 부상이라는 개인적 경험에서 출발해, 보편적 학습 설계(UDL) 관점으로 학교 공간의 접근성을 직접 측정해 보려고 만들었습니다.</p>
+
+    <h3>경로별 비교</h3>
+    <table id="cmpTable"></table>
+
+    <h3>계산 가정</h3>
+    <ul>
+      <li>층고 3.6m, 층당 계단 <b>22칸</b> 기준 (실제 학교 계단을 발로 세어 본 근사치)</li>
+      <li>복도 보행 속도 — 일반 학생 1.25m/s, 목발·부상 학생 0.62m/s</li>
+      <li>계단 1칸당 — 일반 0.30초(오르기)·0.26초(내려가기), 부상 1.05초·0.85초</li>
+      <li>지각 판정 — 쉬는 시간 10분 중 준비·이동 여유를 뺀 실효 시간과 비교</li>
+    </ul>
+    <p class="note">※ 실제 학교·학생의 이름은 표시하지 않고, 공개된 캠퍼스 구조를 바탕으로 재구성한 모델입니다. 수치는 문헌·현장 관찰에 근거한 추정값입니다.</p>
+
+    <h3>UDL 배려 모드에서 가정한 조치</h3>
+    <ul>
+      <li><b>1층 임시 교실·시험실</b> 운영 — 부상 기간 동안 반 교실을 1층으로 옮겨 층간 이동을 없앰</li>
+      <li><b>층별 구급함·상비약 비치</b> — 1층 보건실까지 왕복하지 않아도 되도록</li>
+      <li><b>급식·자료 지원</b> — 급식실(B1) 대신 교실 배식, 이동수업 자료는 교실로</li>
+      <li><b>이동수업 같은 층 배정</b> — 2·3·4층을 오가지 않고 1층 특별실로 조정</li>
+    </ul>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+window.__errors = [];
+window.addEventListener('error', e => window.__errors.push(String(e.message || e.error)));
+window.addEventListener('unhandledrejection', e => window.__errors.push('promise: ' + String(e.reason)));
+
+/* ============================================================
+   0. 상수 — 캠퍼스 좌표계 (단위: m, +x 동, +z 남, y 위)
+   ============================================================ */
+const FH = 3.6;      // 층고
+const SPF = 22;      // 층당 계단 칸 수
+const Y = { B1:-3.6, F1:0, F2:3.6, F3:7.2, F4:10.8 };
+
+const MAIN  = { x1:-38, x2:38, z1:-34, z2:-22, roof:14.4 };
+const ANNEX = { x1:-50, x2:-38, z1:-34, z2:6,   roof:14.4 };
+
+// 서측 계단실 (반교실 쪽)
+const WT = { x1:-36, x2:-29, z1:-24.2, z2:-16, ax:-33.5, bx:-31.0 };
+// 동측 계단실 (이동수업·급식 쪽)
+const ET = { x1:27, x2:34, z1:-24.2, z2:-16, ax:29.5, bx:32.0 };
+const ZB = -17.2, ZT = -22.6;   // 계단 행정의 남단(아래)·북단(위)
+
+const ROOMS = {
+  class4:  { x1:-28, x2:-20, z1:-33.6, z2:-29.4, y:Y.F4, name:'4층 본 교실', color:0x63b7ff },
+  move2:   { x1: 14, x2: 24, z1:-33.6, z2:-29.4, y:Y.F2, name:'2층 이동수업 교실', color:0xffc46b },
+  annex3:  { x1:-49, x2:-41, z1:-4,    z2: 4,     y:Y.F3, name:'별관 3층 수업', color:0xffc46b },
+  nurse:   { x1:-28, x2:-20, z1:-33.6, z2:-29.4, y:Y.F1, name:'1층 보건실', color:0xff7b7b },
+  temp:    { x1:-19, x2: -9, z1:-33.6, z2:-29.4, y:Y.F1, name:'1층 임시 교실', color:0x42d392 },
+  cafe:    { x1: 11, x2: 25, z1:-33.0, z2:-23.0, y:Y.B1, name:'B1 급식실', color:0xff9e6b }
+};
+
+const PROFILE = {
+  normal:  { walk:1.25, up:0.30, down:0.26, label:'일반 학생' },
+  injured: { walk:0.62, up:1.05, down:0.85, label:'부상 학생' }
+};
+
+/* ============================================================
+   1. 경로 데이터
+   ============================================================ */
+const U = (x,y,z)=>[x,y,z,'up'];
+const D = (x,y,z)=>[x,y,z,'down'];
+
+const CLASSROOM = [-24, Y.F4, -31.2];
+
+// --- 서측 계단실 구간 (A: -33.5 / B: -31, 남단 ZB · 북단 ZT) ---
+const W_UP_1F_4F = [
+  [-33.5,Y.F1,ZB], U(-33.5,Y.F2,ZT), [-31,Y.F2,ZT], U(-31,Y.F3,ZB),
+  [-33.5,Y.F3,ZB], U(-33.5,Y.F4,ZT)
+];
+const W_DOWN_4F_1F = [
+  [-33.5,Y.F4,ZT], D(-33.5,Y.F3,ZB), [-31,Y.F3,ZB], D(-31,Y.F2,ZT),
+  [-33.5,Y.F2,ZT], D(-33.5,Y.F1,ZB)
+];
+const W_DOWN_4F_3F = [ [-33.5,Y.F4,ZT], D(-33.5,Y.F3,ZB) ];
+const W_UP_3F_4F   = [ [-33.5,Y.F3,ZB], U(-33.5,Y.F4,ZT) ];
+
+// --- 동측 계단실 구간 ---
+const E_DOWN_4F_2F = [
+  [29.5,Y.F4,ZT], D(29.5,Y.F3,ZB), [32,Y.F3,ZB], D(32,Y.F2,ZT), [29.5,Y.F2,ZT]
+];
+const E_UP_2F_4F = [
+  [29.5,Y.F2,ZT], U(29.5,Y.F3,ZB), [32,Y.F3,ZB], U(32,Y.F4,ZT)
+];
+const E_DOWN_4F_1F = [
+  [29.5,Y.F4,ZT], D(29.5,Y.F3,ZB), [32,Y.F3,ZB], D(32,Y.F2,ZT),
+  [29.5,Y.F2,ZT], D(29.5,Y.F1,ZB)
+];
+
+// 4층 교실 → 동측 계단 → 2층 이동수업
+const LEG_MOVE2 = [CLASSROOM,[-24,Y.F4,-28],[30.5,Y.F4,-28],[29.5,Y.F4,-24.4],
+  ...E_DOWN_4F_2F,[29.5,Y.F2,-26],[24,Y.F2,-26],[23,Y.F2,-30.2]];
+// 4층 교실 → 서측 계단 → 별관 3층
+const LEG_ANNEX = [CLASSROOM,[-24,Y.F4,-28],[-32,Y.F4,-28],[-33.5,Y.F4,-24.4],
+  ...W_DOWN_4F_3F,[-33.5,Y.F3,-24.4],[-32,Y.F3,-28],[-44,Y.F3,-28],[-44,Y.F3,-4],[-44.5,Y.F3,-1.4]];
+// 4층 교실 → B1 급식실
+const LEG_CAFE = [CLASSROOM,[-24,Y.F4,-28],[30.5,Y.F4,-28],[29.5,Y.F4,-24.4],
+  ...E_DOWN_4F_1F,[29.5,Y.F1,-16.2],[35.9,Y.F1,-18.6],[35.9,Y.F1,-26],[27.5,Y.F1,-26],[25.5,Y.F1,-25.4],
+  D(25.5,Y.B1,-30.9),[21,Y.B1,-29.4],[17.5,Y.B1,-28.2]];
+// 4층 교실 → 1층 보건실
+const LEG_NURSE = [CLASSROOM,[-24,Y.F4,-28],[-32,Y.F4,-28],[-33.5,Y.F4,-24.4],
+  ...W_DOWN_4F_1F,[-31,Y.F1,ZB],[-31,Y.F1,-24.4],[-32,Y.F1,-28],[-24,Y.F1,-28],[-24,Y.F1,-29.6],[-24,Y.F1,-31.2]];
+const LEG_COMMUTE = [[0,0,38],[0,0,20],[0,0,-2],[-12,0,-9],[-26,0,-13],[-33.5,0,-15.2],
+  [-33.5,Y.F1,ZB], ...W_UP_1F_4F, [-33.5,Y.F4,-24.4],[-32,Y.F4,-27.9],[-24,Y.F4,-28],[-24,Y.F4,-29.6],[-24,Y.F4,-31.2]];
+
+// 배려 모드 좌표
+const TCLASS = [-14, Y.F1, -31.2];
+const LEG_A_COMMUTE = [[0,0,38],[0,0,20],[0,0,-2],[1.5,0,-14],[1.5,0,-21.4],[1.5,0,-26],
+  [-6,0,-26],[-10,0,-27.9],[-13,Y.F1,-29.6],[-14,Y.F1,-31.2]];
+const LEG_A_ANNEX1 = [TCLASS,[-14,Y.F1,-28],[-38,Y.F1,-28],[-44,Y.F1,-28],[-44,Y.F1,-8],[-44.5,Y.F1,-4]];
+const LEG_A_EAST1  = [TCLASS,[-14,Y.F1,-28],[16,Y.F1,-28],[20,Y.F1,-28],[20,Y.F1,-30.6]];
+const LEG_A_MEAL   = [TCLASS,[-14,Y.F1,-28],[-5,Y.F1,-27.4]];
+const LEG_A_MED    = [TCLASS,[-14,Y.F1,-28],[0,Y.F1,-27.4]];
+
+function rev(nodes){
+  const len = nodes.length, out = [];
+  for(let j=0;j<len;j++){
+    const p = nodes[len-1-j];
+    let k;
+    if(j>0){
+      const oi = len-j;
+      k = nodes[oi][3] || 'walk';
+      if(k==='up') k='down'; else if(k==='down') k='up';
+    }
+    out.push(k ? [p[0],p[1],p[2],k] : [p[0],p[1],p[2]]);
+  }
+  return out;
+}
+
+const ROUTES = {
+  before: {
+    commute: { name:'등교', icon:'🚪', sub:'정문 → 4층 교실',
+      legs:[ ['정문 → 4층 교실', LEG_COMMUTE] ],
+      verdict:{ mode:'oneway', limit:900, unit:'아침 등교 여유' }
+    },
+    classmove: { name:'이동수업', icon:'🏃', sub:'2층·별관 왕복',
+      legs:[ ['4F → 2F 이동수업', LEG_MOVE2], ['2F → 4F 복귀', rev(LEG_MOVE2)],
+             ['4F → 별관 3F', LEG_ANNEX], ['별관 → 4F 복귀', rev(LEG_ANNEX)] ],
+      verdict:{ mode:'leg', limit:600, unit:'쉬는 시간 10분' }
+    },
+    lunch: { name:'점심', icon:'🍚', sub:'4F ↔ B1 급식실',
+      legs:[ ['4F → B1 급식실', LEG_CAFE], ['B1 → 4F 복귀', rev(LEG_CAFE)] ],
+      verdict:{ mode:'roundtrip', limit:1500, unit:'점심시간 25분' }
+    },
+    health: { name:'보건실', icon:'➕', sub:'4F ↔ 1F 보건실',
+      legs:[ ['4F → 1F 보건실', LEG_NURSE], ['1F → 4F 복귀', rev(LEG_NURSE)] ],
+      verdict:{ mode:'roundtrip', limit:600, unit:'10분 이내 왕복' }
+    },
+    day: { name:'하루 전체', icon:'📅', sub:'등교+이동수업+점심+보건실',
+      legs:[ ['등교', LEG_COMMUTE], ['2F 이동수업', LEG_MOVE2], ['4F 복귀', rev(LEG_MOVE2)],
+        ['별관 3F', LEG_ANNEX], ['4F 복귀', rev(LEG_ANNEX)],
+        ['B1 급식실', LEG_CAFE], ['4F 복귀', rev(LEG_CAFE)],
+        ['1F 보건실', LEG_NURSE], ['4F 복귀', rev(LEG_NURSE)] ],
+      verdict:{ mode:'none', limit:0, unit:'' }
+    }
+  },
+  after: {
+    commute: { name:'등교', icon:'🚪', sub:'정문 → 1층 임시 교실',
+      legs:[ ['정문 → 1층 임시 교실', LEG_A_COMMUTE] ],
+      verdict:{ mode:'oneway', limit:900, unit:'아침 등교 여유' }
+    },
+    classmove: { name:'이동수업', icon:'🏃', sub:'1층 특별실로 조정',
+      legs:[ ['임시 교실 → 별관 1F', LEG_A_ANNEX1], ['별관 1F → 임시 교실', rev(LEG_A_ANNEX1)],
+             ['임시 교실 → 1F 특별실', LEG_A_EAST1], ['1F 특별실 → 임시 교실', rev(LEG_A_EAST1)] ],
+      verdict:{ mode:'leg', limit:600, unit:'쉬는 시간 10분' }
+    },
+    lunch: { name:'점심', icon:'🍚', sub:'1층 배식대',
+      legs:[ ['임시 교실 → 배식대', LEG_A_MEAL], ['배식대 → 임시 교실', rev(LEG_A_MEAL)] ],
+      verdict:{ mode:'roundtrip', limit:1500, unit:'점심시간 25분' }
+    },
+    health: { name:'보건실', icon:'➕', sub:'층별 구급함',
+      legs:[ ['임시 교실 → 구급함', LEG_A_MED], ['구급함 → 임시 교실', rev(LEG_A_MED)] ],
+      verdict:{ mode:'roundtrip', limit:600, unit:'10분 이내 왕복' }
+    },
+    day: { name:'하루 전체', icon:'📅', sub:'계단 0칸 하루',
+      legs:[ ['등교', LEG_A_COMMUTE], ['별관 1F', LEG_A_ANNEX1], ['임시 교실', rev(LEG_A_ANNEX1)],
+             ['1F 특별실', LEG_A_EAST1], ['임시 교실', rev(LEG_A_EAST1)],
+             ['배식대', LEG_A_MEAL], ['임시 교실', rev(LEG_A_MEAL)],
+             ['구급함', LEG_A_MED], ['임시 교실', rev(LEG_A_MED)] ],
+      verdict:{ mode:'none', limit:0, unit:'' }
+    }
+  }
+};
+
+/* ============================================================
+   2. 시간·수치 계산
+   ============================================================ */
+function segInfo(a,b,prof){
+  const dy = b[1]-a[1];
+  const dyAbs = Math.abs(dy);
+  const kind = b[3] || (dyAbs>0.05 ? (dy>0?'up':'down') : 'walk');
+  if(kind==='up' || kind==='down'){
+    const n = Math.round(dyAbs/FH*SPF);
+    const sec = n * (prof.up===undefined ? 0 : (kind==='up'?prof.up:prof.down));
+    return { kind, steps:n, floors:dyAbs/FH, dist:0, dur:sec };
+  }
+  const dx = b[0]-a[0], dz = b[2]-a[2];
+  const d = Math.hypot(dx,dz,dy);
+  return { kind:'walk', steps:0, floors:0, dist:d, dur:d/prof.walk };
+}
+function metrics(nodes,pName){
+  const prof = PROFILE[pName];
+  const m = { up:0, down:0, steps:0, dist:0, t:0 };
+  for(let i=1;i<nodes.length;i++){
+    const s = segInfo(nodes[i-1],nodes[i],prof);
+    m.t += s.dur; m.steps += s.steps; m.dist += s.dist;
+    if(s.kind==='up') m.up += s.floors;
+    if(s.kind==='down') m.down += s.floors;
+  }
+  return m;
+}
+function routeMetrics(route,pName){
+  let acc = { up:0, down:0, steps:0, dist:0, t:0 };
+  let maxLeg = 0;
+  const legs = route.legs.map(([name,nodes])=>{
+    const m = metrics(nodes,pName);
+    ['up','down','steps','dist','t'].forEach(k=>acc[k]+=m[k]);
+    if(m.t>maxLeg) maxLeg = m.t;
+    return { name, nodes, m };
+  });
+  acc.maxLeg = maxLeg;
+  acc.legs = legs;
+  return acc;
+}
+const fmt = s => {
+  s = Math.round(s);
+  return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+};
+const fmtLong = s => {
+  s = Math.round(s);
+  const m = Math.floor(s/60), sec = s%60;
+  return m ? (m + '분 ' + (sec?sec+'초':'') ).trim() : sec + '초';
+};
+
+/* ============================================================
+   3. three.js 기본 설정
+   ============================================================ */
+const canvas = document.getElementById('c');
+const mainEl = document.getElementById('main');
+
+let renderer;
+try{
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false, powerPreference:'high-performance' });
+}catch(err){
+  document.getElementById('loader').innerHTML = '<p>이 브라우저에서는 3D 화면을 열 수 없습니다.</p>';
+  throw err;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+
+const scene = new THREE.Scene();
+
+// 배경 그라디언트
+(function bg(){
+  const c = document.createElement('canvas'); c.width = 8; c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0,0,0,256);
+  grd.addColorStop(0,'#12233c'); grd.addColorStop(.45,'#0b1526'); grd.addColorStop(1,'#05080f');
+  g.fillStyle = grd; g.fillRect(0,0,8,256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  scene.background = t;
+})();
+scene.fog = new THREE.Fog(0x0a1220, 190, 430);
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.075;
+controls.minDistance = 22;
+controls.maxDistance = 420;
+controls.maxPolarAngle = Math.PI*0.495;
+controls.target.set(0, 7, 0);
+
+scene.add(new THREE.HemisphereLight(0xc2dcff, 0x2b3240, 1.15));
+const sun = new THREE.DirectionalLight(0xfff4e2, 1.55); sun.position.set(70, 110, 60); scene.add(sun);
+const fill = new THREE.DirectionalLight(0x86b6ff, 0.55); fill.position.set(-80, 60, -70); scene.add(fill);
+
+/* ---------- 텍스처 ---------- */
+function makeTex(w,h,draw){
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+const dirtTex = makeTex(512,512,(g,w,h)=>{
+  g.fillStyle = '#c9b795'; g.fillRect(0,0,w,h);
+  for(let i=0;i<11000;i++){
+    const x=Math.random()*w, y=Math.random()*h, r=Math.random()*2.4;
+    g.fillStyle = 'rgba('+(96+Math.random()*70|0)+','+(80+Math.random()*55|0)+','+(58+Math.random()*45|0)+','+(0.04+Math.random()*0.13).toFixed(2)+')';
+    g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  }
+});
+dirtTex.repeat.set(10,6);
+const grassTex = makeTex(256,256,(g,w,h)=>{
+  g.fillStyle = '#22331f'; g.fillRect(0,0,w,h);
+  for(let i=0;i<6000;i++){
+    const x=Math.random()*w, y=Math.random()*h;
+    g.fillStyle = 'rgba('+(30+Math.random()*50|0)+','+(60+Math.random()*60|0)+','+(34+Math.random()*36|0)+','+(0.15+Math.random()*0.3).toFixed(2)+')';
+    g.fillRect(x,y,1.6,1.6);
+  }
+});
+grassTex.repeat.set(40,40);
+const brickTex = makeTex(256,128,(g,w,h)=>{
+  g.fillStyle = '#8d4436'; g.fillRect(0,0,w,h);
+  const bw=32, bh=16;
+  for(let y=0;y<h;y+=bh){
+    const off = (y/bh)%2 ? bw/2 : 0;
+    for(let x=-bw;x<w;x+=bw){
+      g.fillStyle = 'rgba('+(150+Math.random()*45|0)+','+(70+Math.random()*30|0)+','+(58+Math.random()*26|0)+',1)';
+      g.fillRect(x+off+1.2, y+1.2, bw-2.4, bh-2.4);
+    }
+  }
+});
+brickTex.repeat.set(3,6);
+const paveTex = makeTex(256,256,(g,w,h)=>{
+  g.fillStyle = '#6d737d'; g.fillRect(0,0,w,h);
+  for(let i=0;i<3000;i++){
+    g.fillStyle = 'rgba('+(120+Math.random()*50|0)+','+(126+Math.random()*50|0)+','+(134+Math.random()*45|0)+','+(0.05+Math.random()*0.14).toFixed(2)+')';
+    g.fillRect(Math.random()*w, Math.random()*h, 2, 2);
+  }
+  g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 2;
+  for(let i=0;i<=w;i+=64){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); }
+});
+paveTex.repeat.set(10,4);
+
+/* ---------- 재질 ---------- */
+const M = {
+  slab:    new THREE.MeshStandardMaterial({ color:0xdbe6f2, roughness:.75, metalness:.05, transparent:true, opacity:.36, depthWrite:false }),
+  slabTop: new THREE.MeshStandardMaterial({ color:0xc7d6e6, roughness:.8, transparent:true, opacity:.5, depthWrite:false }),
+  base:    new THREE.MeshStandardMaterial({ color:0x8b97a8, roughness:.95 }),
+  wall:    new THREE.MeshStandardMaterial({ color:0xe6ecf4, roughness:.85 }),
+  wallTop: new THREE.MeshStandardMaterial({ color:0xf2f5f9, roughness:.9 }),
+  glass:   new THREE.MeshStandardMaterial({ color:0xa9d4f0, roughness:.15, metalness:.1, transparent:true, opacity:.13, depthWrite:false, side:THREE.DoubleSide }),
+  brick:   new THREE.MeshStandardMaterial({ map:brickTex, roughness:.9 }),
+  roof:    new THREE.MeshStandardMaterial({ color:0x424e60, roughness:.9, transparent:true, opacity:.55 }),
+  roofDark:new THREE.MeshStandardMaterial({ color:0x38424f, roughness:.95 }),
+  corridor:new THREE.MeshStandardMaterial({ color:0x9fb0c6, roughness:.85, transparent:true, opacity:.85 }),
+  step:    new THREE.MeshStandardMaterial({ color:0xc3cbd6, roughness:.85 }),
+  win:     new THREE.MeshStandardMaterial({ color:0x27405c, roughness:.35, metalness:.35, emissive:0x0b1c2e, emissiveIntensity:.6 }),
+  black:   new THREE.MeshStandardMaterial({ color:0x20262f, roughness:.9 }),
+  trunk:   new THREE.MeshStandardMaterial({ color:0x4a3928, roughness:1 }),
+  leaf:    new THREE.MeshStandardMaterial({ color:0x2c5c3c, roughness:1 }),
+  leaf2:   new THREE.MeshStandardMaterial({ color:0x35704a, roughness:1 }),
+  white:   new THREE.MeshStandardMaterial({ color:0xf4f6f8, roughness:.9 })
+};
+
+function mkBox(w,h,d,mat,x,y,z,parent){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(x,y,z);
+  (parent||scene).add(m);
+  return m;
+}
+function slab(x1,x2,z1,z2,y,mat,th){
+  th = th || 0.3;
+  return mkBox(x2-x1, th, z2-z1, mat, (x1+x2)/2, y-th/2, (z1+z2)/2);
+}
+const S = (v,w=1)=> new THREE.Vector3(v[0],v[1],v[2]).multiplyScalar(w);
+
+/* ---------- 라벨 스프라이트 ---------- */
+function makeLabel(text, opt){
+  opt = opt || {};
+  const fs = opt.fs || 64;
+  const pad = 26;
+  const c = document.createElement('canvas');
+  const g = c.getContext('2d');
+  const font = '800 ' + fs + 'px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  g.font = font;
+  const tw = Math.ceil(g.measureText(text).width);
+  c.width = tw + pad*2; c.height = fs + pad*1.5;
+  const g2 = c.getContext('2d');
+  const r = c.height/2;
+  g2.fillStyle = opt.bg || 'rgba(6,12,22,.82)';
+  g2.beginPath();
+  g2.moveTo(r,0); g2.lineTo(c.width-r,0); g2.arc(c.width-r,r,r,-Math.PI/2,Math.PI/2);
+  g2.lineTo(r,c.height); g2.arc(r,r,r,Math.PI/2,-Math.PI/2); g2.closePath(); g2.fill();
+  g2.strokeStyle = opt.line || 'rgba(124,214,255,.5)'; g2.lineWidth = 4; g2.stroke();
+  g2.font = font; g2.fillStyle = opt.fg || '#eaf6ff';
+  g2.textAlign = 'center'; g2.textBaseline = 'middle';
+  g2.fillText(text, c.width/2, c.height/2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map:tex, transparent:true, depthTest:false, depthWrite:false });
+  const sp = new THREE.Sprite(mat);
+  const k = opt.scale || 0.019;
+  sp.scale.set(c.width*k, c.height*k, 1);
+  sp.renderOrder = 20;
+  return sp;
+}
+
+/* ============================================================
+   4. 지형
+   ============================================================ */
+// 바탕 (본관 자리는 비워 둠 → 지하 급식실이 보이도록)
+const GY = -0.02;
+const groundMat = new THREE.MeshStandardMaterial({ map:grassTex, roughness:1 });
+slab(-200,200, -22, 220, GY, groundMat, 0.1);
+slab(-200,200, -220,-34, GY, groundMat, 0.1);
+slab(-200,MAIN.x1, -34,-22, GY, groundMat, 0.1);
+slab(MAIN.x2,200, -34,-22, GY, groundMat, 0.1);
+
+// 운동장
+const field = new THREE.Mesh(new THREE.PlaneGeometry(72,42), new THREE.MeshStandardMaterial({ map:dirtTex, roughness:1 }));
+field.rotation.x = -Math.PI/2; field.position.set(0,0.02,13); scene.add(field);
+// 운동장 라인
+const lineMat = new THREE.MeshBasicMaterial({ color:0xf0ece2, transparent:true, opacity:.55 });
+function fieldLine(w,d,x,z){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w,d), lineMat);
+  m.rotation.x = -Math.PI/2; m.position.set(x,0.05,z); scene.add(m);
+}
+fieldLine(64,0.18,0,13-17); fieldLine(64,0.18,0,13+17);
+fieldLine(0.18,34,-32,13); fieldLine(0.18,34,32,13);
+fieldLine(0.18,34,0,13);
+(function circle(){
+  const g = new THREE.RingGeometry(6.6,6.9,64);
+  const m = new THREE.Mesh(g, lineMat); m.rotation.x = -Math.PI/2; m.position.set(0,0.05,13); scene.add(m);
+})();
+
+// 앞마당 (포장)
+const fore = new THREE.Mesh(new THREE.PlaneGeometry(88,14), new THREE.MeshStandardMaterial({ map:paveTex, roughness:.95, color:0x9aa1ab }));
+fore.rotation.x = -Math.PI/2; fore.position.set(-2,0.03,-15); scene.add(fore);
+// 정문 진입로
+const road = new THREE.Mesh(new THREE.PlaneGeometry(10,16), new THREE.MeshStandardMaterial({ map:paveTex, roughness:.95, color:0x8d939d }));
+road.rotation.x = -Math.PI/2; road.position.set(0,0.03,42); scene.add(road);
+
+/* ---------- 나무 ---------- */
+function tree(x,z,s){
+  s = s || 1;
+  const g = new THREE.Group();
+  const t = mkBox(0.4*s, 3.2*s, 0.4*s, M.trunk, 0, 1.6*s, 0, g);
+  const c1 = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1*s,0), M.leaf); c1.position.set(0,4.2*s,0); g.add(c1);
+  const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5*s,0), M.leaf2); c2.position.set(0.9*s,5.4*s,0.5*s); g.add(c2);
+  const c3 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3*s,0), M.leaf2); c3.position.set(-1.0*s,5.0*s,-0.6*s); g.add(c3);
+  g.position.set(x,0,z);
+  scene.add(g);
+}
+const treeSpots = [
+  [-46,32,1.1],[-52,22,1],[-48,10,1.2],[-54,0,1],[-46,-8,1.1],[-56,-18,1.3],
+  [44,30,1.1],[50,20,1],[46,8,1.2],[52,-2,1],[44,-12,1.1],[56,-20,1.2],
+  [-20,34,1.05],[-8,35,1],[8,35,1.05],[20,34,1],[30,33,1.1],[-30,33,1],
+  [-60,40,1.3],[62,34,1.3],[0,48,1.2],[-14,46,1.1],[14,47,1.1]
+];
+treeSpots.forEach(([x,z,s])=>tree(x,z,s));
+
+/* ============================================================
+   5. 건물
+   ============================================================ */
+const FL = [Y.F1, Y.F2, Y.F3, Y.F4];
+
+function spandrel(x1,x2,z1,z2,y,southSegs){
+  // 층별 띠(파라펫) — 내부가 훤히 보이도록 벽 대신 띠만
+  const h = 0.92, cy = y + h/2;
+  (southSegs || [[x1,x2]]).forEach(([a,b])=>
+    mkBox(b-a, h, 0.22, M.wallTop, (a+b)/2, cy, z2));
+  mkBox(x2-x1, h, 0.22, M.wall, (x1+x2)/2, cy, z1);
+  mkBox(0.22, h, z2-z1, M.wall, x1, cy, (z1+z2)/2);
+  mkBox(0.22, h, z2-z1, M.wall, x2, cy, (z1+z2)/2);
+}
+
+function buildMain(){
+  const {x1,x2,z1,z2} = MAIN;
+  // B1 바닥
+  slab(x1,x2,z1,z2, Y.B1, M.base, 0.4);
+  // 1F 바닥 = B1 천장 (아트리움 구멍)
+  const hx1=12, hx2=27, hz1=-33, hz2=-23;
+  slab(x1,hx1,z1,z2, Y.F1, M.slab);
+  slab(hx2,x2,z1,z2, Y.F1, M.slab);
+  slab(hx1,hx2,z1,hz1, Y.F1, M.slab);
+  slab(hx1,hx2,hz2,z2, Y.F1, M.slab);
+  // 2~4F 바닥
+  [Y.F2,Y.F3,Y.F4].forEach(y=>slab(x1,x2,z1,z2, y, M.slab));
+  // 지붕
+  slab(x1,x2,z1,z2, MAIN.roof, M.roof, 0.45);
+  // 층 띠 (계단실 구간은 비움)
+  const southSegs = [[x1,-36.4],[-28.6,26.6],[34.4,36.4],[37.2,x2]];
+  FL.forEach(y=>spandrel(x1,x2,z1,z2,y,southSegs));
+
+  // 모서리 기둥
+  [[x1,z1],[x1,z2],[x2,z1],[x2,z2],[0,z2],[-19,z2],[19,z2]].forEach(([cx,cz])=>{
+    mkBox(0.55, 14.4, 0.55, M.wallTop, cx, 7.2, cz);
+  });
+
+  // 창띠 (남측·북측)
+  const winSegs = [[-37,-36.4],[-28.6,26.6],[34.4,37.2]];
+  FL.forEach(y=>{
+    winSegs.forEach(([a,b])=>mkBox(b-a, 1.35, 0.12, M.win, (a+b)/2, y+2.15, z2-0.16));
+    mkBox(72, 1.35, 0.12, M.win, 0, y+2.15, z1+0.16);
+  });
+
+  // 복도 표시
+  FL.forEach(y=>mkBox(x2-x1-4, 0.06, 2.8, M.corridor, 0, y+0.04, -28));
+  mkBox(70, 0.06, 3.2, M.corridor, 0, Y.B1+0.06, -28);
+
+  // 층 번호 라벨 (동측 외벽)
+  [[Y.F1,'1F'],[Y.F2,'2F'],[Y.F3,'3F'],[Y.F4,'4F']].forEach(([y,t])=>{
+    const l = makeLabel(t, { fs:56, scale:0.014, bg:'rgba(8,14,24,.7)', line:'rgba(255,255,255,.25)' });
+    l.position.set(x2+1.4, y+2.6, z2-4); scene.add(l);
+  });
+  const bl = makeLabel('B1', { fs:56, scale:0.014, bg:'rgba(8,14,24,.7)', line:'rgba(255,255,255,.25)' });
+  bl.position.set(x2+1.4, Y.B1+2.4, z2-4); scene.add(bl);
+
+  // 정문 캐노피
+  mkBox(15, 0.35, 6, M.wallTop, 2, 4.1, z2+3);
+  mkBox(0.4, 4, 0.4, M.wallTop, -5, 2, z2+5.4);
+  mkBox(0.4, 4, 0.4, M.wallTop, 9, 2, z2+5.4);
+}
+
+function buildAnnex(){
+  const {x1,x2,z1,z2} = ANNEX;
+  slab(x1,x2,z1,z2, Y.F1, M.base, 0.35);
+  [Y.F2,Y.F3,Y.F4].forEach(y=>slab(x1,x2,z1,z2, y, M.slab));
+  slab(x1,x2,z1,z2, ANNEX.roof, M.roof, 0.45);
+  FL.forEach(y=>spandrel(x1,x2,z1,z2,y));
+  FL.forEach(y=>{
+    mkBox(0.12, 1.35, 36, M.win, x1+0.16, y+2.15, (z1+z2)/2);
+    mkBox(0.12, 1.35, 36, M.win, x2-0.16, y+2.15, (z1+z2)/2);
+  });
+  FL.forEach(y=>mkBox(2.8, 0.06, z2-z1-4, M.corridor, -44, y+0.04, (z1+z2)/2));
+}
+buildMain();
+buildAnnex();
+
+/* ---------- 계단실 ---------- */
+const stepMatrices = [];
+const _m4 = new THREE.Matrix4();
+const _q = new THREE.Quaternion();
+const _v = new THREE.Vector3();
+const _sc = new THREE.Vector3();
+
+function addFlight(x, z0, z1, y0, y1, width, n){
+  n = n || SPF;
+  const dz = (z1-z0)/n, dy = (y1-y0)/n;
+  for(let i=0;i<n;i++){
+    const z = z0 + dz*(i+0.5);
+    const yTop = y0 + dy*(i+1);
+    _v.set(x, yTop - Math.abs(dy)/2, z);
+    _sc.set(width, Math.abs(dy), Math.abs(dz)+0.02);
+    _m4.compose(_v, _q, _sc);
+    stepMatrices.push(_m4.clone());
+  }
+}
+
+function buildTower(t, b1){
+  // 유리 몸체
+  const w = t.x2-t.x1, d = t.z2-t.z1;
+  const wStep = 2.3;
+  mkBox(w, 14.4, 0.16, M.glass, (t.x1+t.x2)/2, 7.2, t.z2);
+  mkBox(0.16, 14.4, d, M.glass, t.x1, 7.2, (t.z1+t.z2)/2);
+  mkBox(0.16, 14.4, d, M.glass, t.x2, 7.2, (t.z1+t.z2)/2);
+  // 벽돌 모서리 기둥
+  [[t.x1+0.35,t.z2-0.35],[t.x2-0.35,t.z2-0.35],[t.x1+0.35,t.z1+0.35],[t.x2-0.35,t.z1+0.35]].forEach(([cx,cz])=>{
+    const c = mkBox(0.7, 14.4, 0.7, M.brick, cx, 7.2, cz);
+    c.material = M.brick;
+  });
+  // 층별 벽돌 띠
+  for(let k=0;k<=4;k++){
+    const y = k*FH;
+    mkBox(w, 0.42, 0.5, M.brick, (t.x1+t.x2)/2, y+0.21, t.z2-0.2);
+  }
+  // 행정(landing)
+  for(const y of FL){
+    slab(t.x1,t.x2, t.z1, ZT+0.9, y, M.slabTop, 0.24);   // 북측
+    slab(t.x1,t.x2, ZB-0.9, t.z2, y, M.slabTop, 0.24);   // 남측
+  }
+  if(b1){
+    slab(t.x1,t.x2, t.z1, ZT+0.9, Y.B1, M.base, 0.3);
+    slab(t.x1,t.x2, ZB-0.9, t.z2, Y.B1, M.base, 0.3);
+  }
+  // 계단
+  wStep;
+  // 1F→2F (A), 2F→3F (B), 3F→4F (A)
+  addFlight(t.ax, ZB, ZT, Y.F1, Y.F2, wStep);
+  addFlight(t.bx, ZT, ZB, Y.F2, Y.F3, wStep);
+  addFlight(t.ax, ZB, ZT, Y.F3, Y.F4, wStep);
+  if(b1) addFlight(t.ax, ZT, ZB, Y.F1, Y.B1, wStep); // 1F → B1
+  // 1F 통행로 (B계단 자리)
+  slab(t.bx-wStep/2, t.bx+wStep/2, t.z1, t.z2, Y.F1, M.slabTop, 0.24);
+  // 난간(가는 선)
+  for(let k=0;k<4;k++){
+    const y = k*FH;
+    const rail = mkBox(0.12, 1.0, 0.12, M.black, t.ax - wStep/2 - 0.1, y+0.5, ZB-1);
+    rail.visible = false;
+  }
+  // 입구 표시
+  const door = mkBox(3.4, 3.0, 0.2, M.glass, (t.x1+t.x2)/2, 1.5, t.z2+0.05);
+  door.material = M.glass;
+}
+buildTower(WT, false);
+buildTower(ET, false);
+
+// B1 내부 계단 (아트리움 옆, 1F → B1)
+addFlight(25.5, -25.4, -30.9, Y.F1, Y.B1, 2.2);
+
+// 모든 계단을 하나의 InstancedMesh로
+(function(){
+  const geo = new THREE.BoxGeometry(1,1,1);
+  const inst = new THREE.InstancedMesh(geo, M.step, stepMatrices.length);
+  stepMatrices.forEach((m,i)=>inst.setMatrixAt(i,m));
+  inst.instanceMatrix.needsUpdate = true;
+  scene.add(inst);
+})();
+
+/* ---------- 방(교실·보건실·급식실) ---------- */
+const roomGroup = new THREE.Group(); scene.add(roomGroup);
+const roomLabels = {};
+function addRoom(key){
+  const r = ROOMS[key];
+  const h = 2.85;
+  const w = r.x2-r.x1, d = r.z2-r.z1;
+  const mat = new THREE.MeshStandardMaterial({
+    color:r.color, transparent:true, opacity:.20, depthWrite:false, side:THREE.DoubleSide
+  });
+  const box = mkBox(w, h, d, mat, (r.x1+r.x2)/2, r.y + h/2 + 0.04, (r.z1+r.z2)/2, roomGroup);
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),
+    new THREE.LineBasicMaterial({ color:r.color, transparent:true, opacity:.55 })
+  );
+  edges.position.copy(box.position);
+  roomGroup.add(edges);
+  const lab = makeLabel(r.name, { fs:58, scale:0.017, line:'rgba('+((r.color>>16)&255)+','+((r.color>>8)&255)+','+(r.color&255)+',.9)' });
+  lab.position.set((r.x1+r.x2)/2, r.y + 3.35, (r.z1+r.z2)/2);
+  roomGroup.add(lab);
+  roomLabels[key] = { box, edges, lab, mat };
+}
+['class4','move2','annex3','nurse','cafe'].forEach(addRoom);
+
+// 급식실 테이블
+for(let i=0;i<12;i++){
+  const cx = 13 + (i%4)*3.2, cz = -31 + Math.floor(i/4)*2.4;
+  mkBox(2.2, 0.1, 1.0, M.white, cx, Y.B1+0.78, cz, roomGroup);
+  mkBox(0.12,0.78,0.12, M.black, cx-0.9, Y.B1+0.39, cz-0.35, roomGroup);
+  mkBox(0.12,0.78,0.12, M.black, cx+0.9, Y.B1+0.39, cz-0.35, roomGroup);
+  mkBox(0.12,0.78,0.12, M.black, cx-0.9, Y.B1+0.39, cz+0.35, roomGroup);
+  mkBox(0.12,0.78,0.12, M.black, cx+0.9, Y.B1+0.39, cz+0.35, roomGroup);
+}
+// 배식대
+mkBox(9, 0.9, 1.2, M.white, 17, Y.B1+0.45, -23.9, roomGroup);
+
+/* ---------- 배려 모드 전용 오브젝트 ---------- */
+const afterGroup = new THREE.Group(); afterGroup.visible = false; scene.add(afterGroup);
+(function(){
+  // 1층 임시 교실
+  const r = ROOMS.temp;
+  const mat = new THREE.MeshStandardMaterial({ color:0x42d392, transparent:true, opacity:.24, depthWrite:false, side:THREE.DoubleSide });
+  mkBox(r.x2-r.x1, 2.85, r.z2-r.z1, mat, (r.x1+r.x2)/2, r.y+1.46, (r.z1+r.z2)/2, afterGroup);
+  const lab = makeLabel('1층 임시 교실 · 시험실', { fs:58, scale:0.017, line:'rgba(66,211,146,.95)' });
+  lab.position.set((r.x1+r.x2)/2, r.y+3.4, (r.z1+r.z2)/2); afterGroup.add(lab);
+  // 층별 구급함
+  [Y.F1,Y.F2,Y.F3,Y.F4].forEach((y,i)=>{
+    mkBox(1.5, 0.9, 0.5, new THREE.MeshStandardMaterial({color:0x2fd08a, emissive:0x1d7a52, emissiveIntensity:.8, roughness:.6}),
+      -6, y+1.5, -29.4, afterGroup);
+    const l = makeLabel('구급함', { fs:44, scale:0.013, line:'rgba(66,211,146,.8)' });
+    l.position.set(-6, y+2.5, -29.4); afterGroup.add(l);
+  });
+  // 배식 카트
+  mkBox(1.8, 1.0, 0.9, new THREE.MeshStandardMaterial({color:0xe8eef5, roughness:.7}), -4.6, Y.F1+0.5, -27.4, afterGroup);
+})();
+
+/* ---------- 정문 ---------- */
+(function gate(){
+  const brick = M.brick;
+  mkBox(1.2, 4.6, 1.2, brick, -5.2, 2.3, 37.5);
+  mkBox(1.2, 4.6, 1.2, brick, 5.2, 2.3, 37.5);
+  mkBox(11.6, 0.5, 1.4, brick, 0, 4.85, 37.5);
+  const lab = makeLabel('정문', { fs:52, scale:0.016, line:'rgba(255,255,255,.35)' });
+  lab.position.set(0, 7.2, 37.5); scene.add(lab);
+  const lab2 = makeLabel('운동장', { fs:52, scale:0.016, line:'rgba(255,236,180,.6)' });
+  lab2.position.set(-16, 3.0, 16); scene.add(lab2);
+})();
+
+/* ============================================================
+   6. 아바타
+   ============================================================ */
+const avatar = new THREE.Group();
+(function(){
+  const bodyMat = new THREE.MeshStandardMaterial({ color:0xff8d6e, roughness:.7 });
+  const headMat = new THREE.MeshStandardMaterial({ color:0xf6dcc2, roughness:.9 });
+  const packMat = new THREE.MeshStandardMaterial({ color:0x2b3a4f, roughness:.9 });
+
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.30, 0.62, 6, 12), bodyMat);
+  body.position.y = 0.92; avatar.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 18, 14), headMat);
+  head.position.y = 1.56; avatar.add(head);
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.52,0.62,0.3), packMat);
+  pack.position.set(0, 1.02, -0.34); avatar.add(pack);
+  // 목발
+  const crutch = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,1.6,8), new THREE.MeshStandardMaterial({color:0xb9c2cf, metalness:.5, roughness:.4}));
+  pole.position.y = 0.8; crutch.add(pole);
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.1,0.1), packMat);
+  grip.position.y = 1.15; crutch.add(grip);
+  crutch.position.set(0.42,0,0.06); crutch.rotation.z = 0.08;
+  avatar.add(crutch);
+  avatar.userData.crutch = crutch;
+
+  // 발밑 링
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.5,0.62,32),
+    new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.9, side:THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI/2; ring.position.y = 0.06; avatar.add(ring);
+  avatar.userData.ring = ring;
+
+  // 그림자 대용 원
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24),
+    new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:.28 }));
+  shadow.rotation.x = -Math.PI/2; shadow.position.y = 0.03; avatar.add(shadow);
+  avatar.userData.body = body; avatar.userData.bodyMat = bodyMat;
+  scene.add(avatar);
+})();
+
+// 도착 지점 표시
+const targetRing = new THREE.Mesh(new THREE.RingGeometry(1.4,1.75,48),
+  new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.85, side:THREE.DoubleSide }));
+targetRing.rotation.x = -Math.PI/2; targetRing.visible = false; scene.add(targetRing);
+const targetPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,9,10),
+  new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.28 }));
+targetPillar.visible = false; scene.add(targetPillar);
+
+/* ============================================================
+   7. 경로 튜브
+   ============================================================ */
+const pathGroup = new THREE.Group(); scene.add(pathGroup);
+const tubeMat = new THREE.MeshStandardMaterial({ color:0x2fe0c4, emissive:0x1aa88f, emissiveIntensity:.9, roughness:.35, metalness:.1, transparent:true, opacity:.95 });
+const nodeMat = new THREE.MeshBasicMaterial({ color:0xdffff8, transparent:true, opacity:.9 });
+const cylGeo = new THREE.CylinderGeometry(0.13,0.13,1,7);
+const sphGeo = new THREE.SphereGeometry(0.2, 8, 8);
+const upVec = new THREE.Vector3(0,1,0);
+
+function clearPath(){
+  while(pathGroup.children.length){
+    const c = pathGroup.children.pop();
+    if(c.geometry && c.geometry !== cylGeo && c.geometry !== sphGeo) c.geometry.dispose();
+    pathGroup.remove(c);
+  }
+  pathGroup.clear();
+}
+
+function drawPath(nodes){
+  clearPath();
+  for(let i=1;i<nodes.length;i++){
+    const a = new THREE.Vector3(nodes[i-1][0], nodes[i-1][1]+0.08, nodes[i-1][2]);
+    const b = new THREE.Vector3(nodes[i][0], nodes[i][1]+0.08, nodes[i][2]);
+    const dir = new THREE.Vector3().subVectors(b,a);
+    const len = dir.length();
+    if(len < 0.001) continue;
+    const mesh = new THREE.Mesh(cylGeo, tubeMat);
+    mesh.position.copy(a).addScaledVector(dir, 0.5);
+    mesh.quaternion.setFromUnitVectors(upVec, dir.clone().normalize());
+    mesh.scale.set(1, len, 1);
+    pathGroup.add(mesh);
+  }
+  // 주요 노드 점
+  for(let i=0;i<nodes.length;i++){
+    const p = nodes[i];
+    if(i>0 && i<nodes.length-1){
+      const s = new THREE.Mesh(sphGeo, nodeMat);
+      s.position.set(p[0], p[1]+0.08, p[2]);
+      pathGroup.add(s);
+    }
+  }
+}
+
+/* ============================================================
+   8. 상태 & UI
+   ============================================================ */
+const state = {
+  mode:'before',
+  routeId:'classmove',
+  profile:'injured',
+  speed:6,
+  playing:false,
+  t:0,
+  timeline:null,
+  total:0
+};
+
+const el = id => document.getElementById(id);
+const routesEl = el('routes');
+
+function buildChips(){
+  routesEl.innerHTML = '';
+  const set = ROUTES[state.mode];
+  Object.keys(set).forEach(id=>{
+    const r = set[id];
+    const m = routeMetrics(r, 'injured');
+    const b = document.createElement('button');
+    b.className = 'chip' + (id===state.routeId ? ' on' : '');
+    b.dataset.id = id;
+    b.innerHTML = '<b><span>'+r.icon+'</span>'+r.name+'</b><small>'+r.sub+' · '+fmt(m.t)+'</small>';
+    b.addEventListener('click', ()=>{ state.routeId = id; buildChips(); rebuild(true); });
+    routesEl.appendChild(b);
+  });
+}
+
+let verts = [];   // 누적 노드(전 구간)
+let cum = [];     // 누적 수치
+
+function rebuild(reset){
+  const route = ROUTES[state.mode][state.routeId];
+  const prof = PROFILE[state.profile];
+
+  // 전체 노드 이어붙이기
+  verts = [];
+  const segs = [];
+  const legStarts = [];
+  route.legs.forEach(([name,nodes], li)=>{
+    legStarts.push({ name, idx: verts.length });
+    for(let i=0;i<nodes.length;i++){
+      if(verts.length && i===0) continue; // 이음새 중복 제거
+      verts.push(nodes[i]);
+    }
+  });
+  // 구간별 정보 + 누적
+  cum = [{ steps:0, floors:0, dist:0, t:0 }];
+  let total = 0;
+  for(let i=1;i<verts.length;i++){
+    const s = segInfo(verts[i-1], verts[i], prof);
+    const prev = cum[i-1];
+    total += s.dur;
+    cum.push({
+      steps: prev.steps + s.steps,
+      floors: prev.floors + s.floors,
+      dist: prev.dist + s.dist,
+      t: prev.t + s.dur
+    });
+  }
+  state.total = total;
+  state.timeline = { legs: legStarts };
+
+  drawPath(verts);
+
+  // 도착 표시
+  const last = verts[verts.length-1];
+  targetRing.position.set(last[0], last[1]+0.07, last[2]);
+  targetPillar.position.set(last[0], last[1]+4.5, last[2]);
+  targetRing.visible = targetPillar.visible = true;
+
+  // 방 하이라이트(현재 경로가 향하는 방)
+  Object.keys(roomLabels).forEach(k=>{
+    roomLabels[k].mat.opacity = 0.20;
+  });
+
+  if(reset !== false){
+    state.t = 0; state.playing = false;
+    el('play').textContent = '▶ 예행 시작';
+    el('play').classList.remove('stop');
+  }
+  updateHUD();
+  placeAvatar(0);
+}
+
+function placeAvatar(t){
+  if(!verts.length) return;
+  // t에 해당하는 구간 찾기
+  let i = 1;
+  while(i < cum.length && cum[i].t < t) i++;
+  if(i >= cum.length) i = cum.length-1;
+  const a = cum[i-1], b = cum[i];
+  const span = Math.max(b.t - a.t, 0.0001);
+  const f = Math.min(1, Math.max(0, (t - a.t)/span));
+  const p1 = verts[i-1], p2 = verts[i];
+  const x = p1[0] + (p2[0]-p1[0])*f;
+  const y = p1[1] + (p2[1]-p1[1])*f;
+  const z = p1[2] + (p2[2]-p1[2])*f;
+  avatar.position.set(x, y, z);
+  const moving = state.playing && t>0 && t<state.total;
+  avatar.rotation.y = Math.atan2(p2[0]-p1[0], p2[2]-p1[2]);
+  avPhase = moving ? avPhase + 0.25 : 0;
+  avatar.userData.body.position.y = 0.92 + (moving ? Math.abs(Math.sin(avPhase))*0.06 : 0);
+  return { x, y, z, i, f };
+}
+let avPhase = 0;
+
+function updateHUD(liveT){
+  const route = ROUTES[state.mode][state.routeId];
+  const mAll = routeMetrics(route, 'injured');
+  const mNorm = routeMetrics(route, 'normal');
+  const useLive = (liveT !== undefined);
+  let steps = mAll.steps, floors = mAll.up + mAll.down;
+  if(useLive && cum.length){
+    let i = 1; while(i < cum.length && cum[i].t < liveT) i++;
+    i = Math.min(i, cum.length-1);
+    const a = cum[i-1], b = cum[i];
+    const span = Math.max(b.t-a.t, 0.0001);
+    const f = Math.min(1, Math.max(0, (liveT-a.t)/span));
+    steps = Math.round(a.steps + (b.steps-a.steps)*f);
+    floors = Math.round((a.floors + (b.floors-a.floors)*f)*10)/10;
+  }
+  el('sStep').textContent = steps;
+  el('sFloor').textContent = Number.isInteger(floors) ? floors : floors.toFixed(1);
+  el('sNormal').textContent = fmt(mNorm.t);
+  el('sInjured').textContent = fmt(mAll.t);
+
+  // 판정
+  const v = route.verdict;
+  const badge = el('vBadge'), text = el('vText'), box = el('verdict');
+  box.dataset.s = 'ok';
+  if(v.mode === 'none'){
+    badge.textContent = '총합';
+    box.dataset.s = mAll.steps > 300 ? 'bad' : 'ok';
+    text.innerHTML = '하루 <b>계단 '+mAll.steps+'칸</b> · 약 <b>'+Math.round(mAll.dist)+'m</b> · 부상 학생 <b>'+fmtLong(mAll.t)+'</b>';
+  }else{
+    const t = v.mode === 'leg' ? mAll.maxLeg : mAll.t;
+    const ratio = t / v.limit;
+    const st = ratio < 0.6 ? 'ok' : (ratio < 0.95 ? 'warn' : 'bad');
+    box.dataset.s = st;
+    badge.textContent = st === 'ok' ? '여유' : (st === 'warn' ? '주의' : '위험');
+    const what = v.mode === 'leg' ? '가장 긴 이동' : (v.mode === 'roundtrip' ? '왕복' : '편도');
+    text.innerHTML = v.unit + ' · 부상 학생 '+what+' <b>'+fmtLong(t)+'</b> / 기준 <b>'+(v.limit/60)+'분</b>';
+  }
+
+  // 칩 라벨(현재 모드 기준 부상 시간)
+  // 진행바
+  const pct = state.total ? Math.min(100, state.t/state.total*100) : 0;
+  el('progress').style.width = pct.toFixed(1)+'%';
+  if(useLive){
+    el('progLabel').textContent = fmt(state.t) + ' / ' + fmt(state.total);
+  }else{
+    el('progLabel').textContent = '대기 중';
+  }
+}
+
+function setMode(mode){
+  state.mode = mode;
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on', b.dataset.mode===mode));
+  afterGroup.visible = (mode === 'after');
+  buildChips();
+  rebuild(true);
+  // 카메라를 살짝 이동
+}
+
+/* ---------- 이벤트 ---------- */
+document.querySelectorAll('#modes button').forEach(b=>{
+  b.addEventListener('click', ()=>setMode(b.dataset.mode));
+});
+document.querySelectorAll('#spd button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    state.speed = +b.dataset.s;
+    document.querySelectorAll('#spd button').forEach(x=>x.classList.toggle('on', x===b));
+  });
+});
+document.querySelectorAll('#prof button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    state.profile = b.dataset.p;
+    document.querySelectorAll('#prof button').forEach(x=>x.classList.toggle('on', x===b));
+    el('profName').textContent = PROFILE[state.profile].label;
+    el('profName').style.color = state.profile==='injured' ? '#ffb3b3' : '#9fe6d8';
+    avatar.userData.crutch.visible = (state.profile === 'injured');
+    rebuild(true);
+  });
+});
+
+el('play').addEventListener('click', ()=>{
+  if(state.playing){
+    state.playing = false;
+    el('play').textContent = '▶ 이어서';
+    el('play').classList.remove('stop');
+  }else{
+    if(state.t >= state.total - 0.01) state.t = 0;
+    state.playing = true;
+    el('play').textContent = '❚❚ 일시정지';
+    el('play').classList.add('stop');
+  }
+});
+el('reset').addEventListener('click', ()=>{
+  state.t = 0; state.playing = false;
+  el('play').textContent = '▶ 예행 시작';
+  el('play').classList.remove('stop');
+  placeAvatar(0);
+  updateHUD();
+});
+
+/* ---------- 모달 ---------- */
+el('infoBtn').addEventListener('click', ()=>{
+  buildCompareTable();
+  el('modal').classList.add('on');
+});
+el('closeModal').addEventListener('click', ()=>el('modal').classList.remove('on'));
+el('modal').addEventListener('click', e=>{ if(e.target.id==='modal') el('modal').classList.remove('on'); });
+
+function buildCompareTable(){
+  const ids = ['commute','classmove','lunch','health','day'];
+  let html = '<thead><tr><th>경로</th><th>기존 계단</th><th>기존 시간</th><th>배려 계단</th><th>배려 시간</th></tr></thead><tbody>';
+  ids.forEach(id=>{
+    const a = routeMetrics(ROUTES.before[id], 'injured');
+    const b = routeMetrics(ROUTES.after[id], 'injured');
+    html += '<tr><td>'+ROUTES.before[id].name+'</td><td>'+a.steps+'칸</td><td>'+fmtLong(a.t)+'</td><td>'+b.steps+'칸</td><td>'+fmtLong(b.t)+'</td></tr>';
+  });
+  html += '</tbody>';
+  el('cmpTable').innerHTML = html;
+}
+
+/* ============================================================
+   9. 카메라 프레이밍
+   ============================================================ */
+const HOME = new THREE.Vector3(72, 62, 96);
+function frameAll(){
+  const target = new THREE.Vector3(-2, 7, 2);
+  const r = 82;
+  const vFov = camera.fov * Math.PI/180;
+  const hFov = 2*Math.atan(Math.tan(vFov/2)*camera.aspect);
+  const fov = Math.min(vFov, hFov);
+  const dist = Math.min(400, r / Math.sin(fov/2) * 1.02);
+  const dir = new THREE.Vector3(0.62, 0.52, 0.78).normalize();
+  camera.position.copy(target).addScaledVector(dir, dist);
+  controls.target.copy(target);
+  controls.update();
+}
+
+function resize(){
+  const w = mainEl.clientWidth, h = mainEl.clientHeight;
+  if(!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h;
+  camera.fov = w/h < 0.85 ? 52 : 38;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', ()=>{ resize(); });
+window.addEventListener('orientationchange', ()=>setTimeout(resize,200));
+
+/* ============================================================
+   10. 렌더 루프
+   ============================================================ */
+let last = performance.now();
+let firstFrame = true;
+
+function tick(now){
+  const dt = Math.min(0.06, (now-last)/1000);
+  last = now;
+
+  if(state.playing){
+    state.t += dt * state.speed;
+    if(state.t >= state.total){
+      state.t = state.total;
+      state.playing = false;
+      el('play').textContent = '↺ 다시 보기';
+      el('play').classList.remove('stop');
+    }
+    const p = placeAvatar(state.t);
+    updateHUD(state.t);
+    if(p && followOn){
+      const want = new THREE.Vector3(p.x, p.y+1.2, p.z);
+      const d = want.clone().sub(controls.target).multiplyScalar(0.06);
+      controls.target.add(d);
+      camera.position.add(d);
+    }
+  }
+
+  // 도착 링 펄스
+  const pulse = 1 + Math.sin(now/420)*0.08;
+  targetRing.scale.set(pulse, pulse, 1);
+  targetRing.material.opacity = 0.55 + Math.sin(now/420)*0.25;
+  targetRing.rotation.z += dt*0.6;
+  // 아바타 링
+  avatar.userData.ring.material.opacity = 0.5 + Math.sin(now/300)*0.3;
+  // 튜브 발광
+  tubeMat.emissiveIntensity = 0.65 + Math.sin(now/700)*0.2;
+
+  controls.update();
+  renderer.render(scene, camera);
+  if(firstFrame){
+    firstFrame = false;
+    el('loader').classList.add('hide');
+    setTimeout(()=>el('loader').remove(), 600);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- 시작 ---------- */
+let followOn = true;
+resize();
+frameAll();
+buildChips();
+rebuild(true);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
