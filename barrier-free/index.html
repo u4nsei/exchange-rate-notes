@@ -596,8 +596,8 @@ const M = {
   slab:    new THREE.MeshStandardMaterial({ color:0xcfdeee, roughness:.7, metalness:.05, transparent:true, opacity:.45, depthWrite:false }),
   slabTop: new THREE.MeshStandardMaterial({ color:0xc7d6e6, roughness:.8, transparent:true, opacity:.55, depthWrite:false }),
   base:    new THREE.MeshStandardMaterial({ color:0x8b97a8, roughness:.95 }),
-  wall:    new THREE.MeshStandardMaterial({ color:0xe6ecf4, roughness:.85 }),
-  wallTop: new THREE.MeshStandardMaterial({ color:0xf2f5f9, roughness:.9 }),
+  wall:    new THREE.MeshStandardMaterial({ color:0xd9dde3, roughness:.88 }),
+  wallTop: new THREE.MeshStandardMaterial({ color:0xe9ecf0, roughness:.9 }),
   glass:   new THREE.MeshStandardMaterial({ color:0xa9d4f0, roughness:.15, metalness:.1, transparent:true, opacity:.13, depthWrite:false, side:THREE.DoubleSide }),
   brick:   new THREE.MeshStandardMaterial({ map:brickTex, roughness:.9 }),
   roof:    new THREE.MeshStandardMaterial({ color:0x46536a, roughness:.9, transparent:true, opacity:.45, depthWrite:false }),
@@ -737,6 +737,12 @@ function buildMain(){
   [Y.F2,Y.F3,Y.F4].forEach(y=>slab(x1,x2,z1,z2, y, M.slab));
   // 지붕
   slab(x1,x2,z1,z2, MAIN.roof, M.roof, 0.45);
+
+  // 북측·동측·서측 단단한 벽 (남측만 단면으로 열어 둔다 / 서측은 복도 통로 개구부)
+  mkBox(x2-x1, 14.4, 0.34, M.wall, (x1+x2)/2, 7.2, z1-0.14);
+  mkBox(0.34, 14.4, 4, M.wall, x1-0.1, 7.2, -32);
+  mkBox(0.34, 14.4, 4, M.wall, x1-0.1, 7.2, -24);
+  mkBox(0.34, 14.4, z2-z1, M.wall, x2+0.1, 7.2, (z1+z2)/2);
   // 층 띠 (계단실 구간은 비움)
   const southSegs = [[x1,-36.4],[-28.6,26.6],[34.4,36.4],[37.2,x2]];
   FL.forEach(y=>spandrel(x1,x2,z1,z2,y,southSegs));
@@ -746,11 +752,11 @@ function buildMain(){
     mkBox(0.55, 14.4, 0.55, M.wallTop, cx, 7.2, cz);
   });
 
-  // 창띠 (남측은 낮게 — 내부가 보이도록)
+  // 창띠 (남측은 낮게 — 내부가 보이도록 / 북측은 벽 위에 얹어 둠)
   const winSegs = [[-37,-36.4],[-28.6,26.6],[34.4,37.2]];
   FL.forEach(y=>{
     winSegs.forEach(([a,b])=>mkBox(b-a, 0.8, 0.12, M.win, (a+b)/2, y+2.9, z2-0.16));
-    mkBox(72, 1.25, 0.12, M.win, 0, y+2.2, z1+0.16);
+    mkBox(72, 1.55, 0.1, M.win, 0, y+2.0, z1-0.34);
   });
 
   // 복도 표시
@@ -766,9 +772,9 @@ function buildMain(){
   bl.position.set(x2+1.4, Y.B1+2.4, z2-4); scene.add(bl);
 
   // 정문 캐노피
-  mkBox(11, 0.3, 5, M.wallTop, 2, 3.6, z2+2.6);
-  mkBox(0.35, 3.6, 0.35, M.wallTop, -3, 1.8, z2+4.6);
-  mkBox(0.35, 3.6, 0.35, M.wallTop, 7, 1.8, z2+4.6);
+  mkBox(12, 0.22, 3.4, M.wallTop, 2, 3.85, z2+1.6);
+  mkBox(0.26, 3.85, 0.26, M.wallTop, -3.6, 1.92, z2+3.1);
+  mkBox(0.26, 3.85, 0.26, M.wallTop, 7.6, 1.92, z2+3.1);
 }
 
 function buildAnnex(){
@@ -776,10 +782,13 @@ function buildAnnex(){
   slab(x1,x2,z1,z2, Y.F1, M.base, 0.35);
   [Y.F2,Y.F3,Y.F4].forEach(y=>slab(x1,x2,z1,z2, y, M.slab));
   slab(x1,x2,z1,z2, ANNEX.roof, M.roof, 0.45);
+  // 바깥쪽 단단한 벽
+  mkBox(0.34, 14.4, z2-z1, M.wall, x1-0.1, 7.2, (z1+z2)/2);
+  mkBox(x2-x1, 14.4, 0.34, M.wall, (x1+x2)/2, 7.2, z1-0.14);
   FL.forEach(y=>spandrel(x1,x2,z1,z2,y));
   FL.forEach(y=>{
-    mkBox(0.12, 1.35, 36, M.win, x1+0.16, y+2.15, (z1+z2)/2);
-    mkBox(0.12, 1.35, 36, M.win, x2-0.16, y+2.15, (z1+z2)/2);
+    mkBox(0.1, 1.55, 36, M.win, x1-0.34, y+2.0, (z1+z2)/2);
+    mkBox(0.12, 0.8, 36, M.win, x2-0.16, y+2.9, (z1+z2)/2);
   });
   FL.forEach(y=>mkBox(2.8, 0.06, z2-z1-4, M.corridor, -44, y+0.04, (z1+z2)/2));
 }
