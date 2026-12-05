@@ -525,6 +525,7 @@ controls.minDistance = 22;
 controls.maxDistance = 420;
 controls.maxPolarAngle = Math.PI*0.495;
 controls.target.set(0, 7, 0);
+controls.addEventListener('start', ()=>{ followOn = false; tween.on = false; });
 
 scene.add(new THREE.HemisphereLight(0xc2dcff, 0x2b3240, 1.15));
 const sun = new THREE.DirectionalLight(0xfff4e2, 1.55); sun.position.set(70, 110, 60); scene.add(sun);
@@ -590,7 +591,7 @@ const M = {
   brick:   new THREE.MeshStandardMaterial({ map:brickTex, roughness:.9 }),
   roof:    new THREE.MeshStandardMaterial({ color:0x46536a, roughness:.9, transparent:true, opacity:.45, depthWrite:false }),
   roofDark:new THREE.MeshStandardMaterial({ color:0x38424f, roughness:.95 }),
-  corridor:new THREE.MeshStandardMaterial({ color:0xaebfd4, roughness:.85, transparent:true, opacity:.9 }),
+  corridor:new THREE.MeshStandardMaterial({ color:0x93a7bf, roughness:.85, transparent:true, opacity:.85 }),
   step:    new THREE.MeshStandardMaterial({ color:0xd2d9e2, roughness:.8 }),
   win:     new THREE.MeshStandardMaterial({ color:0x3a5c80, roughness:.25, metalness:.3, transparent:true, opacity:.55, emissive:0x102638, emissiveIntensity:.8, depthWrite:false }),
   black:   new THREE.MeshStandardMaterial({ color:0x20262f, roughness:.9 }),
@@ -754,9 +755,9 @@ function buildMain(){
   bl.position.set(x2+1.4, Y.B1+2.4, z2-4); scene.add(bl);
 
   // 정문 캐노피
-  mkBox(15, 0.35, 6, M.wallTop, 2, 4.1, z2+3);
-  mkBox(0.4, 4, 0.4, M.wallTop, -5, 2, z2+5.4);
-  mkBox(0.4, 4, 0.4, M.wallTop, 9, 2, z2+5.4);
+  mkBox(11, 0.3, 5, M.wallTop, 2, 3.6, z2+2.6);
+  mkBox(0.35, 3.6, 0.35, M.wallTop, -3, 1.8, z2+4.6);
+  mkBox(0.35, 3.6, 0.35, M.wallTop, 7, 1.8, z2+4.6);
 }
 
 function buildAnnex(){
@@ -957,6 +958,16 @@ const avatar = new THREE.Group();
   avatar.add(crutch);
   avatar.userData.crutch = crutch;
 
+  // 머리 위 위치 핀
+  const pinMat = new THREE.MeshBasicMaterial({ color:0xff8d6e });
+  const pin = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.5, 10), pinMat);
+  pin.position.y = 2.35; pin.rotation.x = Math.PI; avatar.add(pin);
+  const pinBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.8,6),
+    new THREE.MeshBasicMaterial({ color:0xff8d6e, transparent:true, opacity:.6 }));
+  pinBeam.position.y = 2.0; avatar.add(pinBeam);
+  avatar.userData.pin = pin;
+  avatar.scale.setScalar(1.25);
+
   // 발밑 링
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.5,0.62,32),
     new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.9, side:THREE.DoubleSide }));
@@ -975,8 +986,8 @@ const avatar = new THREE.Group();
 const targetRing = new THREE.Mesh(new THREE.RingGeometry(1.4,1.75,48),
   new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.85, side:THREE.DoubleSide }));
 targetRing.rotation.x = -Math.PI/2; targetRing.visible = false; scene.add(targetRing);
-const targetPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,9,10),
-  new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.18 }));
+const targetPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,5.5,10),
+  new THREE.MeshBasicMaterial({ color:0x39d8c2, transparent:true, opacity:.22 }));
 targetPillar.visible = false; scene.add(targetPillar);
 
 /* ============================================================
@@ -1050,7 +1061,7 @@ function buildChips(){
     b.className = 'chip' + (id===state.routeId ? ' on' : '');
     b.dataset.id = id;
     b.innerHTML = '<b><span>'+r.icon+'</span>'+r.name+'</b><small>'+r.sub+' · '+fmt(m.t)+'</small>';
-    b.addEventListener('click', ()=>{ state.routeId = id; buildChips(); rebuild(true); });
+    b.addEventListener('click', ()=>{ state.routeId = id; buildChips(); rebuild(true); goView('all'); });
     routesEl.appendChild(b);
   });
 }
@@ -1221,6 +1232,7 @@ el('play').addEventListener('click', ()=>{
   }else{
     if(state.t >= state.total - 0.01) state.t = 0;
     state.playing = true;
+    followOn = true;
     el('play').textContent = '❚❚ 일시정지';
     el('play').classList.add('stop');
   }
