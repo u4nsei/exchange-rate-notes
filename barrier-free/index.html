@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070c15">
-<meta name="description" content="엘리베이터 없는 2동 캠퍼스·4층 교실 기준 3D 교내 동선 예행 시뮬레이션. 일시적 부상 학생의 학습권과 보편적 학습 설계(UDL) 탐구.">
+<meta name="description" content="엘리베이터 없는 2동 캠퍼스·4층 교실 기준 3D 교내 동선 예행 시뮬레이션. 실제 층별 배치와 입구·계단 위치를 반영. 일시적 부상 학생의 학습권과 보편적 학습 설계(UDL) 탐구.">
 <title>3D 교내 동선 예행 시뮬레이션 · UDL</title>
 <style>
   :root{
@@ -195,7 +195,7 @@
         <div class="logo">UDL</div>
         <div>
           <h1>3D 교내 동선 예행 시뮬레이션</h1>
-          <p>엘리베이터 없는 2동 캠퍼스 · 4층 교실 기준</p>
+          <p>엘리베이터 없는 2동 캠퍼스 · 실제 층별 배치 반영</p>
         </div>
       </div>
       <button id="infoBtn" aria-label="탐구 안내">?</button>
@@ -251,6 +251,17 @@
     <button class="close" id="closeModal">✕</button>
     <h2>이 시뮬레이션에 대하여</h2>
     <p>엘리베이터가 없는 2개 동(본관·별관) 캠퍼스에서, <b>일시적 부상 학생</b>이 하루 동안 실제로 몇 개의 층과 계단을 오르내리는지를 3D로 미리 걸어 보는 <b>예행(walk-through)</b> 도구입니다. 시험 기간 발목 부상이라는 개인적 경험에서 출발해, 보편적 학습 설계(UDL) 관점으로 학교 공간의 접근성을 직접 측정해 보려고 만들었습니다.</p>
+    <p>이번 판에는 학교 건물의 <b>층별 배치를 손으로 그린 도면</b>을 그대로 옮겼습니다. 본관 남쪽에는 <b>입구가 세 곳</b>(왼쪽 끝·가운데·오른쪽 끝) 있고, <b>가운데 입구 뒤편에 지하 급식실로 내려가는 계단</b>이 있습니다. 층을 관통하는 계단은 <b>왼쪽 끝과 오른쪽 끝</b> 두 곳입니다.</p>
+
+    <h3>층별 배치</h3>
+    <ul>
+      <li><b>B1</b> — 급식실 1(왼쪽) · 급식실 2(오른쪽). 가운데 입구 뒤 계단으로만 내려간다.</li>
+      <li><b>1F</b> — 왼쪽 끝 입구(보통 등교하는 곳) · 바로 옆 보건실</li>
+      <li><b>2F</b> — 왼쪽·가운데 1학년 교실 · 오른쪽 도서관</li>
+      <li><b>3F</b> — 왼쪽·가운데 2학년 교실 · 오른쪽 체육관</li>
+      <li><b>4F</b> — 왼쪽·가운데 2학년 교실(내 반) · 오른쪽 자습실</li>
+      <li><b>5F</b> — 실제로 있는 층이지만 2학년은 쓰지 않는다(반투명 껍데기로만 표시)</li>
+    </ul>
 
     <h3>경로별 비교</h3>
     <table id="cmpTable"></table>
@@ -262,7 +273,7 @@
       <li>계단 1칸당 — 일반 0.30초(오르기)·0.26초(내려가기), 부상 1.05초·0.85초</li>
       <li>지각 판정 — 쉬는 시간 10분 중 준비·이동 여유를 뺀 실효 시간과 비교</li>
     </ul>
-    <p class="note">※ 실제 학교·학생의 이름은 표시하지 않고, 공개된 캠퍼스 구조를 바탕으로 재구성한 모델입니다. 수치는 문헌·현장 관찰에 근거한 추정값입니다.</p>
+    <p class="note">※ 실제 학교·학생의 이름은 표시하지 않고, 학교 건물의 층별 배치를 직접 도식화해 만든 모델입니다. 교실 칸 수와 복도 폭 같은 세부 치수는 근사값이고, 수치는 문헌·현장 관찰에 근거한 추정값입니다.</p>
 
     <h3>UDL 배려 모드에서 가정한 조치</h3>
     <ul>
@@ -292,27 +303,39 @@ window.addEventListener('unhandledrejection', e => window.__errors.push('promise
 
 /* ============================================================
    0. 상수 — 캠퍼스 좌표계 (단위: m, +x 동, +z 남, y 위)
+   실제 층별 배치 도면을 옮긴 좌표
    ============================================================ */
 const FH = 3.6;      // 층고
 const SPF = 22;      // 층당 계단 칸 수
 const Y = { B1:-3.6, F1:0, F2:3.6, F3:7.2, F4:10.8 };
+const ROOF = 14.4, ROOF5 = 18.0;
 
-const MAIN  = { x1:-38, x2:38, z1:-34, z2:-22, roof:14.4 };
-const ANNEX = { x1:-50, x2:-38, z1:-34, z2:6,   roof:14.4 };
+// 본관: 남쪽에 입구 3곳(왼쪽 끝·가운데·오른쪽 끝)
+const MAIN  = { x1:-40.5, x2:40.5, z1:-34, z2:-22, roof:ROOF };
+// 왼쪽 동(별관): 본관 서쪽에 붙어 운동장을 감싸는 일자형
+const ANNEX = { x1:-52, x2:-40.5, z1:-34, z2:6, roof:ROOF };
 
-// 서측 계단실 (반교실 쪽)
-const WT = { x1:-36, x2:-29, z1:-24.2, z2:-16, ax:-33.5, bx:-31.0 };
-// 동측 계단실 (이동수업·급식 쪽)
-const ET = { x1:27, x2:34, z1:-24.2, z2:-16, ax:29.5, bx:32.0 };
-const ZB = -17.2, ZT = -22.6;   // 계단 행정의 남단(아래)·북단(위)
+// 층을 관통하는 계단실 — 왼쪽 끝(WT)과 오른쪽 끝(ET)
+const WT = { x1:-40.5, x2:-33.0, ax:-38.4, bx:-35.4 };
+const ET = { x1: 33.0, x2: 40.5, ax: 35.4, bx: 38.4 };
+const ZT = -32.2;   // 계단참 북측
+const ZB = -23.8;   // 계단참 남측
+
+// 가운데 입구 뒤 → B1 급식실 계단
+const CS = { x1:-1.1, x2:1.1, zTop:-23.4, zBot:-29.8 };
 
 const ROOMS = {
-  class4:  { x1:-28, x2:-20, z1:-33.6, z2:-29.4, y:Y.F4, name:'4층 본 교실', color:0x63b7ff },
-  move2:   { x1: 14, x2: 24, z1:-33.6, z2:-29.4, y:Y.F2, name:'2층 이동수업 교실', color:0xffc46b },
-  annex3:  { x1:-49, x2:-41, z1:-4,    z2: 4,     y:Y.F3, name:'별관 3층 수업', color:0xffc46b },
-  nurse:   { x1:-28, x2:-20, z1:-33.6, z2:-29.4, y:Y.F1, name:'1층 보건실', color:0xff7b7b },
-  temp:    { x1:-19, x2: -9, z1:-33.6, z2:-29.4, y:Y.F1, name:'1층 임시 교실', color:0x42d392 },
-  cafe:    { x1: 11, x2: 25, z1:-33.0, z2:-23.0, y:Y.B1, name:'B1 급식실', color:0xff9e6b }
+  class4: { x1:-32, x2: 12,   z1:-33.8, z2:-29.5, y:Y.F4, name:'4층 2학년 교실', color:0x63b7ff },
+  study:  { x1: 19, x2: 32.5, z1:-33.8, z2:-29.5, y:Y.F4, name:'자습실', color:0x9d8cff },
+  class2: { x1:-32, x2: 12,   z1:-33.8, z2:-29.5, y:Y.F3, name:'3층 2학년 교실', color:0x63b7ff },
+  gym:    { x1: 19, x2: 32.5, z1:-33.8, z2:-29.5, y:Y.F3, name:'체육관', color:0xffc46b },
+  class1: { x1:-32, x2: 12,   z1:-33.8, z2:-29.5, y:Y.F2, name:'2층 1학년 교실', color:0x63b7ff },
+  library:{ x1: 19, x2: 32.5, z1:-33.8, z2:-29.5, y:Y.F2, name:'도서관', color:0x6bd6a8 },
+  nurse:  { x1:-32, x2:-24,   z1:-33.8, z2:-29.5, y:Y.F1, name:'1층 보건실', color:0xff7b7b },
+  annex3: { x1:-51, x2:-46.5, z1:-18,   z2:-6,    y:Y.F3, name:'별관 3층 수업', color:0xffc46b },
+  cafe1:  { x1:-34, x2:-2.2,  z1:-33.8, z2:-24.0, y:Y.B1, name:'급식실 1', color:0xff9e6b },
+  cafe2:  { x1: 2.2, x2: 34,  z1:-33.8, z2:-24.0, y:Y.B1, name:'급식실 2', color:0xff9e6b },
+  temp:   { x1:-20, x2:-12,   z1:-33.8, z2:-29.5, y:Y.F1, name:'1층 임시 교실·시험실', color:0x42d392 }
 };
 
 const PROFILE = {
@@ -321,61 +344,104 @@ const PROFILE = {
 };
 
 /* ============================================================
-   1. 경로 데이터
+   1. 경로 데이터 — 실제 입구·계단 위치를 따라간다
    ============================================================ */
 const U = (x,y,z)=>[x,y,z,'up'];
 const D = (x,y,z)=>[x,y,z,'down'];
 
-const CLASSROOM = [-24, Y.F4, -31.2];
+const CLASSROOM = [-26, Y.F4, -31.5];
+const CORR4 = -28;            // 4층 복도 중심
+const W_ENTRY = [-37.9, Y.F1, -22.6];   // 1층 왼쪽 끝 입구 안쪽
 
-// --- 서측 계단실 구간 (A: -33.5 / B: -31, 남단 ZB · 북단 ZT) ---
+// --- 왼쪽 계단실: 남측 계단참(F1·F3) ↔ 북측 계단참(F2·F4) 왕복 ---
 const W_UP_1F_4F = [
-  [-33.5,Y.F1,ZB], U(-33.5,Y.F2,ZT), [-31,Y.F2,ZT], U(-31,Y.F3,ZB),
-  [-33.5,Y.F3,ZB], U(-33.5,Y.F4,ZT)
+  [-38.4,Y.F1,ZB], U(-38.4,Y.F2,ZT), [-35.4,Y.F2,ZT], U(-35.4,Y.F3,ZB),
+  [-38.4,Y.F3,ZB], U(-38.4,Y.F4,ZT)
 ];
 const W_DOWN_4F_1F = [
-  [-33.5,Y.F4,ZT], D(-33.5,Y.F3,ZB), [-31,Y.F3,ZB], D(-31,Y.F2,ZT),
-  [-33.5,Y.F2,ZT], D(-33.5,Y.F1,ZB)
+  [-38.4,Y.F4,ZT], D(-38.4,Y.F3,ZB), [-35.4,Y.F3,ZB], D(-35.4,Y.F2,ZT),
+  [-38.4,Y.F2,ZT], D(-38.4,Y.F1,ZB)
 ];
-const W_DOWN_4F_3F = [ [-33.5,Y.F4,ZT], D(-33.5,Y.F3,ZB) ];
-const W_UP_3F_4F   = [ [-33.5,Y.F3,ZB], U(-33.5,Y.F4,ZT) ];
+const W_DOWN_1F_3F = [ [-38.4,Y.F3,ZB], D(-38.4,Y.F2,ZT), [-35.4,Y.F2,ZT], D(-35.4,Y.F1,ZB) ];
+const W_DOWN_4F_3F = [ [-38.4,Y.F4,ZT], D(-38.4,Y.F3,ZB) ];
 
-// --- 동측 계단실 구간 ---
-const E_DOWN_4F_2F = [
-  [29.5,Y.F4,ZT], D(29.5,Y.F3,ZB), [32,Y.F3,ZB], D(32,Y.F2,ZT), [29.5,Y.F2,ZT]
-];
-const E_UP_2F_4F = [
-  [29.5,Y.F2,ZT], U(29.5,Y.F3,ZB), [32,Y.F3,ZB], U(32,Y.F4,ZT)
-];
-const E_DOWN_4F_1F = [
-  [29.5,Y.F4,ZT], D(29.5,Y.F3,ZB), [32,Y.F3,ZB], D(32,Y.F2,ZT),
-  [29.5,Y.F2,ZT], D(29.5,Y.F1,ZB)
+// --- 오른쪽 계단실 ---
+const E_DOWN_4F_3F = [ [35.4,Y.F4,ZT], D(35.4,Y.F3,ZB) ];
+const E_DOWN_4F_2F = [ [35.4,Y.F4,ZT], D(35.4,Y.F3,ZB), [38.4,Y.F3,ZB], D(38.4,Y.F2,ZT) ];
+const E_UP_2F_4F   = [ [38.4,Y.F2,ZT], U(38.4,Y.F3,ZB), [35.4,Y.F3,ZB], U(35.4,Y.F4,ZT) ];
+
+// --- 가운데 입구 뒤 → B1 급식실 계단 ---
+const C_DOWN_B1 = [ [0,Y.F1,CS.zTop], D(0,Y.B1,CS.zBot) ];
+const C_UP_1F   = [ [0,Y.B1,CS.zBot], U(0,Y.F1,CS.zTop) ];
+
+// 공통: 4층 교실 → 복도 → 왼쪽 계단실 계단참
+const TO_W_STAIR = [CLASSROOM,[-26,Y.F4,-29.8],[-26,Y.F4,CORR4],[-33.6,Y.F4,CORR4],[-33.6,Y.F4,ZT],[-38.4,Y.F4,ZT]];
+// 공통: 4층 교실 → 복도 → 오른쪽 계단실 계단참
+const TO_E_STAIR = [CLASSROOM,[-26,Y.F4,-29.8],[-26,Y.F4,CORR4],[33.6,Y.F4,CORR4],[33.6,Y.F4,ZT],[35.4,Y.F4,ZT]];
+// 공통: 4층 계단참 → 4층 교실
+const BACK_FROM_W = [[-38.4,Y.F4,ZT],[-33.6,Y.F4,ZT],[-33.6,Y.F4,CORR4],[-26,Y.F4,CORR4],[-26,Y.F4,-29.8],CLASSROOM];
+const BACK_FROM_E = [[35.4,Y.F4,ZT],[33.6,Y.F4,ZT],[33.6,Y.F4,CORR4],[-26,Y.F4,CORR4],[-26,Y.F4,-29.8],CLASSROOM];
+
+// 1) 등교: 정문 → 운동장 → 본관 1층 왼쪽 끝 입구 → 왼쪽 계단 → 4층 교실
+const LEG_COMMUTE = [
+  [0,0,38],[0,0,22],[0,0,8],[-8,0,-2],[-20,0,-11],[-31,0,-17],[-36.2,0,-20.6],W_ENTRY,
+  [-38.4,Y.F1,ZB], ...W_UP_1F_4F.slice(1),
+  [-33.6,Y.F4,ZT],[-33.6,Y.F4,CORR4],[-26,Y.F4,CORR4],[-26,Y.F4,-29.8],CLASSROOM
 ];
 
-// 4층 교실 → 동측 계단 → 2층 이동수업
-const LEG_MOVE2 = [CLASSROOM,[-24,Y.F4,-28],[30.5,Y.F4,-28],[29.5,Y.F4,-24.4],
-  ...E_DOWN_4F_2F,[29.5,Y.F2,-26],[24,Y.F2,-26],[23,Y.F2,-30.2]];
-// 4층 교실 → 서측 계단 → 별관 3층
-const LEG_ANNEX = [CLASSROOM,[-24,Y.F4,-28],[-32,Y.F4,-28],[-33.5,Y.F4,-24.4],
-  ...W_DOWN_4F_3F,[-33.5,Y.F3,-24.4],[-32,Y.F3,-28],[-44,Y.F3,-28],[-44,Y.F3,-4],[-44.5,Y.F3,-1.4]];
-// 4층 교실 → B1 급식실
-const LEG_CAFE = [CLASSROOM,[-24,Y.F4,-28],[30.5,Y.F4,-28],[29.5,Y.F4,-24.4],
-  ...E_DOWN_4F_1F,[29.5,Y.F1,-16.2],[35.9,Y.F1,-18.6],[35.9,Y.F1,-26],[27.5,Y.F1,-26],[25.5,Y.F1,-25.4],
-  D(25.5,Y.B1,-30.9),[21,Y.B1,-29.4],[17.5,Y.B1,-28.2]];
-// 4층 교실 → 1층 보건실
-const LEG_NURSE = [CLASSROOM,[-24,Y.F4,-28],[-32,Y.F4,-28],[-33.5,Y.F4,-24.4],
-  ...W_DOWN_4F_1F,[-31,Y.F1,ZB],[-31,Y.F1,-24.4],[-32,Y.F1,-28],[-24,Y.F1,-28],[-24,Y.F1,-29.6],[-24,Y.F1,-31.2]];
-const LEG_COMMUTE = [[0,0,38],[0,0,20],[0,0,-2],[-12,0,-9],[-26,0,-13],[-33.5,0,-15.2],
-  [-33.5,Y.F1,ZB], ...W_UP_1F_4F, [-33.5,Y.F4,-24.4],[-32,Y.F4,-27.9],[-24,Y.F4,-28],[-24,Y.F4,-29.6],[-24,Y.F4,-31.2]];
+// 2) 점심: 4층 교실 → 왼쪽 계단으로 1층 → 가운데 입구 뒤 계단 → B1 급식실 1·2 → 복귀
+const LEG_CAFE = [
+  ...TO_W_STAIR, ...W_DOWN_4F_1F.slice(1),
+  [-33.6,Y.F1,-23.2],[-4,Y.F1,-23.0],[0,Y.F1,-23.0],[0,Y.F1,CS.zTop], ...C_DOWN_B1.slice(1),
+  [0,Y.B1,-28.6],[-16,Y.B1,-28.6],[0,Y.B1,-28.6],[16,Y.B1,-28.6],[0,Y.B1,-28.6],
+  ...C_UP_1F,
+  [0,Y.F1,-23.0],[-33.6,Y.F1,-23.2],[-38.4,Y.F1,ZB], ...W_UP_1F_4F.slice(1),
+  [-33.6,Y.F4,ZT],[-33.6,Y.F4,CORR4],[-26,Y.F4,CORR4],[-26,Y.F4,-29.8],CLASSROOM
+];
 
-// 배려 모드 좌표
-const TCLASS = [-14, Y.F1, -31.2];
-const LEG_A_COMMUTE = [[0,0,38],[0,0,20],[0,0,-2],[1.5,0,-14],[1.5,0,-21.4],[1.5,0,-26],
-  [-6,0,-26],[-10,0,-27.9],[-13,Y.F1,-29.6],[-14,Y.F1,-31.2]];
-const LEG_A_ANNEX1 = [TCLASS,[-14,Y.F1,-28],[-38,Y.F1,-28],[-44,Y.F1,-28],[-44,Y.F1,-8],[-44.5,Y.F1,-4]];
-const LEG_A_EAST1  = [TCLASS,[-14,Y.F1,-28],[16,Y.F1,-28],[20,Y.F1,-28],[20,Y.F1,-30.6]];
-const LEG_A_MEAL   = [TCLASS,[-14,Y.F1,-28],[-5,Y.F1,-27.4]];
-const LEG_A_MED    = [TCLASS,[-14,Y.F1,-28],[0,Y.F1,-27.4]];
+// 3) 보건실: 4층 교실 → 왼쪽 계단 → 1층 왼쪽 입구 옆 보건실 → 복귀
+const LEG_NURSE = [
+  ...TO_W_STAIR, ...W_DOWN_4F_1F.slice(1),
+  [-33.8,Y.F1,-23.6],[-33.8,Y.F1,CORR4],[-28,Y.F1,CORR4],[-28,Y.F1,-29.6],[-28,Y.F1,-31.2],
+  [-28,Y.F1,-29.6],[-28,Y.F1,CORR4],[-33.8,Y.F1,CORR4],[-33.8,Y.F1,-23.6],[-38.4,Y.F1,ZB],
+  ...W_UP_1F_4F.slice(1),
+  [-33.6,Y.F4,ZT],[-33.6,Y.F4,CORR4],[-26,Y.F4,CORR4],[-26,Y.F4,-29.8],CLASSROOM
+];
+
+// 4a) 이동수업 ① 4F ↔ 3F 체육관 (오른쪽 계단 1층)
+const LEG_GYM = [
+  ...TO_E_STAIR, ...E_DOWN_4F_3F.slice(1),
+  [33.6,Y.F3,ZB],[33.6,Y.F3,CORR4],[26,Y.F3,CORR4],[26,Y.F3,-29.8],[26,Y.F3,-31.2],
+  [26,Y.F3,-29.8],[26,Y.F3,CORR4],[33.6,Y.F3,CORR4],[33.6,Y.F3,ZB],[35.4,Y.F3,ZB],
+  U(35.4,Y.F4,ZT),
+  [33.6,Y.F4,ZT],[33.6,Y.F4,CORR4],[-26,Y.F4,CORR4],[-26,Y.F4,-29.8],CLASSROOM
+];
+// 4b) 이동수업 ② 4F ↔ 2F 도서관 (오른쪽 계단 2층)
+const LEG_LIB = [
+  ...TO_E_STAIR, ...E_DOWN_4F_2F.slice(1),
+  [33.6,Y.F2,ZT],[33.6,Y.F2,CORR4],[26,Y.F2,CORR4],[26,Y.F2,-29.8],[26,Y.F2,-31.2],
+  [26,Y.F2,-29.8],[26,Y.F2,CORR4],[33.6,Y.F2,CORR4],[33.6,Y.F2,ZT],
+  ...E_UP_2F_4F,
+  ...BACK_FROM_E.slice(1)
+];
+// 4c) 이동수업 ③ 4F ↔ 별관 3층 (왼쪽 계단 1층 + 연결 통로)
+const LEG_ANNEX = [
+  ...TO_W_STAIR, ...W_DOWN_4F_3F.slice(1),
+  [-40.9,Y.F3,-23.4],[-45,Y.F3,-23.4],[-45,Y.F3,-12],[-46.3,Y.F3,-12],[-47.6,Y.F3,-12],
+  [-46.3,Y.F3,-12],[-45,Y.F3,-12],[-45,Y.F3,-23.4],[-40.9,Y.F3,-23.4],[-38.4,Y.F3,ZB],
+  U(-38.4,Y.F4,ZT),
+  ...BACK_FROM_W.slice(1)
+];
+
+// 배려 모드 좌표 (1층 임시 교실 = 보건실 옆)
+const TCLASS = [-16, Y.F1, -31.2];
+const LEG_A_COMMUTE = [[0,0,38],[0,0,22],[0,0,8],[-8,0,-2],[-20,0,-11],[-31,0,-17],[-36.2,0,-20.6],
+  W_ENTRY,[-33.6,Y.F1,-23.2],[-33.6,Y.F1,CORR4],[-20,Y.F1,CORR4],[-16,Y.F1,CORR4],[-16,Y.F1,-29.8],TCLASS];
+const LEG_A_ANNEX1 = [TCLASS,[-16,Y.F1,-29.8],[-16,Y.F1,CORR4],[-33.6,Y.F1,CORR4],[-33.6,Y.F1,-23.2],
+  [-40.9,Y.F1,-23.4],[-45,Y.F1,-23.4],[-45,Y.F1,-12],[-47.6,Y.F1,-12]];
+const LEG_A_EAST1  = [TCLASS,[-16,Y.F1,-29.8],[-16,Y.F1,CORR4],[26,Y.F1,CORR4],[26,Y.F1,-31.0]];
+const LEG_A_MEAL   = [TCLASS,[-16,Y.F1,-29.8],[-16,Y.F1,CORR4],[-8,Y.F1,CORR4],[-8,Y.F1,-27.4]];
+const LEG_A_MED    = [TCLASS,[-16,Y.F1,-29.8],[-16,Y.F1,CORR4],[-24,Y.F1,CORR4],[-24,Y.F1,-28.4]];
 
 function rev(nodes){
   const len = nodes.length, out = [];
@@ -394,25 +460,27 @@ function rev(nodes){
 
 const ROUTES = {
   before: {
-    commute: { name:'등교', icon:'🚪', sub:'정문 → 4층 교실',
+    commute: { name:'등교', icon:'🚪', sub:'정문 → 왼끝 입구 → 4층', 
       legs:[ ['정문 → 4층 교실', LEG_COMMUTE] ],
       verdict:{ mode:'oneway', limit:900, unit:'아침 등교 여유' }
     },
-    classmove: { name:'이동수업', icon:'🏃', sub:'2층·별관 왕복',
-      legs:[ ['4F → 2F 이동수업', LEG_MOVE2], ['2F → 4F 복귀', rev(LEG_MOVE2)],
+    classmove: { name:'이동수업', icon:'🏃', sub:'체육관·도서관·별관',
+      legs:[ ['4F → 3F 체육관', LEG_GYM], ['3F → 4F 복귀', rev(LEG_GYM)],
+             ['4F → 2F 도서관', LEG_LIB], ['2F → 4F 복귀', rev(LEG_LIB)],
              ['4F → 별관 3F', LEG_ANNEX], ['별관 → 4F 복귀', rev(LEG_ANNEX)] ],
       verdict:{ mode:'leg', limit:600, unit:'쉬는 시간 10분' }
     },
-    lunch: { name:'점심', icon:'🍚', sub:'4F ↔ B1 급식실',
+    lunch: { name:'점심', icon:'🍚', sub:'4F ↔ 가운데 계단 → B1',
       legs:[ ['4F → B1 급식실', LEG_CAFE], ['B1 → 4F 복귀', rev(LEG_CAFE)] ],
       verdict:{ mode:'roundtrip', limit:1500, unit:'점심시간 25분' }
     },
-    health: { name:'보건실', icon:'➕', sub:'4F ↔ 1F 보건실',
+    health: { name:'보건실', icon:'➕', sub:'4F ↔ 1층 보건실',
       legs:[ ['4F → 1F 보건실', LEG_NURSE], ['1F → 4F 복귀', rev(LEG_NURSE)] ],
       verdict:{ mode:'roundtrip', limit:600, unit:'10분 이내 왕복' }
     },
     day: { name:'하루 전체', icon:'📅', sub:'등교+이동수업+점심+보건실',
-      legs:[ ['등교', LEG_COMMUTE], ['2F 이동수업', LEG_MOVE2], ['4F 복귀', rev(LEG_MOVE2)],
+      legs:[ ['등교', LEG_COMMUTE], ['3F 체육관', LEG_GYM], ['4F 복귀', rev(LEG_GYM)],
+        ['2F 도서관', LEG_LIB], ['4F 복귀', rev(LEG_LIB)],
         ['별관 3F', LEG_ANNEX], ['4F 복귀', rev(LEG_ANNEX)],
         ['B1 급식실', LEG_CAFE], ['4F 복귀', rev(LEG_CAFE)],
         ['1F 보건실', LEG_NURSE], ['4F 복귀', rev(LEG_NURSE)] ],
@@ -456,7 +524,7 @@ function segInfo(a,b,prof){
   const kind = b[3] || (dyAbs>0.05 ? (dy>0?'up':'down') : 'walk');
   if(kind==='up' || kind==='down'){
     const n = Math.round(dyAbs/FH*SPF);
-    const sec = n * (prof.up===undefined ? 0 : (kind==='up'?prof.up:prof.down));
+    const sec = n * (kind==='up'?prof.up:prof.down);
     return { kind, steps:n, floors:dyAbs/FH, dist:0, dur:sec };
   }
   const dx = b[0]-a[0], dz = b[2]-a[2];
@@ -477,14 +545,12 @@ function metrics(nodes,pName){
 function routeMetrics(route,pName){
   let acc = { up:0, down:0, steps:0, dist:0, t:0 };
   let maxLeg = 0;
-  const legs = route.legs.map(([name,nodes])=>{
+  route.legs.forEach(([name,nodes])=>{
     const m = metrics(nodes,pName);
     ['up','down','steps','dist','t'].forEach(k=>acc[k]+=m[k]);
     if(m.t>maxLeg) maxLeg = m.t;
-    return { name, nodes, m };
   });
   acc.maxLeg = maxLeg;
-  acc.legs = legs;
   return acc;
 }
 const fmt = s => {
@@ -527,14 +593,14 @@ const scene = new THREE.Scene();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   scene.background = t;
 })();
-scene.fog = new THREE.Fog(0x0a1220, 150, 400);
+scene.fog = new THREE.Fog(0x0a1220, 170, 440);
 
-const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1200);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1400);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.075;
 controls.minDistance = 22;
-controls.maxDistance = 420;
+controls.maxDistance = 460;
 controls.maxPolarAngle = Math.PI*0.495;
 controls.target.set(0, 7, 0);
 controls.addEventListener('start', ()=>{ followOn = false; tween.on = false; });
@@ -601,8 +667,8 @@ const M = {
   wallTop: new THREE.MeshStandardMaterial({ color:0xe9ecf0, roughness:.9 }),
   glass:   new THREE.MeshStandardMaterial({ color:0xa9d4f0, roughness:.15, metalness:.1, transparent:true, opacity:.13, depthWrite:false, side:THREE.DoubleSide }),
   brick:   new THREE.MeshStandardMaterial({ map:brickTex, roughness:.9 }),
-  roof:    new THREE.MeshStandardMaterial({ color:0x46536a, roughness:.9, transparent:true, opacity:.45, depthWrite:false }),
-  roofDark:new THREE.MeshStandardMaterial({ color:0x38424f, roughness:.95 }),
+  roof:    new THREE.MeshStandardMaterial({ color:0x46536a, roughness:.9, transparent:true, opacity:.42, depthWrite:false }),
+  roof5:   new THREE.MeshStandardMaterial({ color:0x4a5a72, roughness:.9, transparent:true, opacity:.16, depthWrite:false }),
   corridor:new THREE.MeshStandardMaterial({ color:0x93a7bf, roughness:.85, transparent:true, opacity:.85 }),
   step:    new THREE.MeshStandardMaterial({ color:0xd2d9e2, roughness:.8 }),
   win:     new THREE.MeshStandardMaterial({ color:0x3a5c80, roughness:.25, metalness:.3, transparent:true, opacity:.55, emissive:0x102638, emissiveIntensity:.8, depthWrite:false }),
@@ -623,7 +689,6 @@ function slab(x1,x2,z1,z2,y,mat,th){
   th = th || 0.3;
   return mkBox(x2-x1, th, z2-z1, mat, (x1+x2)/2, y-th/2, (z1+z2)/2);
 }
-const S = (v,w=1)=> new THREE.Vector3(v[0],v[1],v[2]).multiplyScalar(w);
 
 /* ---------- 라벨 스프라이트 ---------- */
 function makeLabel(text, opt){
@@ -658,34 +723,33 @@ function makeLabel(text, opt){
 /* ============================================================
    4. 지형
    ============================================================ */
-// 바탕 (본관 자리는 비워 둠 → 지하 급식실이 보이도록)
 const GY = -0.02;
 const groundMat = new THREE.MeshStandardMaterial({ map:grassTex, roughness:1 });
-slab(-320,320, -22, 340, GY, groundMat, 0.1);
-slab(-320,320, -340,-34, GY, groundMat, 0.1);
-slab(-320,MAIN.x1, -34,-22, GY, groundMat, 0.1);
-slab(MAIN.x2,320, -34,-22, GY, groundMat, 0.1);
+slab(-340,340, -22, 360, GY, groundMat, 0.1);
+slab(-340,340, -360,-34, GY, groundMat, 0.1);
+slab(-340,MAIN.x1, -34,-22, GY, groundMat, 0.1);
+slab(MAIN.x2,340, -34,-22, GY, groundMat, 0.1);
 
 // 운동장
 const field = new THREE.Mesh(new THREE.PlaneGeometry(72,42), new THREE.MeshStandardMaterial({ map:dirtTex, roughness:1 }));
-field.rotation.x = -Math.PI/2; field.position.set(0,0.02,13); scene.add(field);
+field.rotation.x = -Math.PI/2; field.position.set(2,0.02,13); scene.add(field);
 // 운동장 라인
 const lineMat = new THREE.MeshBasicMaterial({ color:0xf0ece2, transparent:true, opacity:.55 });
 function fieldLine(w,d,x,z){
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w,d), lineMat);
   m.rotation.x = -Math.PI/2; m.position.set(x,0.05,z); scene.add(m);
 }
-fieldLine(64,0.18,0,13-17); fieldLine(64,0.18,0,13+17);
-fieldLine(0.18,34,-32,13); fieldLine(0.18,34,32,13);
-fieldLine(0.18,34,0,13);
+fieldLine(64,0.18,2,13-17); fieldLine(64,0.18,2,13+17);
+fieldLine(0.18,34,-30,13); fieldLine(0.18,34,34,13);
+fieldLine(0.18,34,2,13);
 (function circle(){
   const g = new THREE.RingGeometry(6.6,6.9,64);
-  const m = new THREE.Mesh(g, lineMat); m.rotation.x = -Math.PI/2; m.position.set(0,0.05,13); scene.add(m);
+  const m = new THREE.Mesh(g, lineMat); m.rotation.x = -Math.PI/2; m.position.set(2,0.05,13); scene.add(m);
 })();
 
-// 앞마당 (포장)
-const fore = new THREE.Mesh(new THREE.PlaneGeometry(88,14), new THREE.MeshStandardMaterial({ map:paveTex, roughness:.95, color:0xb9c0ca }));
-fore.rotation.x = -Math.PI/2; fore.position.set(-2,0.03,-15); scene.add(fore);
+// 앞마당 (포장) — 본관 남쪽 입구 앞
+const fore = new THREE.Mesh(new THREE.PlaneGeometry(94,12), new THREE.MeshStandardMaterial({ map:paveTex, roughness:.95, color:0xb9c0ca }));
+fore.rotation.x = -Math.PI/2; fore.position.set(-2,0.03,-16); scene.add(fore);
 // 정문 진입로
 const road = new THREE.Mesh(new THREE.PlaneGeometry(10,16), new THREE.MeshStandardMaterial({ map:paveTex, roughness:.95, color:0xa8b0bb }));
 road.rotation.x = -Math.PI/2; road.position.set(0,0.03,42); scene.add(road);
@@ -694,7 +758,7 @@ road.rotation.x = -Math.PI/2; road.position.set(0,0.03,42); scene.add(road);
 function tree(x,z,s){
   s = s || 1;
   const g = new THREE.Group();
-  const t = mkBox(0.4*s, 3.2*s, 0.4*s, M.trunk, 0, 1.6*s, 0, g);
+  mkBox(0.4*s, 3.2*s, 0.4*s, M.trunk, 0, 1.6*s, 0, g);
   const c1 = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1*s,0), M.leaf); c1.position.set(0,4.2*s,0); g.add(c1);
   const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5*s,0), M.leaf2); c2.position.set(0.9*s,5.4*s,0.5*s); g.add(c2);
   const c3 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3*s,0), M.leaf2); c3.position.set(-1.0*s,5.0*s,-0.6*s); g.add(c3);
@@ -702,15 +766,15 @@ function tree(x,z,s){
   scene.add(g);
 }
 const treeSpots = [
-  [-46,32,1.1],[-52,22,1],[-48,10,1.2],[-54,0,1],[-46,-8,1.1],[-56,-18,1.3],
-  [44,30,1.1],[50,20,1],[46,8,1.2],[52,-2,1],[44,-12,1.1],[56,-20,1.2],
+  [-58,32,1.1],[-62,22,1],[-60,10,1.2],[-64,0,1],[-62,-8,1.1],[-64,-18,1.3],
+  [50,30,1.1],[56,20,1],[52,8,1.2],[58,-2,1],[50,-12,1.1],[60,-20,1.2],
   [-20,34,1.05],[-8,35,1],[8,35,1.05],[20,34,1],[30,33,1.1],[-30,33,1],
-  [-60,40,1.3],[62,34,1.3],[0,48,1.2],[-14,46,1.1],[14,47,1.1]
+  [-66,40,1.3],[66,34,1.3],[0,48,1.2],[-14,46,1.1],[14,47,1.1]
 ];
 treeSpots.forEach(([x,z,s])=>tree(x,z,s));
 
 /* ============================================================
-   5. 건물
+   5. 건물 — 실제 층별 배치
    ============================================================ */
 const FL = [Y.F1, Y.F2, Y.F3, Y.F4];
 
@@ -724,100 +788,112 @@ function spandrel(x1,x2,z1,z2,y,southSegs){
   mkBox(0.22, h, z2-z1, M.wall, x2, cy, (z1+z2)/2);
 }
 
+// 본관 남쪽 입구 3곳 (왼쪽 끝 · 가운데 · 오른쪽 끝)
+const ENT = [
+  { x:-38.0, w:3.0, name:'왼쪽 끝 입구 · 보통 등교' },
+  { x: 0.0,  w:3.4, name:'가운데 입구 · 뒤에 급식실 계단' },
+  { x: 37.9, w:3.0, name:'오른쪽 끝 입구' }
+];
+
 function buildMain(){
   const {x1,x2,z1,z2} = MAIN;
   // B1 바닥
   slab(x1,x2,z1,z2, Y.B1, M.base, 0.4);
-  // 1F 바닥 = B1 천장 (아트리움 구멍)
-  const hx1=12, hx2=27, hz1=-33, hz2=-23;
+  // 1F 바닥 — 가운데 계단 구멍
+  const hx1=CS.x1-0.9, hx2=CS.x2+0.9, hz1=CS.zBot+0.1, hz2=CS.zTop+0.1;
   slab(x1,hx1,z1,z2, Y.F1, M.slab);
   slab(hx2,x2,z1,z2, Y.F1, M.slab);
   slab(hx1,hx2,z1,hz1, Y.F1, M.slab);
   slab(hx1,hx2,hz2,z2, Y.F1, M.slab);
   // 2~4F 바닥
   [Y.F2,Y.F3,Y.F4].forEach(y=>slab(x1,x2,z1,z2, y, M.slab));
-  // 지붕
-  slab(x1,x2,z1,z2, MAIN.roof, M.roof, 0.45);
+  // 4F 천장 = 5F 바닥
+  slab(x1,x2,z1,z2, ROOF, M.roof, 0.42);
+  // 5F (실제로는 있으나 2학년이 쓰지 않는 층) — 반투명 껍데기
+  slab(x1,x2,z1,z2, ROOF5, M.roof5, 0.3);
+  mkBox(x2-x1, 0.55, 0.24, M.roof5, 0, ROOF+0.3, z2);
+  [[x1+0.5,z1],[x1+0.5,z2],[x2-0.5,z1],[x2-0.5,z2],[0,z1],[0,z2]].forEach(([cx,cz])=>
+    mkBox(0.42, 3.6, 0.42, M.roof5, cx, ROOF+1.8, cz));
+  mkBox(x2-x1, 3.2, 0.1, M.glass, 0, ROOF+1.8, z2-0.05);
+  const l5 = makeLabel('5F · 실제로는 있지만 2학년은 쓰지 않음', { fs:52, scale:0.016, bg:'rgba(10,16,26,.62)', line:'rgba(150,190,230,.45)', fg:'#b9cbe0' });
+  l5.position.set(0, ROOF+4.3, -28); scene.add(l5);
 
-  // 북측·동측·서측 단단한 벽 (남측만 단면으로 열어 둔다 / 서측은 복도 통로 개구부)
-  mkBox(x2-x1, 14.4, 0.34, M.wall, (x1+x2)/2, 7.2, z1-0.14);
-  mkBox(0.34, 14.4, 4, M.wall, x1-0.1, 7.2, -32);
-  mkBox(0.34, 14.4, 4, M.wall, x1-0.1, 7.2, -24);
-  mkBox(0.34, 14.4, z2-z1, M.wall, x2+0.1, 7.2, (z1+z2)/2);
-  // 층 띠 (계단실 구간은 비움)
-  const southSegs = [[x1,-36.4],[-28.6,26.6],[34.4,36.4],[37.2,x2]];
+  // 북측·서측(별관 연결부)·동측 벽
+  mkBox(x2-x1, ROOF, 0.34, M.wall, (x1+x2)/2, ROOF/2, z1-0.14);
+  // 서측: 별관 연결 통로(z -25.4 ~ -22)를 비워 둔다
+  mkBox(0.34, ROOF, 8.6, M.wall, x1-0.1, ROOF/2, -29.7);
+  mkBox(0.34, ROOF, z2-z1, M.wall, x2+0.1, ROOF/2, (z1+z2)/2);
+
+  // 층 띠 — 남측은 입구 3곳을 비운다
+  const southSegs = [[x1,-39.5],[-36.6,-1.8],[1.8,36.4],[39.5,x2]];
   FL.forEach(y=>spandrel(x1,x2,z1,z2,y,southSegs));
 
   // 모서리 기둥
-  [[x1,z1],[x1,z2],[x2,z1],[x2,z2],[0,z2],[-19,z2],[19,z2]].forEach(([cx,cz])=>{
-    mkBox(0.55, 14.4, 0.55, M.wallTop, cx, 7.2, cz);
+  [[x1,z1],[x1,z2],[x2,z1],[x2,z2],[-19,z2],[19,z2],[-9,z2],[9,z2]].forEach(([cx,cz])=>{
+    mkBox(0.55, ROOF, 0.55, M.wallTop, cx, ROOF/2, cz);
   });
 
-  // 창띠 (남측은 낮게 — 내부가 보이도록 / 북측은 벽 위에 얹어 둠)
-  const winSegs = [[-37,-36.4],[-28.6,26.6],[34.4,37.2]];
+  // 창띠
+  const winSegs = [[-40.5,-39.6],[-36.5,-1.9],[1.9,36.3],[39.6,40.5]];
   FL.forEach(y=>{
     winSegs.forEach(([a,b])=>mkBox(b-a, 0.8, 0.12, M.win, (a+b)/2, y+2.9, z2-0.16));
-    mkBox(72, 1.55, 0.1, M.win, 0, y+2.0, z1-0.34);
+    mkBox(x2-x1-2, 1.55, 0.1, M.win, 0, y+2.0, z1-0.34);
   });
+
+  // 1F 왼쪽 끝 입구 캐노피(현관)
+  mkBox(9, 0.22, 3.6, M.wallTop, -36.5, 3.95, z2+1.7);
+  mkBox(0.26, 3.9, 0.26, M.wallTop, -40.2, 1.95, z2+3.3);
+  mkBox(0.26, 3.9, 0.26, M.wallTop, -32.8, 1.95, z2+3.3);
+  // 가운데 입구 캐노피
+  mkBox(7, 0.22, 3.2, M.wallTop, 0, 3.95, z2+1.5);
+  mkBox(0.26, 3.9, 0.26, M.wallTop, -3.2, 1.95, z2+3.0);
+  mkBox(0.26, 3.9, 0.26, M.wallTop, 3.2, 1.95, z2+3.0);
 
   // 복도 표시
   FL.forEach(y=>mkBox(x2-x1-4, 0.06, 2.8, M.corridor, 0, y+0.04, -28));
-  mkBox(70, 0.06, 3.2, M.corridor, 0, Y.B1+0.06, -28);
+  mkBox(x2-x1-4, 0.06, 3.2, M.corridor, 0, Y.B1+0.06, -28);
 
   // 층 번호 라벨 (동측 외벽)
   [[Y.F1,'1F'],[Y.F2,'2F'],[Y.F3,'3F'],[Y.F4,'4F']].forEach(([y,t])=>{
     const l = makeLabel(t, { fs:56, scale:0.014, bg:'rgba(8,14,24,.7)', line:'rgba(255,255,255,.25)' });
-    l.position.set(x2+1.4, y+2.6, z2-4); scene.add(l);
+    l.position.set(x2+1.6, y+2.6, z2-4); scene.add(l);
   });
   const bl = makeLabel('B1', { fs:56, scale:0.014, bg:'rgba(8,14,24,.7)', line:'rgba(255,255,255,.25)' });
-  bl.position.set(x2+1.4, Y.B1+2.4, z2-4); scene.add(bl);
+  bl.position.set(x2+1.6, Y.B1+2.4, z2-4); scene.add(bl);
 
   const bn = makeLabel('본관', { fs:60, scale:0.02, line:'rgba(150,200,255,.6)' });
-  bn.position.set(12, 16.2, -28); scene.add(bn);
-
-  // 정문 캐노피
-  mkBox(12, 0.22, 3.4, M.wallTop, 2, 3.85, z2+1.6);
-  mkBox(0.26, 3.85, 0.26, M.wallTop, -3.6, 1.92, z2+3.1);
-  mkBox(0.26, 3.85, 0.26, M.wallTop, 7.6, 1.92, z2+3.1);
+  bn.position.set(14, ROOF+5.4, -28); scene.add(bn);
 }
 
 function buildAnnex(){
   const {x1,x2,z1,z2} = ANNEX;
   slab(x1,x2,z1,z2, Y.F1, M.base, 0.35);
   [Y.F2,Y.F3,Y.F4].forEach(y=>slab(x1,x2,z1,z2, y, M.slab));
-  slab(x1,x2,z1,z2, ANNEX.roof, M.roof, 0.45);
+  slab(x1,x2,z1,z2, ROOF, M.roof, 0.45);
   // 바깥쪽 단단한 벽
-  mkBox(0.34, 14.4, z2-z1, M.wall, x1-0.1, 7.2, (z1+z2)/2);
-  mkBox(x2-x1, 14.4, 0.34, M.wall, (x1+x2)/2, 7.2, z1-0.14);
+  mkBox(0.34, ROOF, z2-z1, M.wall, x1-0.1, ROOF/2, (z1+z2)/2);
+  mkBox(x2-x1, ROOF, 0.34, M.wall, (x1+x2)/2, ROOF/2, z1-0.14);
+  mkBox(x2-x1, ROOF, 0.34, M.wall, (x1+x2)/2, ROOF/2, z2+0.14);
   FL.forEach(y=>spandrel(x1,x2,z1,z2,y));
   FL.forEach(y=>{
     mkBox(0.1, 1.55, 36, M.win, x1-0.34, y+2.0, (z1+z2)/2);
     mkBox(0.12, 0.8, 36, M.win, x2-0.16, y+2.9, (z1+z2)/2);
   });
-  FL.forEach(y=>mkBox(2.8, 0.06, z2-z1-4, M.corridor, -44, y+0.04, (z1+z2)/2));
-  const an = makeLabel('별관', { fs:60, scale:0.02, line:'rgba(150,200,255,.6)' });
-  an.position.set(-44, 16.2, -20); scene.add(an);
+  FL.forEach(y=>mkBox(2.8, 0.06, z2-z1-4, M.corridor, -45, y+0.04, (z1+z2)/2));
+  // 별관 입구 2곳 (운동장 쪽 동향 외벽)
+  [ -14, -2 ].forEach((z,i)=>{
+    mkBox(0.3, 3.0, 2.6, M.glass, x2+0.12, 1.5, z);
+    mkBox(0.34, 0.2, 2.9, M.wallTop, x2+0.15, 3.05, z);
+    const l = makeLabel('별관 입구 '+(i+1), { fs:44, scale:0.012, line:'rgba(150,200,255,.6)' });
+    l.position.set(x2+1.2, 4.0, z); scene.add(l);
+  });
+  const an = makeLabel('별관(왼쪽 동)', { fs:58, scale:0.019, line:'rgba(150,200,255,.6)' });
+  an.position.set(-46, ROOF+3.0, -20); scene.add(an);
 }
 buildMain();
 buildAnnex();
 
-/* ---------- 교실 칸막이 (복도 양옆) ---------- */
-(function partitions(){
-  const mat = new THREE.MeshStandardMaterial({ color:0xd3d9e2, roughness:.92 });
-  const rooms = Object.values(ROOMS);
-  const blocked = (x,y)=> rooms.some(r=> Math.abs(r.y-y)<0.1 && x > r.x1-0.6 && x < r.x2+0.6);
-  [Y.B1, Y.F1, Y.F2, Y.F3, Y.F4].forEach(y=>{
-    for(let x=-32; x<=34; x+=6.8){
-      if(blocked(x,y)) continue;
-      // 북측 교실 벽
-      mkBox(0.24, 2.7, 4.3, mat, x, y+1.35, -31.85);
-      // 남측 교실 벽
-      if(!blocked(x+3.4,y)) mkBox(0.24, 2.7, 4.6, mat, x, y+1.35, -24.7);
-    }
-  });
-})();
-
-/* ---------- 계단실 ---------- */
+/* ---------- 계단실 (왼쪽 끝 · 오른쪽 끝) ---------- */
 const stepMatrices = [];
 const _m4 = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -837,56 +913,40 @@ function addFlight(x, z0, z1, y0, y1, width, n){
   }
 }
 
-function buildTower(t, b1){
-  // 유리 몸체
-  const w = t.x2-t.x1, d = t.z2-t.z1;
-  const wStep = 2.3;
-  mkBox(w, 14.4, 0.16, M.glass, (t.x1+t.x2)/2, 7.2, t.z2);
-  mkBox(0.16, 14.4, d, M.glass, t.x1, 7.2, (t.z1+t.z2)/2);
-  mkBox(0.16, 14.4, d, M.glass, t.x2, 7.2, (t.z1+t.z2)/2);
-  // 벽돌 모서리 기둥
-  [[t.x1+0.35,t.z2-0.35],[t.x2-0.35,t.z2-0.35],[t.x1+0.35,t.z1+0.35],[t.x2-0.35,t.z1+0.35]].forEach(([cx,cz])=>{
-    const c = mkBox(0.7, 14.4, 0.7, M.brick, cx, 7.2, cz);
-    c.material = M.brick;
-  });
-  // 층별 벽돌 띠
-  for(let k=0;k<=4;k++){
-    const y = k*FH;
-    mkBox(w, 0.42, 0.5, M.brick, (t.x1+t.x2)/2, y+0.21, t.z2-0.2);
-  }
-  // 행정(landing)
+function buildTower(t){
+  const wStep = 2.4;
+  // 계단참(랜딩)
   for(const y of FL){
     slab(t.x1,t.x2, t.z1, ZT+0.9, y, M.slabTop, 0.24);   // 북측
     slab(t.x1,t.x2, ZB-0.9, t.z2, y, M.slabTop, 0.24);   // 남측
   }
-  if(b1){
-    slab(t.x1,t.x2, t.z1, ZT+0.9, Y.B1, M.base, 0.3);
-    slab(t.x1,t.x2, ZB-0.9, t.z2, Y.B1, M.base, 0.3);
-  }
-  // 계단
-  wStep;
-  // 1F→2F (A), 2F→3F (B), 3F→4F (A)
+  slab(t.x1,t.x2, t.z1, ZT+0.9, Y.B1, M.base, 0.3);
+  // 계단 비행: 남(F1) → 북(F2) → 남(F3) → 북(F4)
   addFlight(t.ax, ZB, ZT, Y.F1, Y.F2, wStep);
   addFlight(t.bx, ZT, ZB, Y.F2, Y.F3, wStep);
   addFlight(t.ax, ZB, ZT, Y.F3, Y.F4, wStep);
-  if(b1) addFlight(t.ax, ZT, ZB, Y.F1, Y.B1, wStep); // 1F → B1
-  // 1F 통행로 (B계단 자리)
-  slab(t.bx-wStep/2, t.bx+wStep/2, t.z1, t.z2, Y.F1, M.slabTop, 0.24);
-  // 난간(가는 선)
-  for(let k=0;k<4;k++){
-    const y = k*FH;
-    const rail = mkBox(0.12, 1.0, 0.12, M.black, t.ax - wStep/2 - 0.1, y+0.5, ZB-1);
-    rail.visible = false;
-  }
-  // 입구 표시
-  const door = mkBox(3.4, 3.0, 0.2, M.glass, (t.x1+t.x2)/2, 1.5, t.z2+0.05);
-  door.material = M.glass;
+  addFlight(t.ax, ZT, ZB, Y.F1, Y.B1, wStep);   // 1F → B1 (급식실 쪽으로 내려가는 보조 계단)
+  // 붉은 벽돌 코어 기둥(외관 표시)
+  mkBox(0.75, ROOF, 0.5, M.brick, t.x1+0.4, ROOF/2, t.z2+0.05);
+  mkBox(0.75, ROOF, 0.5, M.brick, t.x2-0.4, ROOF/2, t.z2+0.05);
+  // 계단실 표시 라벨
+  [Y.F1,Y.F2,Y.F3,Y.F4].forEach(y=>{
+    const l = makeLabel('계단', { fs:40, scale:0.0105, bg:'rgba(60,20,16,.72)', line:'rgba(230,150,120,.7)' });
+    l.position.set((t.x1+t.x2)/2, y+2.2, t.z2+1.0); scene.add(l);
+  });
 }
-buildTower(WT, false);
-buildTower(ET, false);
+buildTower(WT);
+buildTower(ET);
 
-// B1 내부 계단 (아트리움 옆, 1F → B1)
-addFlight(25.5, -25.4, -30.9, Y.F1, Y.B1, 2.2);
+// 가운데 입구 뒤 → B1 급식실 계단
+addFlight(0, CS.zTop, CS.zBot, Y.F1, Y.B1, 2.2);
+(function centralStair(){
+  // 계단 옆 난간벽
+  mkBox(0.14, 3.4, 6.4, M.wall, CS.x1-0.35, Y.F1-1.4, (CS.zTop+CS.zBot)/2);
+  mkBox(0.14, 3.4, 6.4, M.wall, CS.x2+0.35, Y.F1-1.4, (CS.zTop+CS.zBot)/2);
+  const l = makeLabel('급식실로 내려가는 계단', { fs:44, scale:0.0125, line:'rgba(255,180,120,.85)' });
+  l.position.set(0, Y.F1+2.6, CS.zTop-0.4); scene.add(l);
+})();
 
 // 모든 계단을 하나의 InstancedMesh로
 (function(){
@@ -897,20 +957,19 @@ addFlight(25.5, -25.4, -30.9, Y.F1, Y.B1, 2.2);
   scene.add(inst);
 })();
 
-/* ---------- 방(교실·보건실·급식실) ---------- */
+/* ---------- 방(교실·보건실·급식실·체육관) ---------- */
 const roomGroup = new THREE.Group(); scene.add(roomGroup);
 const roomLabels = {};
 function addRoom(key){
   const r = ROOMS[key];
-  const h = 2.85;
+  const h = (key==='gym') ? 3.2 : 2.85;
   const w = r.x2-r.x1, d = r.z2-r.z1;
   const mat = new THREE.MeshStandardMaterial({
-    color:r.color, transparent:true, opacity:.26, depthWrite:false, side:THREE.DoubleSide
+    color:r.color, transparent:true, opacity:.24, depthWrite:false, side:THREE.DoubleSide
   });
   const box = mkBox(w, h, d, mat, (r.x1+r.x2)/2, r.y + h/2 + 0.04, (r.z1+r.z2)/2, roomGroup);
-  // 바닥 판(위에서 방이 읽히도록)
   const plate = mkBox(w-0.1, 0.1, d-0.1, new THREE.MeshStandardMaterial({
-    color:r.color, transparent:true, opacity:.55, roughness:.8
+    color:r.color, transparent:true, opacity:.52, roughness:.8
   }), (r.x1+r.x2)/2, r.y+0.1, (r.z1+r.z2)/2, roomGroup);
   const edges = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),
@@ -918,51 +977,64 @@ function addRoom(key){
   );
   edges.position.copy(box.position);
   roomGroup.add(edges);
-  const lab = makeLabel(r.name, { fs:58, scale:0.017, line:'rgba('+((r.color>>16)&255)+','+((r.color>>8)&255)+','+(r.color&255)+',.9)' });
-  lab.position.set((r.x1+r.x2)/2, r.y + 3.35, (r.z1+r.z2)/2);
+  const lab = makeLabel(r.name, { fs:58, scale:0.0165, line:'rgba('+((r.color>>16)&255)+','+((r.color>>8)&255)+','+(r.color&255)+',.9)' });
+  lab.position.set((r.x1+r.x2)/2, r.y + h + 0.55, (r.z1+r.z2)/2);
   roomGroup.add(lab);
   roomLabels[key] = { box, edges, lab, mat };
 }
-['class4','move2','annex3','nurse','cafe'].forEach(addRoom);
+['class4','study','class2','gym','class1','library','nurse','annex3','cafe1','cafe2'].forEach(addRoom);
 
 // 지하·계단실 조명
-const cafeLight = new THREE.PointLight(0xffd9b0, 60, 34, 2);
-cafeLight.position.set(18, Y.B1+2.6, -28); scene.add(cafeLight);
-const b1Light = new THREE.PointLight(0xcfe0f5, 45, 40, 2);
-b1Light.position.set(-10, Y.B1+2.4, -28); scene.add(b1Light);
+const cafeLight = new THREE.PointLight(0xffd9b0, 70, 40, 2);
+cafeLight.position.set(-14, Y.B1+2.6, -28); scene.add(cafeLight);
+const cafeLight2 = new THREE.PointLight(0xffd9b0, 70, 40, 2);
+cafeLight2.position.set(14, Y.B1+2.6, -28); scene.add(cafeLight2);
+const b1Light = new THREE.PointLight(0xcfe0f5, 40, 40, 2);
+b1Light.position.set(0, Y.F1+2.4, -26); scene.add(b1Light);
 const stLight = new THREE.PointLight(0xbfe6ff, 25, 26, 2);
-stLight.position.set(-32, Y.F3, -20); scene.add(stLight);
+stLight.position.set(-36, Y.F3, -24); scene.add(stLight);
 
-// 급식실 테이블
-for(let i=0;i<12;i++){
-  const cx = 13 + (i%4)*3.2, cz = -31 + Math.floor(i/4)*2.4;
+// 급식실 테이블 — 1·2 양쪽
+for(let i=0;i<16;i++){
+  const side = i<8 ? -1 : 1;
+  const k = i%8;
+  const cx = side*(8 + (k%4)*3.4), cz = -31.5 + Math.floor(k/4)*2.6;
   mkBox(2.2, 0.1, 1.0, M.white, cx, Y.B1+0.78, cz, roomGroup);
   mkBox(0.12,0.78,0.12, M.black, cx-0.9, Y.B1+0.39, cz-0.35, roomGroup);
   mkBox(0.12,0.78,0.12, M.black, cx+0.9, Y.B1+0.39, cz-0.35, roomGroup);
   mkBox(0.12,0.78,0.12, M.black, cx-0.9, Y.B1+0.39, cz+0.35, roomGroup);
   mkBox(0.12,0.78,0.12, M.black, cx+0.9, Y.B1+0.39, cz+0.35, roomGroup);
 }
-// 배식대
-mkBox(9, 0.9, 1.2, M.white, 17, Y.B1+0.45, -23.9, roomGroup);
+// 배식대 2곳
+mkBox(7, 0.9, 1.2, M.white, -14, Y.B1+0.45, -25.0, roomGroup);
+mkBox(7, 0.9, 1.2, M.white, 14, Y.B1+0.45, -25.0, roomGroup);
+
+/* ---------- 입구 표시 ---------- */
+ENT.forEach((e,i)=>{
+  mkBox(0.16, 3.0, 0.3, M.wallTop, e.x-e.w/2, 1.5, MAIN.z2+0.02);
+  mkBox(0.16, 3.0, 0.3, M.wallTop, e.x+e.w/2, 1.5, MAIN.z2+0.02);
+  mkBox(e.w+0.4, 0.22, 0.34, M.wallTop, e.x, 3.08, MAIN.z2+0.02);
+  const l = makeLabel(e.name, { fs:44, scale:0.0122, line:'rgba(120,220,255,.85)' });
+  l.position.set(e.x, 4.9, MAIN.z2+1.6); scene.add(l);
+});
 
 /* ---------- 배려 모드 전용 오브젝트 ---------- */
 const afterGroup = new THREE.Group(); afterGroup.visible = false; scene.add(afterGroup);
 (function(){
-  // 1층 임시 교실
   const r = ROOMS.temp;
   const mat = new THREE.MeshStandardMaterial({ color:0x42d392, transparent:true, opacity:.24, depthWrite:false, side:THREE.DoubleSide });
   mkBox(r.x2-r.x1, 2.85, r.z2-r.z1, mat, (r.x1+r.x2)/2, r.y+1.46, (r.z1+r.z2)/2, afterGroup);
   const lab = makeLabel('1층 임시 교실 · 시험실', { fs:58, scale:0.017, line:'rgba(66,211,146,.95)' });
   lab.position.set((r.x1+r.x2)/2, r.y+3.4, (r.z1+r.z2)/2); afterGroup.add(lab);
   // 층별 구급함
-  [Y.F1,Y.F2,Y.F3,Y.F4].forEach((y,i)=>{
+  [Y.F1,Y.F2,Y.F3,Y.F4].forEach((y)=>{
     mkBox(1.5, 0.9, 0.5, new THREE.MeshStandardMaterial({color:0x2fd08a, emissive:0x1d7a52, emissiveIntensity:.8, roughness:.6}),
-      -6, y+1.5, -29.4, afterGroup);
+      -20, y+1.5, -29.4, afterGroup);
     const l = makeLabel('구급함', { fs:44, scale:0.013, line:'rgba(66,211,146,.8)' });
-    l.position.set(-6, y+2.5, -29.4); afterGroup.add(l);
+    l.position.set(-20, y+2.5, -29.4); afterGroup.add(l);
   });
   // 배식 카트
-  mkBox(1.8, 1.0, 0.9, new THREE.MeshStandardMaterial({color:0xe8eef5, roughness:.7}), -4.6, Y.F1+0.5, -27.4, afterGroup);
+  mkBox(1.8, 1.0, 0.9, new THREE.MeshStandardMaterial({color:0xe8eef5, roughness:.7}), -8, Y.F1+0.5, -27.4, afterGroup);
 })();
 
 /* ---------- 정문 ---------- */
@@ -1065,7 +1137,6 @@ function drawPath(nodes){
     mesh.scale.set(1, len, 1);
     pathGroup.add(mesh);
   }
-  // 주요 노드 점
   for(let i=0;i<nodes.length;i++){
     const p = nodes[i];
     if(i>0 && i<nodes.length-1){
@@ -1115,18 +1186,13 @@ function rebuild(reset){
   const route = ROUTES[state.mode][state.routeId];
   const prof = PROFILE[state.profile];
 
-  // 전체 노드 이어붙이기
   verts = [];
-  const segs = [];
-  const legStarts = [];
-  route.legs.forEach(([name,nodes], li)=>{
-    legStarts.push({ name, idx: verts.length });
+  route.legs.forEach(([name,nodes])=>{
     for(let i=0;i<nodes.length;i++){
       if(verts.length && i===0) continue; // 이음새 중복 제거
       verts.push(nodes[i]);
     }
   });
-  // 구간별 정보 + 누적
   cum = [{ steps:0, floors:0, dist:0, t:0 }];
   let total = 0;
   for(let i=1;i<verts.length;i++){
@@ -1141,7 +1207,6 @@ function rebuild(reset){
     });
   }
   state.total = total;
-  state.timeline = { legs: legStarts };
 
   drawPath(verts);
 
@@ -1151,9 +1216,8 @@ function rebuild(reset){
   targetPillar.position.set(last[0], last[1]+4.5, last[2]);
   targetRing.visible = targetPillar.visible = true;
 
-  // 방 하이라이트(현재 경로가 향하는 방)
   Object.keys(roomLabels).forEach(k=>{
-    roomLabels[k].mat.opacity = 0.20;
+    roomLabels[k].mat.opacity = 0.18;
   });
 
   if(reset !== false){
@@ -1167,7 +1231,6 @@ function rebuild(reset){
 
 function placeAvatar(t){
   if(!verts.length) return;
-  // t에 해당하는 구간 찾기
   let i = 1;
   while(i < cum.length && cum[i].t < t) i++;
   if(i >= cum.length) i = cum.length-1;
@@ -1207,7 +1270,6 @@ function updateHUD(liveT){
   el('sNormal').textContent = fmt(mNorm.t);
   el('sInjured').textContent = fmt(mAll.t);
 
-  // 판정
   const v = route.verdict;
   const badge = el('vBadge'), text = el('vText'), box = el('verdict');
   box.dataset.s = 'ok';
@@ -1225,8 +1287,6 @@ function updateHUD(liveT){
     text.innerHTML = v.unit + ' · 부상 학생 '+what+' <b>'+fmtLong(t)+'</b> / 기준 <b>'+(v.limit/60)+'분</b>';
   }
 
-  // 칩 라벨(현재 모드 기준 부상 시간)
-  // 진행바
   const pct = state.total ? Math.min(100, state.t/state.total*100) : 0;
   el('progress').style.width = pct.toFixed(1)+'%';
   if(useLive){
@@ -1242,7 +1302,6 @@ function setMode(mode){
   afterGroup.visible = (mode === 'after');
   buildChips();
   rebuild(true);
-  // 카메라를 살짝 이동
 }
 
 /* ---------- 이벤트 ---------- */
@@ -1309,20 +1368,34 @@ function buildCompareTable(){
   el('cmpTable').innerHTML = html;
 }
 
+/* ---------- 검증용 수치 노출 ---------- */
+window.__stats = {};
+['before','after'].forEach(mode=>{
+  window.__stats[mode] = {};
+  Object.keys(ROUTES[mode]).forEach(id=>{
+    const i = routeMetrics(ROUTES[mode][id],'injured');
+    const n = routeMetrics(ROUTES[mode][id],'normal');
+    window.__stats[mode][id] = {
+      steps:i.steps, up:i.up, down:i.down, dist:Math.round(i.dist),
+      tInj:Math.round(i.t), tNorm:Math.round(n.t), maxLeg:Math.round(i.maxLeg)
+    };
+  });
+});
+
 /* ============================================================
    9. 카메라 프레이밍 / 시점
    ============================================================ */
 const VIEWS = {
-  all:  { pos:null, target: new THREE.Vector3(-6, 5, 1), radius: 42, dir: new THREE.Vector3(0.58,0.50,0.82) },
-  main: { pos:[-40, 30, 46], target: new THREE.Vector3(-8, 7, -22) },
-  eye:  { pos:[-16, 2.2, 22], target: new THREE.Vector3(-30, 3.2, -20) }
+  all:  { pos:null, target: new THREE.Vector3(-4, 6, -2), radius: 52, dir: new THREE.Vector3(0.56,0.50,0.83) },
+  main: { pos:[-34, 34, 50], target: new THREE.Vector3(-2, 8, -26) },
+  eye:  { pos:[-20, 2.2, 20], target: new THREE.Vector3(-34, 3.2, -20) }
 };
 const tween = { on:false, t:0, dur:0.9, p0:null, p1:null, t0:null, t1:null };
 
 function radiusDist(r){
   const vFov = camera.fov * Math.PI/180;
   const hFov = 2*Math.atan(Math.tan(vFov/2)*camera.aspect);
-  return Math.min(420, r / Math.sin(Math.min(vFov,hFov)/2) * 1.02);
+  return Math.min(460, r / Math.sin(Math.min(vFov,hFov)/2) * 1.02);
 }
 
 function goView(name, instant){
@@ -1331,7 +1404,7 @@ function goView(name, instant){
   if(v.radius){
     target = v.target.clone();
     const portrait = camera.aspect < 0.85;
-    const dir = portrait ? new THREE.Vector3(0.45,0.62,0.65) : v.dir.clone();
+    const dir = portrait ? new THREE.Vector3(0.44,0.62,0.66) : v.dir.clone();
     pos = target.clone().addScaledVector(dir.normalize(), radiusDist(v.radius));
   }else{
     pos = new THREE.Vector3(v.pos[0], v.pos[1], v.pos[2]);
@@ -1391,7 +1464,6 @@ function tick(now){
     }
   }
 
-  // 카메라 트윈
   if(tween.on){
     tween.t += dt;
     const k = Math.min(1, tween.t/tween.dur);
@@ -1400,14 +1472,11 @@ function tick(now){
     controls.target.lerpVectors(tween.t0, tween.t1, e);
     if(k>=1) tween.on = false;
   }
-  // 도착 링 펄스
   const pulse = 1 + Math.sin(now/420)*0.08;
   targetRing.scale.set(pulse, pulse, 1);
   targetRing.material.opacity = 0.55 + Math.sin(now/420)*0.25;
   targetRing.rotation.z += dt*0.6;
-  // 아바타 링
   avatar.userData.ring.material.opacity = 0.5 + Math.sin(now/300)*0.3;
-  // 튜브 발광
   tubeMat.emissiveIntensity = 0.65 + Math.sin(now/700)*0.2;
 
   controls.update();
