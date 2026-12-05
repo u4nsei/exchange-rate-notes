@@ -443,7 +443,7 @@ const LEG_A_COMMUTE = [[28,0,38],[28,0,36.8],[-14,0,36.6],[-37,0,36.4],[-37,0,10
   W_ENTRY,[-33.6,Y.F1,-23.2],[-33.6,Y.F1,CORR4],[-20,Y.F1,CORR4],[-16,Y.F1,CORR4],[-16,Y.F1,-29.8],TCLASS];
 const LEG_A_ANNEX1 = [TCLASS,[-16,Y.F1,-29.8],[-16,Y.F1,CORR4],[-33.6,Y.F1,CORR4],[-33.6,Y.F1,-23.2],
   [-40.9,Y.F1,-23.4],[-45,Y.F1,-23.4],[-45,Y.F1,-12],[-47.6,Y.F1,-12]];
-const LEG_A_EAST1  = [TCLASS,[-16,Y.F1,-29.8],[-16,Y.F1,CORR4],[26,Y.F1,CORR4],[26,Y.F1,-31.0]];
+const LEG_A_EAST1  = [TCLASS,[-16,Y.F1,-29.8],[-16,Y.F1,CORR4],[0,Y.F1,CORR4],[0,Y.F1,-29.8],[0,Y.F1,-31.0]];
 const LEG_A_MEAL   = [TCLASS,[-16,Y.F1,-29.8],[-16,Y.F1,CORR4],[-8,Y.F1,CORR4],[-8,Y.F1,-27.4]];
 const LEG_A_MED    = [TCLASS,[-16,Y.F1,-29.8],[-16,Y.F1,CORR4],[-24,Y.F1,CORR4],[-24,Y.F1,-28.4]];
 
@@ -492,8 +492,7 @@ const ROUTES = {
       verdict:{ mode:'oneway', limit:900, unit:'아침 등교 여유' }
     },
     classmove: { name:'이동수업', icon:'🏃', sub:'1층 특별실로 조정',
-      legs:[ ['임시 교실 → 별관 1F', LEG_A_ANNEX1], ['별관 1F → 임시 교실', rev(LEG_A_ANNEX1)],
-             ['임시 교실 → 1F 특별실', LEG_A_EAST1], ['1F 특별실 → 임시 교실', rev(LEG_A_EAST1)] ],
+      legs:[ ['임시 교실 → 1F 특별실', LEG_A_EAST1], ['1F 특별실 → 임시 교실', rev(LEG_A_EAST1)] ],
       verdict:{ mode:'leg', limit:600, unit:'쉬는 시간 10분' }
     },
     lunch: { name:'점심', icon:'🍚', sub:'1층 배식대',
@@ -505,7 +504,7 @@ const ROUTES = {
       verdict:{ mode:'roundtrip', limit:600, unit:'10분 이내 왕복' }
     },
     day: { name:'하루 전체', icon:'📅', sub:'계단 0칸 하루',
-      legs:[ ['등교', LEG_A_COMMUTE], ['별관 1F', LEG_A_ANNEX1], ['임시 교실', rev(LEG_A_ANNEX1)],
+      legs:[ ['등교', LEG_A_COMMUTE],
              ['1F 특별실', LEG_A_EAST1], ['임시 교실', rev(LEG_A_EAST1)],
              ['배식대', LEG_A_MEAL], ['임시 교실', rev(LEG_A_MEAL)],
              ['구급함', LEG_A_MED], ['임시 교실', rev(LEG_A_MED)] ],
