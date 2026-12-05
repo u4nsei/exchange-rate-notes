@@ -595,7 +595,7 @@ paveTex.repeat.set(10,4);
 const M = {
   slab:    new THREE.MeshStandardMaterial({ color:0xcfdeee, roughness:.7, metalness:.05, transparent:true, opacity:.45, depthWrite:false }),
   slabTop: new THREE.MeshStandardMaterial({ color:0xc7d6e6, roughness:.8, transparent:true, opacity:.55, depthWrite:false }),
-  base:    new THREE.MeshStandardMaterial({ color:0x8b97a8, roughness:.95 }),
+  base:    new THREE.MeshStandardMaterial({ color:0xaab5c3, roughness:.95 }),
   wall:    new THREE.MeshStandardMaterial({ color:0xd9dde3, roughness:.88 }),
   wallTop: new THREE.MeshStandardMaterial({ color:0xe9ecf0, roughness:.9 }),
   glass:   new THREE.MeshStandardMaterial({ color:0xa9d4f0, roughness:.15, metalness:.1, transparent:true, opacity:.13, depthWrite:false, side:THREE.DoubleSide }),
@@ -927,6 +927,8 @@ function addRoom(key){
 // 지하·계단실 조명
 const cafeLight = new THREE.PointLight(0xffd9b0, 60, 34, 2);
 cafeLight.position.set(18, Y.B1+2.6, -28); scene.add(cafeLight);
+const b1Light = new THREE.PointLight(0xcfe0f5, 45, 40, 2);
+b1Light.position.set(-10, Y.B1+2.4, -28); scene.add(b1Light);
 const stLight = new THREE.PointLight(0xbfe6ff, 25, 26, 2);
 stLight.position.set(-32, Y.F3, -20); scene.add(stLight);
 
