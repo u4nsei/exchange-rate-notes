@@ -581,18 +581,18 @@ paveTex.repeat.set(10,4);
 
 /* ---------- 재질 ---------- */
 const M = {
-  slab:    new THREE.MeshStandardMaterial({ color:0xdbe6f2, roughness:.75, metalness:.05, transparent:true, opacity:.36, depthWrite:false }),
-  slabTop: new THREE.MeshStandardMaterial({ color:0xc7d6e6, roughness:.8, transparent:true, opacity:.5, depthWrite:false }),
+  slab:    new THREE.MeshStandardMaterial({ color:0xcfdeee, roughness:.7, metalness:.05, transparent:true, opacity:.45, depthWrite:false }),
+  slabTop: new THREE.MeshStandardMaterial({ color:0xc7d6e6, roughness:.8, transparent:true, opacity:.55, depthWrite:false }),
   base:    new THREE.MeshStandardMaterial({ color:0x8b97a8, roughness:.95 }),
   wall:    new THREE.MeshStandardMaterial({ color:0xe6ecf4, roughness:.85 }),
   wallTop: new THREE.MeshStandardMaterial({ color:0xf2f5f9, roughness:.9 }),
   glass:   new THREE.MeshStandardMaterial({ color:0xa9d4f0, roughness:.15, metalness:.1, transparent:true, opacity:.13, depthWrite:false, side:THREE.DoubleSide }),
   brick:   new THREE.MeshStandardMaterial({ map:brickTex, roughness:.9 }),
-  roof:    new THREE.MeshStandardMaterial({ color:0x424e60, roughness:.9, transparent:true, opacity:.55 }),
+  roof:    new THREE.MeshStandardMaterial({ color:0x46536a, roughness:.9, transparent:true, opacity:.45, depthWrite:false }),
   roofDark:new THREE.MeshStandardMaterial({ color:0x38424f, roughness:.95 }),
-  corridor:new THREE.MeshStandardMaterial({ color:0x9fb0c6, roughness:.85, transparent:true, opacity:.85 }),
-  step:    new THREE.MeshStandardMaterial({ color:0xc3cbd6, roughness:.85 }),
-  win:     new THREE.MeshStandardMaterial({ color:0x27405c, roughness:.35, metalness:.35, emissive:0x0b1c2e, emissiveIntensity:.6 }),
+  corridor:new THREE.MeshStandardMaterial({ color:0xaebfd4, roughness:.85, transparent:true, opacity:.9 }),
+  step:    new THREE.MeshStandardMaterial({ color:0xd2d9e2, roughness:.8 }),
+  win:     new THREE.MeshStandardMaterial({ color:0x3a5c80, roughness:.25, metalness:.3, transparent:true, opacity:.55, emissive:0x102638, emissiveIntensity:.8, depthWrite:false }),
   black:   new THREE.MeshStandardMaterial({ color:0x20262f, roughness:.9 }),
   trunk:   new THREE.MeshStandardMaterial({ color:0x4a3928, roughness:1 }),
   leaf:    new THREE.MeshStandardMaterial({ color:0x2c5c3c, roughness:1 }),
@@ -734,11 +734,11 @@ function buildMain(){
     mkBox(0.55, 14.4, 0.55, M.wallTop, cx, 7.2, cz);
   });
 
-  // 창띠 (남측·북측)
+  // 창띠 (남측은 낮게 — 내부가 보이도록)
   const winSegs = [[-37,-36.4],[-28.6,26.6],[34.4,37.2]];
   FL.forEach(y=>{
-    winSegs.forEach(([a,b])=>mkBox(b-a, 1.35, 0.12, M.win, (a+b)/2, y+2.15, z2-0.16));
-    mkBox(72, 1.35, 0.12, M.win, 0, y+2.15, z1+0.16);
+    winSegs.forEach(([a,b])=>mkBox(b-a, 0.8, 0.12, M.win, (a+b)/2, y+2.9, z2-0.16));
+    mkBox(72, 1.25, 0.12, M.win, 0, y+2.2, z1+0.16);
   });
 
   // 복도 표시
@@ -862,12 +862,16 @@ function addRoom(key){
   const h = 2.85;
   const w = r.x2-r.x1, d = r.z2-r.z1;
   const mat = new THREE.MeshStandardMaterial({
-    color:r.color, transparent:true, opacity:.20, depthWrite:false, side:THREE.DoubleSide
+    color:r.color, transparent:true, opacity:.26, depthWrite:false, side:THREE.DoubleSide
   });
   const box = mkBox(w, h, d, mat, (r.x1+r.x2)/2, r.y + h/2 + 0.04, (r.z1+r.z2)/2, roomGroup);
+  // 바닥 판(위에서 방이 읽히도록)
+  const plate = mkBox(w-0.1, 0.1, d-0.1, new THREE.MeshStandardMaterial({
+    color:r.color, transparent:true, opacity:.55, roughness:.8
+  }), (r.x1+r.x2)/2, r.y+0.1, (r.z1+r.z2)/2, roomGroup);
   const edges = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),
-    new THREE.LineBasicMaterial({ color:r.color, transparent:true, opacity:.55 })
+    new THREE.LineBasicMaterial({ color:r.color, transparent:true, opacity:.8 })
   );
   edges.position.copy(box.position);
   roomGroup.add(edges);
@@ -877,6 +881,12 @@ function addRoom(key){
   roomLabels[key] = { box, edges, lab, mat };
 }
 ['class4','move2','annex3','nurse','cafe'].forEach(addRoom);
+
+// 지하·계단실 조명
+const cafeLight = new THREE.PointLight(0xffd9b0, 60, 34, 2);
+cafeLight.position.set(18, Y.B1+2.6, -28); scene.add(cafeLight);
+const stLight = new THREE.PointLight(0xbfe6ff, 25, 26, 2);
+stLight.position.set(-32, Y.F3, -20); scene.add(stLight);
 
 // 급식실 테이블
 for(let i=0;i<12;i++){
@@ -975,8 +985,8 @@ targetPillar.visible = false; scene.add(targetPillar);
 const pathGroup = new THREE.Group(); scene.add(pathGroup);
 const tubeMat = new THREE.MeshStandardMaterial({ color:0x2fe0c4, emissive:0x1aa88f, emissiveIntensity:.9, roughness:.35, metalness:.1, transparent:true, opacity:.95 });
 const nodeMat = new THREE.MeshBasicMaterial({ color:0xdffff8, transparent:true, opacity:.9 });
-const cylGeo = new THREE.CylinderGeometry(0.13,0.13,1,7);
-const sphGeo = new THREE.SphereGeometry(0.2, 8, 8);
+const cylGeo = new THREE.CylinderGeometry(0.2,0.2,1,8);
+const sphGeo = new THREE.SphereGeometry(0.26, 8, 8);
 const upVec = new THREE.Vector3(0,1,0);
 
 function clearPath(){
@@ -1247,7 +1257,7 @@ function buildCompareTable(){
    9. 카메라 프레이밍 / 시점
    ============================================================ */
 const VIEWS = {
-  all:  { pos:null, target: new THREE.Vector3(-4, 6, 2), radius: 57, dir: new THREE.Vector3(0.58,0.50,0.82) },
+  all:  { pos:null, target: new THREE.Vector3(-6, 5, 1), radius: 46, dir: new THREE.Vector3(0.58,0.50,0.82) },
   main: { pos:[-40, 30, 46], target: new THREE.Vector3(-8, 7, -22) },
   eye:  { pos:[-16, 2.2, 22], target: new THREE.Vector3(-30, 3.2, -20) }
 };
