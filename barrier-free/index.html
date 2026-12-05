@@ -527,7 +527,7 @@ const scene = new THREE.Scene();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   scene.background = t;
 })();
-scene.fog = new THREE.Fog(0x0a1220, 190, 430);
+scene.fog = new THREE.Fog(0x0a1220, 150, 400);
 
 const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1200);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -661,10 +661,10 @@ function makeLabel(text, opt){
 // 바탕 (본관 자리는 비워 둠 → 지하 급식실이 보이도록)
 const GY = -0.02;
 const groundMat = new THREE.MeshStandardMaterial({ map:grassTex, roughness:1 });
-slab(-200,200, -22, 220, GY, groundMat, 0.1);
-slab(-200,200, -220,-34, GY, groundMat, 0.1);
-slab(-200,MAIN.x1, -34,-22, GY, groundMat, 0.1);
-slab(MAIN.x2,200, -34,-22, GY, groundMat, 0.1);
+slab(-320,320, -22, 340, GY, groundMat, 0.1);
+slab(-320,320, -340,-34, GY, groundMat, 0.1);
+slab(-320,MAIN.x1, -34,-22, GY, groundMat, 0.1);
+slab(MAIN.x2,320, -34,-22, GY, groundMat, 0.1);
 
 // 운동장
 const field = new THREE.Mesh(new THREE.PlaneGeometry(72,42), new THREE.MeshStandardMaterial({ map:dirtTex, roughness:1 }));
