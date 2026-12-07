@@ -170,6 +170,27 @@ footer button{margin-top:10px;background:none;border:1px solid var(--line);color
   .trap{grid-template-columns:1fr 1fr;align-items:start}
   .lede h2{font-size:26px}
 }
+
+/* phone: 표를 세로 카드로 펼친다 */
+@media (max-width:600px){
+  table.sum{display:block;min-width:0}
+  table.sum thead{display:none}
+  table.sum tbody{display:block}
+  table.sum tbody tr{display:block;padding:11px 0;border-bottom:1px solid var(--line2)}
+  table.sum tbody tr:first-child{padding-top:2px}
+  table.sum tbody tr:last-child{border-bottom:none;padding-bottom:2px}
+  table.sum tbody th{display:block;width:auto;background:none;padding:0 0 5px;font-size:12.5px;color:var(--ink);font-weight:800;border:none;letter-spacing:-.01em}
+  table.sum tbody td{display:block;padding:4px 0 4px 9px;border:none;border-left:2px solid var(--line2);font-size:13.5px;line-height:1.5}
+  table.sum tbody td + td{margin-top:3px}
+  table.sum tbody td::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.01em;margin-bottom:1px}
+  .tbl-wrap{overflow:visible}
+  .card{padding:14px}
+  .note-b{padding:12px 12px 14px}
+  .note-h{padding:12px 12px 10px}
+  .num{font-size:11.5px;padding:3px 6px}
+  .tag{font-size:10px;padding:3px 6px}
+  .note-h .when{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1154,7 +1175,7 @@ function render(){
     <div class="card" style="margin-top:${p.summary.flow?'12px':'0'}">
       <div class="tbl-wrap"><table class="sum">
         <thead><tr>${p.summary.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
-        <tbody>${p.summary.rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<th>${esc(c)}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+        <tbody>${p.summary.rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<th>${c}</th>`:`<td data-label="${esc(p.summary.head[i]||'')}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
       </table></div>
       ${p.summary.foot?`<p class="hint">↔ ${esc(p.summary.foot)}</p>`:''}
     </div>
