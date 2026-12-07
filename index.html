@@ -3,37 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
 <title>독서 개념 노트</title>
 <style>
 *,*::before,*::after{box-sizing:border-box}
 :root{
-  --bg:#ffffff; --soft:#f6f6f4; --ink:#16181b; --ink2:#454a51; --muted:#8a8f98;
-  --line:#e9e9e6; --line2:#f1f1ee;
-  --accent:#2f6df6; --accent-soft:#eaf1ff; --accent-ink:#1b489f;
-  --bad:#9b9b9b; --good-soft:#effaf4; --good-ink:#0b5c41; --good:#11865f;
+  color-scheme:light dark;
+  --bg:#ffffff; --soft:#f5f6f3; --ink:#111827; --ink2:#333b46; --muted:#6b7280;
+  --line:#e5e7eb; --line2:#f0f1ee;
+  --accent:#1d4ed8; --accent-soft:#eef3ff; --accent-ink:#1740a6;
+  --bad:#7e838c; --good-bg:#fff9f7; --good-line:#fbd5cd;
+  --r:#dc2626; --b:#2563eb; --g:#15803d; --y:#fef08a; --yline:#f2e08a;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#191919; --soft:#222325; --ink:#ededed; --ink2:#c3c6cb; --muted:#8b8f96;
-    --line:#2c2d30; --line2:#252629;
-    --accent:#8aabff; --accent-soft:#1e2740; --accent-ink:#c6d4ff;
-    --bad:#8f8f8f; --good-soft:#182b24; --good-ink:#b7ecd6; --good:#5fd0a4;
+    --bg:#14161a; --soft:#1f2329; --ink:#f3f5f8; --ink2:#d6dbe3; --muted:#9aa3af;
+    --line:#2b3037; --line2:#23272d;
+    --accent:#9bb9ff; --accent-soft:#1c2536; --accent-ink:#d3e0ff;
+    --bad:#8b929c; --good-bg:#151c1a; --good-line:#2b3a35;
+    --r:#ff8a80; --b:#82b1ff; --g:#6ee7a8; --y:rgba(254,240,138,.32); --yline:rgba(254,240,138,.5);
   }
 }
-html{-webkit-text-size-adjust:100%}
+html{background:var(--bg); -webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
-  font-size:17px; line-height:1.78; letter-spacing:-.012em;
+  font-size:17px; line-height:1.8; letter-spacing:-.012em;
   -webkit-font-smoothing:antialiased; word-break:keep-all;
 }
-.wrap{max-width:660px;margin:0 auto;padding:0 22px 88px}
+.wrap{max-width:660px;margin:0 auto;padding:0 22px 96px}
 
 header.top{
-  position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 92%, transparent);
+  position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter:saturate(180%) blur(12px); -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid transparent;
 }
 .top-in{padding:16px 22px 0; max-width:660px; margin:0 auto}
 .brand{display:flex;align-items:center;gap:8px;padding-bottom:12px}
@@ -48,19 +53,34 @@ header.top{
 .tab[aria-selected="true"]{background:var(--soft);color:var(--ink);font-weight:750}
 .tab.soon{opacity:.42}
 
-.lede{margin:34px 0 0}
-.lede h2{margin:0 0 10px;font-size:27px;font-weight:800;letter-spacing:-.04em;line-height:1.34}
-.lede p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.65}
+.lede{margin:36px 0 0}
+.lede h2{margin:0 0 12px;font-size:28px;font-weight:800;letter-spacing:-.04em;line-height:1.32}
+.lede p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.66}
 
-section{margin:46px 0 0}
-.step{display:flex;align-items:baseline;gap:9px;margin:0 0 18px}
+/* 4색 범례 */
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 0 0;padding:11px 14px;background:var(--soft);border:1px solid var(--line2);border-radius:11px;font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+.legend b{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink2)}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.legend .c1{background:var(--r)}
+.legend .c2{background:var(--b)}
+.legend .c3{background:var(--g)}
+.legend .c4{background:var(--y);box-shadow:inset 0 0 0 1px var(--yline)}
+
+section{margin:54px 0 0}
+.step{display:flex;align-items:baseline;gap:9px;margin:0 0 20px}
 .step .n{font-size:14px;font-weight:800;color:var(--accent);letter-spacing:0}
 .step h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.035em}
 
+/* 4색 필기 */
+.kr{color:var(--r);font-weight:800}
+.kb{color:var(--b);font-weight:700}
+.kg{color:var(--g);font-weight:600}
+mark{background:linear-gradient(180deg,transparent 52%, var(--y) 52%);color:inherit;font-weight:750;padding:0 2px;border-radius:2px}
+
 /* flow */
-.flowcap{margin:0 0 9px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
-.flow{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 4px}
-.flow .s{flex:none;background:var(--soft);border-radius:10px;padding:9px 14px;font-size:14.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.flowcap{margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.flow{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 6px}
+.flow .s{flex:none;background:var(--soft);border-radius:10px;padding:9px 14px;font-size:14.5px;font-weight:600;color:var(--ink2);white-space:nowrap;max-width:100%}
 .flow .s.key{background:var(--accent-soft);color:var(--accent-ink);font-weight:750}
 .flow .ar{flex:none;align-self:center;color:var(--muted);font-size:13px}
 
@@ -86,29 +106,24 @@ td b,th b{font-weight:750;color:var(--ink)}
 
 /* principles */
 .pts{margin:0;padding:0;list-style:none}
-.pts li{padding:15px 0;font-size:16.5px;line-height:1.68;color:var(--ink2)}
+.pts li{padding:18px 0;font-size:17px;line-height:1.76;color:var(--ink2)}
 .pts li + li{border-top:1px solid var(--line2)}
-.pts b{color:var(--ink);font-weight:750}
-
-/* highlight */
-mark{background:linear-gradient(180deg,transparent 56%, #ffec9e 56%);color:inherit;font-weight:700;padding:0 2px;border-radius:2px}
-@media (prefers-color-scheme: dark){
-  mark{background:linear-gradient(180deg,transparent 56%, rgba(255,214,64,.30) 56%);color:#fff}
-}
+.pts li b{color:var(--ink);font-weight:750}
 
 /* traps */
 .traps{display:grid;gap:0}
-.t{padding:20px 0;border-bottom:1px solid var(--line2)}
-.t:first-child{padding-top:6px}
-.t:last-child{border-bottom:none}
+.t{padding:24px 0;border-bottom:1px solid var(--line2)}
+.t:first-child{padding-top:4px}
+.t:last-child{border-bottom:none;padding-bottom:6px}
 .t .bad,.t .good{display:flex;gap:10px;margin:0}
-.t .bad{color:var(--bad);font-size:15px;line-height:1.6}
-.t .good{margin-top:8px;font-size:17px;line-height:1.66;font-weight:650;color:var(--ink);padding:9px 12px;background:var(--good-soft);border-radius:10px}
-.t .bad .mk,.t .good .mk{flex:none;font-size:13px;line-height:1.7;opacity:.85}
-.t .good .mk{color:var(--good)}
+.t .bad{color:var(--bad);font-size:15px;line-height:1.62}
+.t .good{margin-top:10px;font-size:17.5px;line-height:1.68;font-weight:600;color:var(--ink);padding:12px 15px;background:var(--good-bg);border:1px solid var(--good-line);border-radius:12px}
+.t .bad .mk,.t .good .mk{display:none}
+.t .bad > span:first-child::before{content:"❌ ";color:#c3c8ce}
+.t .good > span:first-child::before{content:"⭕ ";color:#e08a76}
 .t .good b{font-weight:800}
 
-footer{margin:56px 0 0;padding:22px 0 0;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;text-align:center}
+footer{margin:64px 0 0;padding:24px 0 0;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;text-align:center}
 
 .soonbox{margin-top:24px;background:var(--soft);border-radius:14px;padding:38px 22px;text-align:center}
 .soonbox h3{margin:0 0 8px;font-size:17px}
@@ -124,6 +139,13 @@ footer{margin:56px 0 0;padding:22px 0 0;border-top:1px solid var(--line);color:v
 </header>
 <main class="wrap" id="app"></main>
 <script>
+const LEGEND = `<p class="legend">
+  <b><i class="c1"></i>중요</b>
+  <b><i class="c2"></i>잊으면 안 됨</b>
+  <b><i class="c3"></i>부가 설명</b>
+  <b><i class="c4"></i>키워드</b>
+</p>`;
+
 const PASSAGES = [
 {
   id: "fx",
@@ -131,36 +153,27 @@ const PASSAGES = [
   title: "환율 모형",
   sub: "먼델-플레밍과 통화주의. 무엇이 다르고 무엇이 같은지만 잡으면 된다.",
   made: "2026.12.08",
-  flowLabel: "먼델-플레밍의 사슬",
-  flow: [
-    {t:"통화량 늘면"},
-    {t:"이자율 내림"},
-    {t:"자본 유출"},
-    {t:"환율 오름", key:true},
-    {t:"수출 늘고"},
-    {t:"경상 적자 축소", key:true}
-  ],
   principles: [
-    "먼델-플레밍은 환율을 <mark>국제 수지(경상+자본)</mark>가 균형을 이루는 수준에서 정해진다고 본다.",
-    "소득이 늘면 수입이 늘어 경상 수지는 적자가 되고, 먼델-플레밍에서는 환율이 <mark>오른다</mark>.",
-    "통화주의는 소득 증가를 <mark>공급 요인의 개선</mark>으로 본다. 화폐 수요가 늘면 자국 통화 가치가 올라 환율은 <mark>내린다</mark>.",
-    "통화량이 늘 때 먼델-플레밍은 자본 이동성과 무관하게 <mark>언제나 환율이 오르고</mark> 폭만 달라진다. 통화주의는 <mark>외국이 더 많이 늘리면 오히려 내릴 수 있다</mark>고 본다.",
-    "재정 지출 확대는 먼델-플레밍에서 <mark>자본 이동성</mark>에 따라 방향이 갈린다. 이동성이 높으면 자본 유입이 적자를 덮어 환율이 내리고, 낮으면 적자가 남아 오른다.",
-    "두 모형 모두 <mark>변동 환율제</mark>를 전제한다. 예측이 갈리는 것은 환율 제도가 아니라 모형 때문이다.",
-    "모형은 <mark>내적 정합성</mark>과 <mark>현실 설명력</mark>을 모두 갖춰야 선택된다. 환율이 올라 수출이 늘면 줄어드는 것은 경상 수지 적자다."
+    "<span class=\"kr\">먼델-플레밍</span>은 환율을 <mark>국제 수지(경상+자본)</mark>가 균형을 이루는 수준에서 정해진다고 본다.",
+    "소득이 늘면 수입이 늘어 경상 수지는 <span class=\"kb\">적자</span>가 되고, 먼델-플레밍에서는 환율이 <span class=\"kr\">오른다</span>.",
+    "통화주의는 소득 증가를 <mark>공급 요인의 개선</mark>으로 본다. <span class=\"kg\">화폐 수요가 늘면 자국 통화 가치가 올라</span> 환율은 <span class=\"kr\">내린다</span>.",
+    "통화량이 늘 때 먼델-플레밍은 자본 이동성과 무관하게 <span class=\"kr\">언제나 환율이 오르고</span> 폭만 달라진다. 통화주의는 <span class=\"kb\">외국이 더 많이 늘리면 오히려 내릴 수 있다</span>고 본다.",
+    "재정 지출 확대는 먼델-플레밍에서 <mark>자본 이동성</mark>에 따라 방향이 갈린다. <span class=\"kg\">이동성이 높으면 자본 유입이 적자를 덮어 환율이 내리고, 낮으면 적자가 남아 오른다.</span>",
+    "두 모형 모두 <span class=\"kr\">변동 환율제</span>를 전제한다. <span class=\"kb\">예측이 갈리는 것은 환율 제도가 아니라 모형 때문이다.</span>",
+    "모형은 <mark>내적 정합성</mark>과 <mark>현실 설명력</mark>을 모두 갖춰야 선택된다. <span class=\"kg\">환율이 올라 수출이 늘면 줄어드는 것은 경상 수지 적자다.</span>"
   ],
   traps: [
-    {bad:"먼델-플레밍도 상황에 따라 방향이 반대다", good:"<mark>먼델-플레밍은 방향이 같고 폭만</mark> 다르다"},
-    {bad:"통화주의에서도 통화량이 늘면 무조건 오른다", good:"통화주의는 <mark>외국이 더 늘리면 오히려 내린다</mark>"},
-    {bad:"환율이 올라 수출이 늘면 자본 수지 흑자가 줄어든다", good:"줄어드는 건 <mark>경상 수지 적자</mark>"},
-    {bad:"두 모형의 예측 차이는 환율 제도 탓", good:"제도는 같고 <mark>모형</mark>이 다르다"},
-    {bad:"이동성 낮으면 환율이 안 오른다", good:"먼델-플레밍은 <mark>덜 오를 뿐</mark>, 오른다"},
-    {bad:"소득이 늘면 이자율이 내린다", good:"소득이 늘면 이자율은 <mark>오른다</mark>. 내리는 건 통화량을 늘릴 때"},
-    {bad:"논리만 맞으면 모형으로 채택된다", good:"<mark>현실 설명력</mark>까지 갖춰야 한다"},
-    {bad:"자산 조정이 느린 쪽이 통화주의", good:"즉각 조정 = <mark>통화주의</mark>, 느린 쪽 = <mark>먼델-플레밍</mark>"},
-    {bad:"통화주의도 소득 증가를 수요에서 찾는다", good:"통화주의는 <mark>공급 요인</mark>의 개선"},
-    {bad:"이동성이 낮은 나라의 흑자 유지는 이동성이 높아서", good:"조건과 <mark>모순</mark>. 자본 유입이 작아서다"},
-    {bad:"두 모형의 예측이 같아도 모형을 가릴 수 있다", good:"같으면 <mark>가릴 수 없다</mark>. 한쪽만 예측한 결과로 판단"}
+    {bad:"먼델-플레밍도 상황에 따라 <span class=\"kb\">방향이 반대</span>다", good:"<span class=\"kr\">먼델-플레밍은 방향이 같고</span> <mark>폭만</mark> 다르다"},
+    {bad:"통화주의에서도 통화량이 늘면 <span class=\"kb\">무조건 오른다</span>", good:"통화주의는 <span class=\"kb\">외국이 더 늘리면</span> <span class=\"kr\">오히려 내린다</span>"},
+    {bad:"환율이 올라 수출이 늘면 <span class=\"kb\">자본 수지 흑자</span>가 줄어든다", good:"줄어드는 건 <span class=\"kr\">경상 수지 적자</span>"},
+    {bad:"두 모형의 예측 차이는 <span class=\"kb\">환율 제도 탓</span>", good:"제도는 같고 <span class=\"kr\">모형</span>이 다르다"},
+    {bad:"이동성 낮으면 환율이 <span class=\"kb\">안 오른다</span>", good:"먼델-플레밍은 <mark>덜 오를 뿐</mark>, <span class=\"kr\">오른다</span>"},
+    {bad:"소득이 늘면 <span class=\"kb\">이자율이 내린다</span>", good:"소득이 늘면 이자율은 <span class=\"kr\">오른다</span>. <span class=\"kg\">내리는 건 통화량을 늘릴 때</span>"},
+    {bad:"<span class=\"kb\">논리만 맞으면</span> 모형으로 채택된다", good:"<mark>현실 설명력</mark>까지 <span class=\"kr\">갖춰야</span> 한다"},
+    {bad:"자산 조정이 <span class=\"kb\">느린 쪽이 통화주의</span>", good:"<mark>즉각 조정</mark> = <span class=\"kr\">통화주의</span>, 느린 쪽 = <span class=\"kr\">먼델-플레밍</span>"},
+    {bad:"통화주의도 소득 증가를 <span class=\"kb\">수요에서</span> 찾는다", good:"통화주의는 <mark>공급 요인</mark>의 <span class=\"kr\">개선</span>"},
+    {bad:"이동성이 낮은 나라의 흑자 유지는 <span class=\"kb\">이동성이 높아서</span>", good:"조건과 <span class=\"kr\">모순</span>. <span class=\"kg\">자본 유입이 작아서다</span>"},
+    {bad:"예측이 같아도 <span class=\"kb\">모형을 가릴 수 있다</span>", good:"같으면 <span class=\"kr\">가릴 수 없다</span>. <span class=\"kg\">한쪽만 예측한 결과로 판단</span>"}
   ]
 },
 {
@@ -172,31 +185,30 @@ const PASSAGES = [
   flowLabel: "물권 변동의 순서",
   flow: [
     {t:"매매 계약"},
-    {t:"채무 발생"},
     {t:"물권 행위", key:true},
     {t:"등기 · 인도", key:true},
     {t:"물권 변동"}
   ],
   principles: [
-    "물권은 물건을 직접 지배하는 <mark>배타적</mark> 권리이고, 채권은 특정인에게 행위를 청구하는 <mark>상대적</mark> 권리다.",
-    "매매 계약은 <mark>채권 행위</mark>다. 채권·채무만 생길 뿐 소유권은 그대로 매도인에게 있고, 이전은 별개의 <mark>물권 행위</mark>로 일어난다.",
-    "<mark>의사주의</mark>(프랑스 민법)는 당사자의 의사 표시만으로 물권이 변동된다고 보고, 등기·인도는 <mark>제3자에게 대항</mark>하기 위한 요건으로 본다.",
-    "<mark>형식주의(성립요건주의)</mark>(독일 민법, 우리 민법)는 등기·인도 같은 공시 방법을 갖춰야 효력이 생기고, <mark>당사자 사이에서도</mark> 마찬가지다.",
-    "그래서 우리 민법에서 부동산은 <mark>등기</mark>, 동산은 <mark>인도</mark>가 있어야 소유권이 넘어간다. 대금을 냈다고 소유자가 되지 않는다.",
-    "성립요건주의에서는 효력이 생긴 순간 이미 공시로 외부에 드러나 있으므로 효력이 <mark>당사자·제3자 모두 같다</mark>. 법률관계가 명확해지고 거래 안전에 유리하다.",
-    "채권 행위와 물권 행위를 분리해 보는 견해에서는 원인 행위가 무효여도 이미 이전된 소유권이 <mark>유지될 수 있다</mark>."
+    "물권은 물건을 직접 지배하는 <span class=\"kr\">배타적</span> 권리이고, 채권은 특정인에게 행위를 청구하는 <span class=\"kg\">상대적</span> 권리다.",
+    "매매 계약은 <mark>채권 행위</mark>다. <span class=\"kg\">채권·채무만 생길 뿐 소유권은 그대로 매도인에게 있고</span>, 이전은 별개의 <mark>물권 행위</mark>로 일어난다.",
+    "<mark>의사주의</mark>(프랑스 민법)는 당사자의 의사 표시만으로 물권이 변동된다고 보고, 등기·인도는 <span class=\"kb\">제3자에게 대항</span>하기 위한 요건으로 본다.",
+    "<mark>형식주의(성립요건주의)</mark>(독일 민법, 우리 민법)는 등기·인도 같은 공시 방법을 갖춰야 효력이 생기고, <span class=\"kb\">당사자 사이에서도</span> 마찬가지다.",
+    "그래서 우리 민법에서 부동산은 <mark>등기</mark>, 동산은 <mark>인도</mark>가 있어야 소유권이 넘어간다. <span class=\"kr\">대금을 냈다고 소유자가 되지 않는다.</span>",
+    "성립요건주의에서는 효력이 생긴 순간 이미 공시로 외부에 드러나 있으므로 효력이 <span class=\"kr\">당사자·제3자 모두 같다</span>. <span class=\"kg\">법률관계가 명확해지고 거래 안전에 유리하다.</span>",
+    "채권 행위와 물권 행위를 분리해 보는 견해에서는 원인 행위가 무효여도 이미 이전된 소유권이 <span class=\"kb\">유지될 수 있다</span>."
   ],
   traps: [
-    {bad:"계약서에 도장을 찍으면 내 물건", good:"채무만 생기고 소유권은 <mark>매도인</mark>에게 있다"},
-    {bad:"대금을 냈으니 동산은 내 것", good:"동산은 <mark>인도</mark>해야 넘어온다"},
-    {bad:"등기는 제3자용이니 당사자 사이 효력과 무관", good:"<mark>형식주의</mark>에서는 당사자 사이에서도 효력 요건"},
-    {bad:"등기를 요구하니 의사주의", good:"공시를 요구하면 <mark>형식주의</mark>. 의사주의는 <mark>대항요건</mark>"},
-    {bad:"성립요건주의에서 매매 계약 + 등기 = 물권 행위", good:"결합하는 건 <mark>물권 행위</mark> + 등기"},
-    {bad:"의사주의에서 등기는 쓸모없다", good:"등기가 없으면 <mark>제3자에게 주장하지 못한다</mark>"},
-    {bad:"의사주의는 물권과 채권을 구분하지 않는다", good:"구분은 <mark>그대로</mark> 유지된다"},
-    {bad:"형식주의에서 등기 전 매수인은 아무 권리가 없다", good:"<mark>채권</mark>은 가지고 있다"},
+    {bad:"계약서에 도장을 찍으면 내 물건", good:"채무만 생기고 소유권은 <span class=\"kr\">매도인</span>에게 있다"},
+    {bad:"대금을 냈으니 동산은 내 것", good:"동산은 <mark>인도</mark>해야 <span class=\"kr\">넘어온다</span>"},
+    {bad:"등기는 제3자용이니 당사자 사이 효력과 무관", good:"<span class=\"kr\">형식주의</span>에서는 당사자 사이에서도 <mark>효력 요건</mark>"},
+    {bad:"등기를 요구하니 의사주의", good:"공시를 요구하면 <span class=\"kr\">형식주의</span>. 의사주의는 <mark>대항요건</mark>"},
+    {bad:"매매 계약 + 등기 = 물권 행위", good:"결합하는 건 <mark>물권 행위</mark> + 등기"},
+    {bad:"의사주의에서 등기는 쓸모없다", good:"등기가 없으면 <span class=\"kb\">제3자에게 주장하지 못한다</span>"},
+    {bad:"의사주의는 물권과 채권을 구분하지 않는다", good:"구분은 <span class=\"kr\">그대로</span> 유지된다"},
+    {bad:"형식주의에서 등기 전 매수인은 아무 권리가 없다", good:"<span class=\"kb\">채권</span>은 가지고 있다"},
     {bad:"채권 행위가 곧 물권 변동", good:"채권 행위에는 <mark>이행</mark>이 남는다"},
-    {bad:"원인 행위가 무효면 이전도 무조건 무효", good:"<mark>분리설</mark>에서는 이전이 유효할 수 있다"}
+    {bad:"원인 행위가 무효면 이전도 무조건 무효", good:"<span class=\"kr\">분리설</span>에서는 이전이 <span class=\"kb\">유효할 수 있다</span>"}
   ]
 },
 {
@@ -209,30 +221,28 @@ const PASSAGES = [
   flow: [
     {t:"접도 요건"},
     {t:"건축선", key:true},
-    {t:"가각정리"},
-    {t:"대지면적", key:true},
-    {t:"건폐율 · 용적률"},
-    {t:"층수", key:true}
+    {t:"대지면적"},
+    {t:"건폐율 · 용적률", key:true}
   ],
   principles: [
     "「국토의 계획 및 이용에 관한 법률」이 토지의 용도와 개발 밀도를 정하고, 「건축법」이 <mark>건폐율·용적률·높이</mark> 같은 규모 기준을 정한다.",
-    "대지는 도로에 <mark>2m 이상</mark> 접해야 하고, 그 도로는 보행과 자동차 통행이 모두 가능하면서 너비 <mark>4m</mark>를 갖춰야 한다. 사람이 드나드는 데 지장이 없도록 하기 위해서다.",
-    "대지면적은 지형의 경사를 무시한 <mark>수평투영면적</mark>으로 계산한다. 실제 표면적이 아니다.",
-    "도로가 4m보다 좁으면 도로 중심선에서 <mark>2m</mark> 물러난 선이 건축선이 된다. 너비 3m 도로의 양쪽에 대지가 있으면 건축선 사이가 4m가 된다.",
-    "너비가 모두 8m 미만인 두 도로가 <mark>120° 미만</mark>으로 만나는 모퉁이에서는 <mark>가각정리</mark>로 대지의 모퉁이를 잘라 도로에 편입한다. 한쪽이라도 8m 이상이면 적용되지 않는다.",
+    "대지는 도로에 <span class=\"kr\">2m 이상</span> 접해야 하고, 그 도로는 보행과 자동차 통행이 모두 가능하면서 너비 <span class=\"kr\">4m</span>를 갖춰야 한다. <span class=\"kg\">사람이 드나드는 데 지장이 없도록 하기 위해서다.</span>",
+    "대지면적은 지형의 경사를 무시한 <mark>수평투영면적</mark>으로 계산한다. <span class=\"kb\">실제 표면적이 아니다.</span>",
+    "도로가 4m보다 좁으면 도로 중심선에서 <span class=\"kr\">2m</span> 물러난 선이 건축선이 된다. <span class=\"kg\">너비 3m 도로의 양쪽에 대지가 있으면 건축선 사이가 4m가 된다.</span>",
+    "너비가 모두 8m 미만인 두 도로가 <mark>120° 미만</mark>으로 만나는 모퉁이에서는 <mark>가각정리</mark>로 대지의 모퉁이를 잘라 도로에 편입한다. <span class=\"kb\">한쪽이라도 8m 이상이면 적용되지 않는다.</span>",
     "건축선이 확정되어야 대지면적이 정해지고, 그 대지면적에 건폐율을 곱해 <mark>최대 건축면적</mark>, 용적률을 곱해 <mark>최대 연면적</mark>을 구한다.",
-    "모든 층을 최대 건축면적으로 채우면 층수는 <mark>용적률 ÷ 건폐율</mark>이다. 건폐율이 낮을수록 남는 땅인 <mark>공지</mark>가 넓어진다."
+    "모든 층을 최대 건축면적으로 채우면 층수는 <span class=\"kr\">용적률 ÷ 건폐율</span>이다. <span class=\"kg\">건폐율이 낮을수록 남는 땅인 공지가 넓어진다.</span>"
   ],
   traps: [
-    {bad:"대지면적은 경사를 따라 잰 실제 면적", good:"위에서 본 <mark>수평투영면적</mark>"},
-    {bad:"면적을 낸 뒤 건축선을 정한다", good:"<mark>건축선이 먼저</mark>다"},
-    {bad:"3m 도로면 양쪽 다 못 짓는다", good:"양쪽이 각 <mark>2m 물러나</mark> 건축선 사이가 4m"},
-    {bad:"좁은 도로는 한쪽만 물러난다", good:"<mark>양쪽 모두</mark> 물러난다"},
-    {bad:"4m 도로도 미달이라 물러난다", good:"4m는 <mark>충족</mark>한다. 미달은 4m 미만"},
-    {bad:"한쪽 도로가 8m여도 가각정리한다", good:"8m 이상이면 <mark>가각정리 없음</mark>"},
-    {bad:"접도 요건은 도로 중심선을 정하려는 것", good:"건물로 <mark>출입</mark>하는 데 지장이 없도록"},
-    {bad:"국토계획법이 건축물 규모 기준을 정한다", good:"규모는 <mark>건축법</mark>, 용도·밀도는 국토계획법"},
-    {bad:"층수는 용적률 그대로다", good:"용적률 <mark>÷ 건폐율</mark>"}
+    {bad:"대지면적은 경사를 따라 잰 실제 면적", good:"위에서 본 <span class=\"kr\">수평투영면적</span>"},
+    {bad:"면적을 낸 뒤 건축선을 정한다", good:"<span class=\"kr\">건축선이 먼저</span>다"},
+    {bad:"3m 도로면 양쪽 다 못 짓는다", good:"양쪽이 각 <span class=\"kr\">2m 물러나</span> 건축선 사이가 4m"},
+    {bad:"좁은 도로는 한쪽만 물러난다", good:"<span class=\"kb\">양쪽 모두</span> 물러난다"},
+    {bad:"4m 도로도 미달이라 물러난다", good:"4m는 <span class=\"kr\">충족</span>한다. <span class=\"kb\">미달은 4m 미만</span>"},
+    {bad:"한쪽 도로가 8m여도 가각정리한다", good:"<span class=\"kb\">8m 이상이면 가각정리 없음</span>"},
+    {bad:"접도 요건은 도로 중심선을 정하려는 것", good:"건물로 <span class=\"kr\">출입</span>하는 데 지장이 없도록"},
+    {bad:"국토계획법이 건축물 규모 기준을 정한다", good:"규모는 <span class=\"kr\">건축법</span>, <span class=\"kg\">용도·밀도는 국토계획법</span>"},
+    {bad:"층수는 용적률 그대로다", good:"<span class=\"kr\">용적률 ÷ 건폐율</span>"}
   ]
 },
 {
@@ -244,32 +254,31 @@ const PASSAGES = [
   flowLabel: "개념이 이어지는 순서",
   flow: [
     {t:"거울 단계"},
-    {t:"자아"},
-    {t:"언어 · 상징계", key:true},
-    {t:"결핍"},
-    {t:"대타자의 욕망", key:true},
+    {t:"상징계", key:true},
+    {t:"욕구 · 요구"},
+    {t:"욕망", key:true},
     {t:"실재계"}
   ],
   principles: [
-    "거울 단계의 아이는 파편화된 몸과 완전한 거울 이미지의 괴리에서 <mark>불안</mark>을 느끼고, 그 이미지로 <mark>자아</mark>를 만든다. 라캉은 이를 자신의 것이 아닌 <mark>거짓된 이미지</mark>로 보았다.",
-    "언어를 배우며 <mark>상징계</mark>에 완전히 편입되고, 그 과정에서 <mark>소외와 결핍</mark>이 생긴다.",
+    "거울 단계의 아이는 파편화된 몸과 완전한 거울 이미지의 괴리에서 <span class=\"kg\">불안</span>을 느끼고, 그 이미지로 <mark>자아</mark>를 만든다. 라캉은 이를 자신의 것이 아닌 <span class=\"kr\">거짓된 이미지</span>로 보았다.",
+    "언어를 배우며 <mark>상징계</mark>에 <span class=\"kr\">완전히 편입</span>되고, 그 과정에서 <span class=\"kb\">소외와 결핍</span>이 생긴다.",
     "<mark>욕구</mark>는 갈증·식욕 같은 생물학적 필요로, 확실한 대상이 있으면 충족된다.",
-    "<mark>요구</mark>는 욕구를 언어로 표현한 것이다. 겨냥한 대상은 경유일 뿐 진짜 목적은 보호자의 <mark>무조건적인 사랑</mark>이라, 요구는 현실에서 실현될 수 없다.",
-    "<mark>욕망</mark>은 요구에서 욕구를 뺀 나머지다. 결핍에서 생겨 권력·부·명예로 대상이 바뀌어도 <mark>영원히 충족되지 않는다</mark>.",
+    "<mark>요구</mark>는 욕구를 언어로 표현한 것이다. <span class=\"kg\">겨냥한 대상은 경유일 뿐</span> 진짜 목적은 보호자의 <span class=\"kr\">무조건적인 사랑</span>이라, 요구는 현실에서 <span class=\"kb\">실현될 수 없다</span>.",
+    "<mark>욕망</mark>은 요구에서 욕구를 뺀 나머지다. 결핍에서 생겨 권력·부·명예로 대상이 바뀌어도 <span class=\"kr\">영원히 충족되지 않는다</span>.",
     "언어는 나보다 먼저 있어 새로 만들거나 고칠 수 없으므로 욕망은 <mark>언어에 종속</mark>되고, 무의식은 대타자와의 관계에서 형성된다. \"인간의 욕망은 대타자의 욕망이다.\"",
-    "<mark>실재계</mark>는 상징계의 질서로는 포착할 수 없는 곳으로, 라캉은 그 경험을 욕망의 궁극적 방향으로 보았다. 쾌락 원칙을 넘어서므로 <mark>고통스러운 쾌락(주이상스)</mark>이라 부른다.",
-    "<mark>생톰</mark>은 주체 고유의 증상으로, 주이상스를 추구하는 행위이자 상징계의 법칙 대신 자기 법칙으로 새 세계를 만드는 통로다."
+    "<mark>실재계</mark>는 상징계의 질서로는 포착할 수 없는 곳으로, 라캉은 그 경험을 욕망의 궁극적 방향으로 보았다. 쾌락 원칙을 넘어서므로 <span class=\"kr\">고통스러운 쾌락(주이상스)</span>이라 부른다.",
+    "<mark>생톰</mark>은 주체 고유의 증상으로, <span class=\"kg\">주이상스를 추구하는 행위이자</span> 상징계의 법칙 대신 <span class=\"kr\">자기 법칙</span>으로 새 세계를 만드는 통로다."
   ],
   traps: [
-    {bad:"욕망은 대상이 바뀌며 충족된다", good:"치환될 뿐 <mark>충족되지 않는다</mark>"},
-    {bad:"대타자는 자라면서 만들어진다", good:"태어나기 <mark>전부터</mark> 있다"},
-    {bad:"언어를 배워도 질서 바깥에 일부 남는다", good:"상징계에 <mark>완전히 편입</mark>된다"},
-    {bad:"실재계는 현실의 쾌락 원칙", good:"쾌락 원칙을 <mark>초월</mark>한 곳"},
-    {bad:"물을 받고도 우는 건 물이 욕구의 대상이 아니라서", good:"물은 욕구의 대상. <mark>요구의 대상</mark>이 아닐 뿐"},
-    {bad:"자아는 진짜 나", good:"거울에 투영한 <mark>거짓 이미지</mark>"},
-    {bad:"주이상스는 순수한 즐거움", good:"<mark>고통이 따르는</mark> 쾌락"},
-    {bad:"요구는 언젠가 채워진다", good:"현실에서 <mark>실현될 수 없다</mark>"},
-    {bad:"생톰은 질서에 순응하는 증상", good:"질서 대신 <mark>자기 법칙</mark>을 만든다"}
+    {bad:"욕망은 대상이 바뀌며 충족된다", good:"치환될 뿐 <span class=\"kr\">충족되지 않는다</span>"},
+    {bad:"대타자는 자라면서 만들어진다", good:"태어나기 <span class=\"kr\">전부터</span> 있다"},
+    {bad:"언어를 배워도 질서 바깥에 일부 남는다", good:"상징계에 <span class=\"kr\">완전히 편입</span>된다"},
+    {bad:"실재계는 현실의 쾌락 원칙", good:"쾌락 원칙을 <span class=\"kr\">초월</span>한 곳"},
+    {bad:"요구한 대상이 채워지면 요구도 끝난다", good:"진짜 목적은 <span class=\"kr\">무조건적인 사랑</span>이라 <span class=\"kb\">현실에서 채워질 수 없다</span>"},
+    {bad:"자아는 진짜 나", good:"거울에 투영한 <span class=\"kr\">거짓 이미지</span>"},
+    {bad:"주이상스는 순수한 즐거움", good:"<span class=\"kb\">고통이 따르는</span> 쾌락"},
+    {bad:"요구는 언젠가 채워진다", good:"현실에서 <span class=\"kr\">실현될 수 없다</span>"},
+    {bad:"생톰은 질서에 순응하는 증상", good:"질서 대신 <span class=\"kr\">자기 법칙</span>을 만든다"}
   ]
 },
 {
@@ -281,32 +290,30 @@ const PASSAGES = [
   flowLabel: "홉스의 정신 사슬",
   flow: [
     {t:"감각"},
-    {t:"상상"},
     {t:"정념"},
-    {t:"숙고"},
     {t:"의지", key:true},
     {t:"의지적 운동", key:true}
   ],
   principles: [
-    "홉스는 정신을 신체와 분리할 수 없으며 정신 활동도 <mark>운동</mark>으로 설명했다. 생명적 운동은 정신 개입 없이 계속되고(호흡·순환), <mark>의지적 운동</mark>에는 정신 활동이 개입한다.",
+    "홉스는 정신을 신체와 분리할 수 없으며 정신 활동도 <span class=\"kr\">운동</span>으로 설명했다. <span class=\"kg\">생명적 운동은 정신 개입 없이 계속되고(호흡·순환), 의지적 운동에는 정신 활동이 개입한다.</span>",
     "감각 → 상상 → <mark>정념</mark>(욕망·혐오) → 숙고 → <mark>의지</mark> → 의지적 운동으로 이어지는 것이 홉스의 '정신의 담론'이다.",
-    "규제된 정신의 담론에는 결과에서 원인을 찾는 것(<mark>동물도 가능</mark>)과 <mark>원인에서 결과를 예상</mark>하는 것(인간만 가능)이 있다. 언어 덕분에 인간은 계약을 맺고 사회를 보존한다.",
-    "헤일스는 인지를 <mark>의미를 다루는 일</mark>, 곧 암호 체계를 해석하고 처리하는 과정으로 보고 그 주체를 <mark>인지자</mark>라 불렀다. 의식은 인지의 전제가 아니라 결과다.",
-    "<mark>핵심 의식</mark>은 지금 처한 환경을 탐색하는 것으로 포유류와 문어 등이 가지고, <mark>확장 의식</mark>은 과거·현재·미래를 이어 정체성을 세우는 것으로 언어 사용자와 일부 영장류가 가진다.",
-    "<mark>비의식적 인지</mark>는 의식의 개입 없이 정보를 처리하는 것으로, 의식적 인지보다 정보를 <mark>훨씬 빠르게</mark> 처리해 패턴을 찾아낸다.",
-    "헤일스는 인공지능을 비롯한 기술적 시스템에 주목했으므로, 그에게 인지는 <mark>인간만의 것</mark>이 아니다."
+    "규제된 정신의 담론에는 결과에서 원인을 찾는 것(<span class=\"kg\">동물도 가능</span>)과 <span class=\"kr\">원인에서 결과를 예상</span>하는 것(인간만 가능)이 있다. <span class=\"kg\">언어 덕분에 인간은 계약을 맺고 사회를 보존한다.</span>",
+    "헤일스는 인지를 <mark>의미를 다루는 일</mark>, 곧 암호 체계를 해석하고 처리하는 과정으로 보고 그 주체를 <mark>인지자</mark>라 불렀다. <span class=\"kb\">의식은 인지의 전제가 아니라 결과다.</span>",
+    "<mark>핵심 의식</mark>은 지금 처한 환경을 탐색하는 것으로 포유류와 문어 등이 가지고, <mark>확장 의식</mark>은 과거·현재·미래를 이어 정체성을 세우는 것으로 <span class=\"kb\">언어 사용자와 일부 영장류</span>가 가진다.",
+    "<mark>비의식적 인지</mark>는 의식의 개입 없이 정보를 처리하는 것으로, 의식적 인지보다 정보를 <span class=\"kr\">훨씬 빠르게</span> 처리해 패턴을 찾아낸다.",
+    "헤일스는 인공지능을 비롯한 기술적 시스템에 주목했으므로, 그에게 인지는 <span class=\"kr\">인간만의 것이 아니다</span>."
   ],
   traps: [
-    {bad:"홉스는 정신이 신체와 분리된다고 봤다", good:"분리 = <mark>데카르트</mark>, 결합 = <mark>홉스</mark>"},
-    {bad:"홉스는 동물에게 정신 활동이 없다고 봤다", good:"홉스에게 동물도 의지적 운동을 한다. 인간만인 건 <mark>원인→결과</mark>"},
-    {bad:"홉스는 감정을 '정동'이라 했다", good:"홉스의 용어는 <mark>정념</mark>(욕망·혐오)"},
-    {bad:"헤일스는 의식이 있어야 인지가 일어난다고 봤다", good:"헤일스에게 의식은 인지의 <mark>결과</mark>"},
-    {bad:"비의식적 인지가 의식적 인지보다 느리다", good:"헤일스에게 비의식적 인지가 <mark>훨씬 빠르다</mark>"},
-    {bad:"확장 의식은 모든 포유류가 가진다", good:"언어 사용자와 <mark>일부 영장류</mark>"},
-    {bad:"홉스도 인지자와 협력해 정보를 처리한다고 봤다", good:"<mark>인지자</mark>는 헤일스의 개념"},
-    {bad:"미래 예측과 전략은 핵심 의식", good:"둘 다 <mark>확장 의식</mark>"},
-    {bad:"까마귀의 물병은 원인→결과", good:"<mark>결과→원인</mark>, 수단을 찾은 것"},
-    {bad:"수첩도 인지자", good:"수첩은 <mark>도구</mark>. 늘 이용할 수 있고 의심 없이 받아들여야 할 때만 마음의 일부"}
+    {bad:"홉스는 정신이 신체와 분리된다고 봤다", good:"홉스에게 정신은 신체와 <span class=\"kr\">분리될 수 없다</span>"},
+    {bad:"홉스는 동물에게 정신 활동이 없다고 봤다", good:"동물도 의지적 운동을 한다. <span class=\"kb\">인간만인 건 원인→결과</span>"},
+    {bad:"홉스는 감정을 '<span class=\"kb\">정동</span>'이라 했다", good:"홉스의 용어는 <span class=\"kr\">정념</span>(욕망·혐오)"},
+    {bad:"헤일스는 의식이 있어야 인지가 일어난다고 봤다", good:"의식은 인지의 <span class=\"kr\">결과</span>"},
+    {bad:"비의식적 인지가 의식적 인지보다 느리다", good:"<span class=\"kr\">훨씬 빠르다</span>"},
+    {bad:"확장 의식은 모든 포유류가 가진다", good:"<span class=\"kb\">언어 사용자와 일부 영장류</span>"},
+    {bad:"홉스도 인지자와 협력해 정보를 처리한다고 봤다", good:"<span class=\"kb\">인지자</span>는 헤일스의 개념"},
+    {bad:"미래 예측과 전략은 핵심 의식", good:"둘 다 <span class=\"kr\">확장 의식</span>"},
+    {bad:"결과에서 원인을 찾는 것도 <span class=\"kb\">인간만</span> 가능하다", good:"동물도 가능. 인간만인 건 <span class=\"kr\">원인→결과 예상</span>"},
+    {bad:"헤일스에게 인지는 <span class=\"kb\">인간만의 것</span>", good:"기술적 시스템도 <span class=\"kr\">인지자</span>가 될 수 있다"}
   ]
 },
 { id: "eye", tab: "안구 안전도", soon: true, note: "지문 사진을 보내 주면 같은 형식으로 정리해 둘게요." },
@@ -340,6 +347,7 @@ function render(){
     <h2>${p.title}</h2>
     <p>${p.sub}</p>
   </div>
+  ${LEGEND}
 
   <section>
     <div class="step"><span class="n">1</span><h3>핵심 개념 한눈에</h3></div>
@@ -355,8 +363,8 @@ function render(){
   <section>
     <div class="step"><span class="n">2</span><h3>헷갈리기 쉬운 함정</h3></div>
     <div class="traps">${p.traps.map(t=>`<article class="t">
-      <p class="bad"><span class="mk">❌</span><span>${t.bad}</span></p>
-      <p class="good"><span class="mk">⭕</span><span>${t.good}</span></p>
+      <p class="bad"><span>${t.bad}</span></p>
+      <p class="good"><span>${t.good}</span></p>
     </article>`).join('')}</div>
   </section>
 
