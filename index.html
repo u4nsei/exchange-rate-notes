@@ -69,6 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:15.5px;margin-top:6px}
 th,td{text-align:left;vertical-align:top;padding:15px 0;border-bottom:1px solid var(--line2)}
 tr:last-child th,tr:last-child td{border-bottom:none}
 thead th{font-size:13px;font-weight:700;color:var(--muted);padding:0 0 10px;border-bottom:1px solid var(--line)}
+thead th:first-child{width:92px}
 tbody th{width:92px;padding-right:14px;color:var(--muted);font-weight:600;font-size:14px}
 td{color:var(--ink);line-height:1.65}
 td b,th b{font-weight:750;color:var(--ink)}
@@ -130,20 +131,20 @@ const PASSAGES = [
   sub: "먼델-플레밍과 통화주의. 결론이 갈리는 지점만 잡으면 된다.",
   made: "2026.12.08",
   flow: [
-    {t:"통화량 ↑"},
-    {t:"이자율 ↓"},
+    {t:"통화량 늘면"},
+    {t:"이자율 내림"},
     {t:"자본 유출"},
-    {t:"환율 ↑", key:true},
-    {t:"수출 ↑"},
+    {t:"환율 오름", key:true},
+    {t:"수출 늘고"},
     {t:"경상 적자 축소", key:true}
   ],
   table: {
     head: ["", "먼델-플레밍", "통화주의"],
     rows: [
       ["환율 결정", "국제 수지 <b>균형점</b>", "자산의 <b>상대적 수요</b>"],
-      ["소득 ↑", "경상 적자 → 환율 <b>↑</b>", "화폐 수요 ↑ → 환율 <b>↓</b>"],
-      ["재정 지출 ↑", "이동성 높으면 ↓, 낮으면 ↑", "환율 ↓"],
-      ["통화량 ↑", "환율 ↑ (폭만 다름)", "환율 ↑"]
+      ["소득 늘면", "경상 적자 → 환율 <b>오름</b>", "화폐 수요 늘어 환율 <b>내림</b>"],
+      ["재정 지출 늘면", "이동성 높으면 내림, 낮으면 오름", "환율 내림"],
+      ["통화량 늘면", "환율 오름 (폭만 다름)", "환율 오름"]
     ]
   },
   principles: [
@@ -158,7 +159,7 @@ const PASSAGES = [
     {bad:"환율 상승이 자본 수지 흑자를 줄인다", good:"줄어드는 건 <mark>경상 수지 적자</mark>"},
     {bad:"예측 차이는 환율 제도 탓", good:"제도는 같고 <mark>모형</mark>이 다르다"},
     {bad:"이동성 낮으면 환율이 안 오른다", good:"<mark>덜</mark> 오를 뿐, 오른다"},
-    {bad:"소득이 늘면 이자율이 내린다", good:"소득 ↑ → 이자율 <mark>상승</mark>. 하락은 통화량 늘릴 때"},
+    {bad:"소득이 늘면 이자율이 내린다", good:"소득 늘면 이자율 <mark>상승</mark>. 하락은 통화량 늘릴 때"},
     {bad:"논리만 맞으면 모형으로 채택된다", good:"<mark>현실 설명력</mark>까지 갖춰야 한다"},
     {bad:"자산 조정이 느린 쪽이 통화주의", good:"즉각 조정이 통화주의, 느린 쪽이 <mark>먼델-플레밍</mark>"},
     {bad:"통화주의도 소득 증가를 수요에서 찾는다", good:"통화주의는 <mark>공급 요인</mark>의 개선"},
