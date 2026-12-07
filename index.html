@@ -3,490 +3,1245 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f5fa">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="format-detection" content="telephone=no">
-<title>환율 모형 오답노트</title>
-<script>document.documentElement.className += " js";</script>
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<title>독서 오답 정리 노트</title>
 <style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --ink:#191b1f; --ink2:#3b4048; --muted:#6d7480;
+  --line:#e5e8ed; --line2:#eef1f5;
+  --accent:#2f6df6; --accent-soft:#edf3ff; --accent-ink:#1b4bc4;
+  --bad:#cf3b3b; --bad-soft:#fdefef;
+  --good:#16825c; --good-soft:#ebf8f1;
+  --warn:#9a6a12; --warn-soft:#fdf5e4;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 6px 18px rgba(16,24,40,.04);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
   :root{
-    --bg:#f2f5fa;
-    --card:#ffffff;
-    --ink:#1b2233;
-    --sub:#5d6884;
-    --line:#e4e9f3;
-    --brand:#4b62e0;
-    --brand-soft:#eef1fe;
-    --ok:#0e9f6e;
-    --ok-soft:#e6f7ef;
-    --no:#dd2626;
-    --no-soft:#fdeceb;
-    --warn:#a1620a;
-    --warn-soft:#fff8e8;
-    --shadow:0 1px 2px rgba(21,32,66,.05), 0 6px 18px rgba(21,32,66,.06);
+    --bg:#101216; --card:#181b21; --ink:#eceef2; --ink2:#c8ccd4; --muted:#8f96a3;
+    --line:#262a32; --line2:#20242b;
+    --accent:#6c95ff; --accent-soft:#1c2740; --accent-ink:#b9cbff;
+    --bad:#ff8080; --bad-soft:#3a1f1f;
+    --good:#5fd3a3; --good-soft:#13301f;
+    --warn:#e0b25f; --warn-soft:#332611;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px rgba(0,0,0,.28);
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0f1320;
-      --card:#171d2c;
-      --ink:#e9edf7;
-      --sub:#9aa6c2;
-      --line:#262d42;
-      --brand:#93a4ff;
-      --brand-soft:#1e2542;
-      --ok:#5ade9e;
-      --ok-soft:#12291f;
-      --no:#ff8080;
-      --no-soft:#2c1719;
-      --warn:#f5c06a;
-      --warn-soft:#2a2213;
-      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 20px rgba(0,0,0,.25);
-    }
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html{-webkit-text-size-adjust:100%;}
-  body{
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
-    font-size:16px;
-    line-height:1.6;
-    padding:0 env(safe-area-inset-right) calc(28px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
-    word-break:keep-all;
-  }
-  .wrap{max-width:720px;margin:0 auto;padding:0 14px;}
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  font-size:16px; line-height:1.62; letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 64px}
 
-  header.top{padding:22px 0 12px;}
-  .kicker{
-    display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;
-    color:var(--brand);background:var(--brand-soft);
-    padding:4px 10px;border-radius:999px;
-  }
-  h1{font-size:24px;line-height:1.3;margin:10px 0 4px;letter-spacing:-.02em;}
-  .sub{font-size:13px;color:var(--sub);margin:0;}
+/* header */
+header.top{
+  position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:saturate(180%) blur(14px); -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.top-in{padding:12px 16px 0; max-width:760px; margin:0 auto}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:26px;height:26px;border-radius:9px;background:linear-gradient(140deg,#2f6df6,#7aa2ff);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;flex:none}
+.brand h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.02em}
+.brand p{margin:0;font-size:11.5px;color:var(--muted);letter-spacing:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 11px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none; border:1px solid var(--line); background:var(--card); color:var(--ink2);
+  padding:7px 13px; border-radius:999px; font-size:13.5px; font-weight:600; cursor:pointer;
+  white-space:nowrap; transition:.15s; line-height:1.3;
+}
+.tab small{display:block;font-size:10px;font-weight:500;color:var(--muted);margin-top:1px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 10px rgba(47,109,246,.28)}
+.tab[aria-selected="true"] small{color:rgba(255,255,255,.82)}
+.tab.soon{opacity:.55}
+.tab .badge{display:inline-block;margin-left:5px;font-size:10px;background:var(--accent-soft);color:var(--accent-ink);border-radius:6px;padding:1px 5px;vertical-align:1px}
+.tab[aria-selected="true"] .badge{background:rgba(255,255,255,.22);color:#fff}
 
-  .toolbar{
-    position:sticky;top:0;z-index:20;
-    margin:0 -14px 14px;padding:8px 14px;
-    background:var(--bg);
-    background:color-mix(in srgb, var(--bg) 88%, transparent);
-    -webkit-backdrop-filter:saturate(180%) blur(12px);
-    backdrop-filter:saturate(180%) blur(12px);
-    border-bottom:1px solid var(--line);
-  }
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-  .row + .row{margin-top:6px;}
-  .chip{
-    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--sub);
-    font:inherit;font-size:14px;font-weight:600;line-height:1;
-    padding:8px 12px;border-radius:999px;cursor:pointer;
-    display:inline-flex;align-items:center;gap:5px;
-    transition:background .15s, color .15s, border-color .15s;
-  }
-  .chip .n{font-size:12px;opacity:.8;font-variant-numeric:tabular-nums;}
-  .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;}
-  .chip.pin-chip[aria-pressed="true"]{background:#e2703a;border-color:#e2703a;}
-  .btn-all{
-    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
-    font:inherit;font-size:14px;font-weight:700;line-height:1;
-    padding:10px 14px;border-radius:12px;cursor:pointer;
-    display:inline-flex;align-items:center;gap:6px;width:100%;
-    justify-content:center;
-  }
-  .btn-all:active{transform:scale(.99);}
-  .stat{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;margin-left:auto;}
-  .stat b{color:var(--ok);font-weight:700;}
-  .stat i{color:var(--no);font-style:normal;font-weight:700;}
+/* intro */
+.lede{margin:20px 0 14px}
+.lede h2{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.32}
+.lede p{margin:0;color:var(--muted);font-size:13.5px}
 
-  details.cheat{
-    background:var(--card);border:1px solid var(--line);border-radius:16px;
-    box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden;
-  }
-  details.cheat > summary{
-    list-style:none;cursor:pointer;padding:15px 16px;
-    display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;
-  }
-  details.cheat > summary::-webkit-details-marker{display:none;}
-  details.cheat > summary .arw{margin-left:auto;color:var(--sub);font-size:11px;transition:transform .2s;}
-  details.cheat[open] > summary .arw{transform:rotate(180deg);}
-  .cheat-body{padding:0 16px 16px;border-top:1px solid var(--line);}
-  .cheat-body h3{font-size:13px;color:var(--brand);letter-spacing:.02em;margin:16px 0 8px;}
-  .cmp{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
-  .cmp .ch{display:grid;grid-template-columns:72px 1fr 1fr;font-size:12.5px;line-height:1.5;}
-  .cmp .ch > div{padding:9px 8px;border-bottom:1px solid var(--line);}
-  .cmp .ch:last-child > div{border-bottom:0;}
-  .cmp .hd{background:var(--brand-soft);font-weight:800;font-size:12px;}
-  .cmp .k{color:var(--sub);font-weight:700;background:var(--brand-soft);background:color-mix(in srgb, var(--line) 40%, transparent);}
-  .cmp .hd.k{background:var(--brand-soft);}
-  .rule{display:flex;gap:9px;font-size:14px;line-height:1.6;padding:9px 0;border-bottom:1px dashed var(--line);}
-  .rule:last-of-type{border-bottom:0;}
-  .rule .mk{
-    flex:0 0 auto;width:20px;height:20px;border-radius:6px;
-    background:var(--brand-soft);color:var(--brand);
-    font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:3px;
-  }
-  .rule b{color:var(--brand);}
-  .note{font-size:12.5px;color:var(--sub);margin:10px 0 0;}
+/* section */
+section{margin:22px 0 0}
+.sec-head{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.sec-head h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.sec-head span{font-size:12px;color:var(--muted)}
 
-  .list{display:flex;flex-direction:column;gap:14px;}
-  .card{
-    background:var(--card);border:1px solid var(--line);border-radius:16px;
-    box-shadow:var(--shadow);padding:15px 15px 14px;
-  }
-  .card.off{display:none;}
-  .card.pinned{border-color:#f0b48c;}
-  .chead{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
-  .badge{
-    flex:0 0 auto;min-width:38px;height:30px;padding:0 8px;border-radius:9px;
-    background:var(--brand);color:#fff;font-weight:800;font-size:15px;
-    display:grid;place-items:center;font-variant-numeric:tabular-nums;
-  }
-  .tag{
-    font-size:11.5px;font-weight:700;color:var(--sub);
-    background:var(--bg);background:color-mix(in srgb, var(--line) 55%, transparent);
-    padding:4px 8px;border-radius:6px;
-  }
-  .pin{
-    margin-left:auto;appearance:none;border:1px solid var(--line);background:transparent;color:var(--sub);
-    font:inherit;font-size:12.5px;font-weight:700;line-height:1;
-    padding:8px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;
-  }
-  .pin[aria-pressed="true"]{background:#fff1e6;border-color:#f0b48c;color:#c2540f;}
-  @media (prefers-color-scheme: dark){
-    .pin[aria-pressed="true"]{background:#2c1f16;border-color:#8a5a33;color:#f7b47c;}
-  }
-  .stem{font-size:15px;margin:0 0 11px;font-weight:600;line-height:1.62;}
-  .box{
-    background:var(--brand-soft);
-    background:color-mix(in srgb, var(--brand-soft) 55%, var(--card));
-    border:1px solid var(--line);
-    border-color:color-mix(in srgb, var(--brand) 18%, var(--line));
-    border-radius:12px;padding:11px 12px;margin:0 0 12px;
-    font-size:14px;line-height:1.7;
-  }
-  .box .bh{
-    display:block;font-size:11.5px;font-weight:800;color:var(--brand);
-    letter-spacing:.06em;margin-bottom:5px;
-  }
-  .box p{margin:0;}
-  .box .flow div{margin:0;}
-  .box .flow div + div{margin-top:5px;}
-  .cap{font-size:12px;color:var(--sub);margin:-6px 0 10px;}
+/* card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.card + .card{margin-top:12px}
 
-  .choices{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
-  .choice{
-    width:100%;appearance:none;text-align:left;font:inherit;
-    display:flex;gap:9px;align-items:flex-start;
-    background:var(--bg);border:1px solid var(--line);border-radius:11px;
-    padding:11px 12px;min-height:44px;cursor:pointer;color:var(--ink);
-    font-size:14.2px;line-height:1.6;
-    transition:background .12s, border-color .12s;
-  }
-  .choice .num{
-    flex:0 0 auto;width:20px;height:20px;border-radius:50%;
-    border:1.4px solid var(--sub);color:var(--sub);
-    font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:2px;
-  }
-  .choice:active{background:var(--brand-soft);}
-  .choice.ok{background:var(--ok-soft);border-color:var(--ok);}
-  .choice.ok .num{background:var(--ok);border-color:var(--ok);color:#fff;}
-  .choice.no{background:var(--no-soft);border-color:var(--no);}
-  .choice.no .num{background:var(--no);border-color:var(--no);color:#fff;}
-  .choice[disabled]{cursor:default;}
-  .choice .mark{margin-left:auto;font-size:12.5px;font-weight:800;flex:0 0 auto;padding-top:1px;}
-  .choice.ok .mark{color:var(--ok);}
-  .choice.no .mark{color:var(--no);}
+/* summary table */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 2px}
+table.sum{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;font-size:13.5px}
+table.sum th,table.sum td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line2)}
+table.sum thead th{background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap}
+table.sum thead th:first-child{border-radius:9px 0 0 0}
+table.sum thead th:last-child{border-radius:0 9px 0 0}
+table.sum tbody th{width:88px;font-weight:700;color:var(--ink2);font-size:12.5px;background:var(--bg);white-space:nowrap}
+table.sum tbody tr:last-child th,table.sum tbody tr:last-child td{border-bottom:none}
+table.sum td{color:var(--ink2);line-height:1.55}
+table.sum b{color:var(--ink);font-weight:700}
+.hint{font-size:11.5px;color:var(--muted);margin:8px 2px 0;display:flex;align-items:center;gap:5px}
 
-  .ans{
-    margin-top:12px;border-radius:12px;overflow:hidden;
-    border:1px solid var(--line);
-    border-color:color-mix(in srgb, var(--brand) 22%, var(--line));
-  }
-  .ans[hidden]{display:none;}
-  html.js .ans{display:none;}
-  html.js .ans.open{display:block;}
-  .ansTop{
-    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-    padding:9px 12px;background:var(--brand-soft);
-    font-size:13.5px;font-weight:800;color:var(--brand);
-  }
-  .ansTop .big{font-size:16px;}
-  .ansBody{padding:11px 12px 12px;font-size:14px;line-height:1.7;}
-  .ansBody p{margin:0;}
-  .ansBody .part + .part{margin-top:10px;}
-  .lbl{
-    display:block;font-size:11.5px;font-weight:800;color:var(--sub);
-    letter-spacing:.05em;margin:0 0 3px;
-  }
-  .trap{
-    margin-top:10px;background:var(--warn-soft);
-    border:1px solid var(--line);
-    border-color:color-mix(in srgb, var(--warn) 30%, var(--line));
-    border-radius:10px;padding:9px 11px;font-size:13.5px;line-height:1.6;color:var(--warn);
-  }
-  .trap b{font-weight:800;}
-  .ansBottom{display:flex;gap:8px;padding:0 12px 12px;}
+/* flow */
+.flow{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.flow::-webkit-scrollbar{display:none}
+.flow .step{flex:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.flow .step.key{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
+.flow .arw{align-self:center;color:var(--muted);font-size:12px;flex:none}
 
-  .toggle{
-    width:100%;appearance:none;margin-top:11px;
-    border:1px dashed var(--line);
-    border-color:color-mix(in srgb, var(--brand) 45%, var(--line));
-    background:transparent;color:var(--brand);
-    font:inherit;font-size:13.5px;font-weight:800;line-height:1;
-    padding:12px;border-radius:11px;cursor:pointer;
-  }
-  .toggle:active{background:var(--brand-soft);}
-  .mini{
-    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--sub);
-    font:inherit;font-size:12.5px;font-weight:700;line-height:1;
-    padding:9px 12px;border-radius:9px;cursor:pointer;
-  }
+/* rules */
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.rules li{display:flex;gap:9px;font-size:14px;color:var(--ink2);line-height:1.55}
+.rules .n{flex:none;width:20px;height:20px;border-radius:7px;background:var(--accent);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:2px}
+.rules b{color:var(--ink)}
 
-  .empty{
-    display:none;text-align:center;color:var(--sub);font-size:14px;line-height:1.7;
-    background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px 18px;
-  }
-  .empty.show{display:block;}
-  .nojs{
-    display:block;margin:0 0 12px;padding:9px 12px;border-radius:10px;
-    background:var(--warn-soft);color:var(--warn);font-size:12.5px;line-height:1.6;
-  }
-  footer{margin-top:22px;text-align:center;font-size:12px;color:var(--sub);line-height:1.9;}
-  footer button{
-    appearance:none;background:none;border:0;color:var(--sub);
-    font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px;
-  }
+/* ox */
+.oxlist{display:grid;gap:8px}
+.oxrow{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;padding:9px 11px;border-radius:11px;background:var(--bg)}
+.oxmark{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:12.5px}
+.oxmark.x{background:var(--bad-soft);color:var(--bad)}
+.oxmark.o{background:var(--good-soft);color:var(--good)}
+.oxrow .say{color:var(--ink);font-weight:600}
+.oxrow .why{color:var(--muted);font-size:12.5px;display:block;margin-top:2px;font-weight:500}
+
+/* filters */
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;line-height:1.4}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar2{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.prog{height:5px;background:var(--line2);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#2f6df6,#5fd3a3);border-radius:99px;transition:width .3s}
+
+/* note card */
+.note{padding:0;overflow:hidden}
+.note-h{display:flex;align-items:center;gap:9px;padding:13px 14px 11px;border-bottom:1px solid var(--line2);cursor:pointer;user-select:none}
+.num{flex:none;font-size:12.5px;font-weight:800;color:#fff;background:var(--ink);border-radius:8px;padding:3px 7px;font-variant-numeric:tabular-nums;letter-spacing:0}
+.tag{font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.note-h .when{font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em;flex:1;min-width:0}
+.tick{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--muted);font-size:13px}
+.tick[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#fff}
+.note-b{padding:13px 14px 15px;display:grid;gap:11px}
+.core{font-size:14px;color:var(--ink);line-height:1.6;border-left:3px solid var(--accent);padding:1px 0 1px 10px}
+.core b{font-weight:800}
+.trap{display:grid;gap:7px}
+.tr{border-radius:11px;padding:9px 11px;font-size:13.5px;line-height:1.52}
+.tr .lab{display:block;font-size:10.5px;font-weight:800;letter-spacing:.02em;margin-bottom:2px}
+.tr.bad{background:var(--bad-soft)}
+.tr.bad .lab{color:var(--bad)}
+.tr.good{background:var(--good-soft)}
+.tr.good .lab{color:var(--good)}
+.tr .txt{color:var(--ink2)}
+.picks{display:grid;gap:5px}
+.pick{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.48}
+.pick .p{flex:none;width:20px;height:20px;border-radius:6px;font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.pick.x .p{background:var(--bad-soft);color:var(--bad)}
+.pick.o .p{background:var(--good-soft);color:var(--good)}
+.pick.n .p{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.pick .pt{color:var(--ink2)}
+.pick .pt b{color:var(--ink)}
+details.bogi{border:1px dashed var(--line);border-radius:11px;padding:2px 11px;background:transparent}
+details.bogi summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);padding:8px 0;list-style:none;display:flex;align-items:center;gap:6px}
+details.bogi summary::-webkit-details-marker{display:none}
+details.bogi summary::before{content:"▸";font-size:10px;transition:.15s}
+details.bogi[open] summary::before{transform:rotate(90deg)}
+details.bogi .bd{font-size:12.5px;color:var(--muted);line-height:1.6;padding:0 0 10px;border-top:1px solid var(--line2);margin-top:-2px;padding-top:9px}
+.ansline{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ansline b{color:var(--good);font-weight:800}
+
+/* empty / soon */
+.empty{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 10px}
+.soonbox{text-align:center;padding:34px 16px}
+.soonbox .ic{font-size:30px;margin-bottom:8px}
+.soonbox h3{margin:0 0 6px;font-size:16px}
+.soonbox p{margin:0;color:var(--muted);font-size:13.5px}
+footer{margin:34px 0 0;padding:18px 0 0;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;text-align:center;line-height:1.7}
+footer button{margin-top:10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:6px 10px;font-size:11.5px;cursor:pointer}
+@media (min-width:600px){
+  .trap{grid-template-columns:1fr 1fr;align-items:start}
+  .lede h2{font-size:26px}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header class="top">
-    <span class="kicker">기본 문제 · 환율 모형과 작동 원리</span>
-    <h1>환율 모형 오답노트</h1>
-    <p class="sub">틀린 8문항 · 선지를 눌러 바로 채점할 수 있어요</p>
-  </header>
-
-  <div class="toolbar">
-    <div class="row">
-      <button class="chip" id="f-all" type="button" aria-pressed="true">전체 <span class="n">8</span></button>
-      <button class="chip pin-chip" id="f-pin" type="button" aria-pressed="false">헷갈린 문제만 <span class="n" id="pinCount">0</span></button>
-      <span class="stat" id="stat">정답 <b>0</b> · 오답 <i>0</i></span>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="logo">정</span>
+      <div>
+        <h1>독서 오답 정리 노트</h1>
+        <p id="subline">5개 지문 · 눈으로 적립하는 개념과 함정</p>
+      </div>
     </div>
-    <div class="row">
-      <button class="btn-all" id="btnAll" type="button">정답·해설 모두 보기</button>
-    </div>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<script>
+const PASSAGES = [
+{
+  id: "fx",
+  tab: "환율 모형",
+  kicker: "먼델-플레밍 · 통화주의",
+  title: "환율 모형과 작동 원리",
+  sub: "두 모형은 전제가 같고 결론만 다르다. 방향은 같고 폭만 다른 것도 있다 — 그 두 가지가 전부다.",
+  made: "2026.12.08",
+  summary: {
+    flow: [
+      {t:"통화량 ↑", k:false},
+      {t:"이자율 ↓", k:false},
+      {t:"자본 유출", k:false},
+      {t:"환율 ↑", k:true},
+      {t:"수출 ↑", k:false},
+      {t:"경상 수지 흑자", k:true},
+      {t:"국제 수지 균형", k:true}
+    ],
+    head: ["구분", "먼델-플레밍 (유량 접근법)", "통화주의 (자산 시장 접근법)"],
+    rows: [
+      ["환율 결정", "국제 수지(경상+자본)의 흐름이 균형을 이루는 수준", "두 나라 통화 표시 자산의 <b>상대적 수요</b>"],
+      ["핵심 변수", "소득 · 이자율 · 수출입 · <b>자본 이동성</b>", "화폐 수요 · 자산 구성"],
+      ["전제", "가격 경직, 총생산은 수요가 결정, 변동 환율제", "가격이 <b>신속하게 조정</b>, 변동 환율제"],
+      ["소득 ↑이면", "수입 ↑ → 경상 적자 → 환율 <b>↑</b>", "화폐 수요 ↑ → 자국 통화 가치 ↑ → 환율 <b>↓</b>"],
+      ["재정 지출 ↑", "이동성 높으면 환율 ↓(자본 유입이 적자를 덮음) / 낮으면 환율 ↑", "환율 ↓"],
+      ["통화량 ↑", "환율 ↑ (이동성 높으면 폭이 큼, 낮으면 작음)", "환율 ↑ (같은 방향)"]
+    ],
+    foot: "예측이 갈리는 까닭은 환율 제도가 아니라 '환율을 무엇이 정한다고 보는가'(모형)다. 두 모형 모두 변동 환율제를 전제한다."
+  },
+  rules: [
+    "<b>통화량 ↑ → 환율 ↑.</b> 자본 이동성이 높든 낮든 방향은 같다. 갈리는 건 <b>상승 폭</b>뿐이다. '방향이 반대'가 나오면 오선지.",
+    "재정 지출 ↑은 <b>자본 이동성에 따라 방향이 갈린다</b>. 높으면 자본 유입이 경상 적자를 덮어 환율 ↓, 낮으면 유입이 적어 경상 적자가 남아 환율 ↑.",
+    "환율 ↑ = 자국 통화 가치 ↓ = 수출 유리. 이때 <b>줄어드는 것은 경상 수지 적자</b>이고, 자본 수지 흑자가 아니다.",
+    "소득이 늘면 <b>화폐 수요 ↑ → 이자율 ↑</b> → 자본 유입. (통화량 증가 = 이자율 하락과 헷갈리지 말 것)",
+    "<b>내적 정합성</b>(논리적으로 앞뒤가 맞는가)과 <b>외적 정합성</b>(현실을 설명하는가)은 다르다. 모형 선택에는 둘 다 필요하다.",
+    "관측 결과가 <b>두 모형 모두의 예측과 같으면</b> 그 자료로는 모형을 가릴 수 없다. 한쪽만 예측한 결과여야 근거가 된다.",
+    "'자본 이동성이 낮다'를 '환율이 안 변한다'로 읽지 말 것. 폭이 작을 뿐 환율은 오른다."
+  ],
+  ox: [
+    {ox:"X", say:"통화량 증가의 환율 효과는 자본 이동성에 따라 방향이 반대다.", why:"방향은 같고 폭만 다르다."},
+    {ox:"X", say:"두 모형의 예측이 갈리는 것은 가정한 환율 제도가 달라서다.", why:"둘 다 변동 환율제. 갈리는 것은 모형(논리)이다."},
+    {ox:"X", say:"환율이 올라 수출이 늘면 자본 수지 흑자가 줄어 국제 수지가 균형을 찾는다.", why:"줄어드는 것은 경상 수지 적자."},
+    {ox:"X", say:"내적 정합성만 갖추면 현실과 맞지 않아도 모형으로 선택된다.", why:"현실 설명력(외적 정합성)까지 있어야 한다."},
+    {ox:"O", say:"자산 구성을 위한 거래 규모가 수출입에 따른 외국 화폐의 증감보다 훨씬 크다.", why:"그래서 환율을 자산 시장에서 결정된다고 본다(통화주의)."}
+  ],
+  items: [
+    {
+      no: "심화 17", tag: "모형 성격",
+      what: "먼델-플레밍 모형을 한 문장으로 잡기",
+      core: "먼델-플레밍은 <b>거래 비용 때문에 자산 구성이 즉각 조정되지 않는다</b>고 본다. 그래서 환율은 <b>국제 수지의 흐름</b>을 반영한다.",
+      trap: {
+        wrong: "\"통화주의는 자산 조정에 시간이 걸려 환율이 국제 수지를 반영한다\" — 모형의 성격을 서로 바꿔 붙인 선지",
+        right: "자산 구성이 <b>즉각</b> 조정되는 쪽 = 통화주의. 조정이 <b>느린</b> 쪽 = 먼델-플레밍(유량)"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"먼델-플레밍: 거래 비용 → 자산 구성 즉각 조정 X → 환율이 국제 수지 변화를 반영"},
+        {l:"✗", s:"x", t:"두 모형 모두 소득 증가의 원인을 수요에서 찾는다 → 통화주의는 공급 요인"},
+        {l:"✗", s:"x", t:"두 모형의 차이는 자본 이동성 가정의 차이 → 통화주의에는 그 개념이 중심이 아니다"}
+      ],
+      ans: "①"
+    },
+    {
+      no: "심화 24", tag: "빈칸 채우기",
+      what: "통화주의 모형 정리 — 가격 / 공급 / 수출입",
+      core: "통화주의는 <b>가격이 신속하게 조정</b>된다고 보고, 소득 증가는 <b>공급 요인</b>의 개선으로 본다. 비교 대상은 <b>수출입</b>에 따른 외국 화폐의 증감.",
+      trap: {
+        wrong: "\"자본 이동\"을 넣으면 통화주의가 아니라 먼델-플레밍 문장이 된다",
+        right: "통화주의의 비교축은 <b>수출입 vs 자산 거래</b>. '자본 이동'은 유량 접근법의 언어"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"㉠ 이자율 → 통화주의의 핵심 전제는 '가격'의 신속한 조정"},
+        {l:"✗", s:"x", t:"㉢ 자본 이동 → 수출입이 들어가야 한다"},
+        {l:"✓", s:"o", t:"가격 · 공급 · 수출입"}
+      ],
+      ans: "④"
+    },
+    {
+      no: "심화 25", tag: "표 계산",
+      what: "t1~t3 국제 수지 — 적절하지 않은 것",
+      core: "국제 수지 = 경상 + 자본. t1 −20, t2 −5, t3 <b>0</b>. 적자가 줄어드는 과정 = 환율 상승 → 수출 증가 → 경상 적자 축소.",
+      trap: {
+        wrong: "\"자본 수지 흑자가 유지된 것은 자본 이동성이 <b>높기</b> 때문\" — 문제 조건은 '자본 이동성이 <b>낮은</b> 나라'다",
+        right: "이동성이 낮은데도 흑자가 유지되는 건 자본 유입이 크지 않아서. 이유를 이동성으로 돌리면 조건과 충돌"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"t1 국제 수지 −20억 달러 적자 / t3 적자 소멸(−60+60=0)"},
+        {l:"✗", s:"x", t:"자본 수지 흑자 유지의 이유 = 자본 이동성이 높아서 → 조건(낮음)과 모순"}
+      ],
+      ans: "④"
+    },
+    {
+      no: "심화 27", tag: "관측 결과 비교",
+      what: "갑국(이동 활발) 환율 하락 · 을국(미미) 환율 상승",
+      core: "재정 확대 뒤 갑국 하락은 <b>두 모형 모두</b> 예측하는 결과다. 그래서 갑국 자료만으로는 모형을 가릴 수 없다. 갈리는 건 <b>을국</b>.",
+      trap: {
+        wrong: "\"을국의 결과가 두 모형의 <b>내적</b> 정합성을 비교하는 근거\" — 관측 결과로 따지는 건 <b>외적</b> 정합성(현실 설명력)",
+        right: "내적 정합성은 논리 안에서 따지는 것. 현실 관측과 맞는지는 외적 정합성"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"갑국 결과가 먼델-플레밍 예측과 어긋난다 → 오히려 일치"},
+        {l:"✗", s:"x", t:"을국 결과가 통화주의 예측과 부합 → 통화주의는 하락을 예측"},
+        {l:"✓", s:"o", t:"갑국 결과만으로는 어느 쪽의 외적 정합성이 높은지 가리기 어렵다 → 두 모형이 같은 예측을 내므로"}
+      ],
+      ans: "③"
+    },
+    {
+      no: "심화 38", tag: "사례 비교",
+      what: "재정 확대 → 갑국 흑자 / 을국 적자",
+      core: "두 나라 모두 <b>소득 ↑ → 경상 적자</b>와 <b>이자율 ↑ → 자본 유입</b>이 함께 일어난다. 차이는 <b>두 수지의 상대적 규모</b>에서 나온다.",
+      trap: {
+        wrong: "\"사례1에서는 자본 유입이 일어나지 않았다\" — 이동성이 높은 나라야말로 유입이 큼",
+        right: "갑국: 유입 > 적자 → 흑자 → 환율 ↓ / 을국: 유입 < 적자 → 적자 → 환율 ↑"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"사례2에서 경상 적자가 발생하지 않았다 → 두 나라 모두 발생"},
+        {l:"✗", s:"x", t:"두 나라가 서로 다른 환율 결정 모형을 따른다 → 같은 모형, 자본 이동성만 다름"},
+        {l:"✓", s:"o", t:"수지 차이는 경상·자본의 상대적 규모에서 비롯"}
+      ],
+      ans: "④"
+    },
+    {
+      no: "24", tag: "오선지 판별",
+      what: "먼델-플레밍 설명으로 적절하지 않은 것",
+      core: "<b>통화량이 늘면 환율은 언제나 오른다.</b> 자본 이동성이 높으면 폭이 크고 낮으면 작을 뿐, 방향은 반대가 되지 않는다.",
+      trap: {
+        wrong: "\"자본 이동성에 따라 효과가 <b>서로 반대 방향</b>으로 나타난다\" — 그럴듯하지만 방향은 같다",
+        right: "통화량 ↑ → 이자율 ↓ → 자본 유출(높은 나라) / 유출은 적지만 수입 물가·경상 경로(낮은 나라). 어느 쪽이든 환율 ↑"
+      },
+      ans: "④"
+    },
+    {
+      no: "25", tag: "구조도 채우기",
+      what: "소득 증가가 환율 상승으로 가는 과정 (가)(나)(다)",
+      core: "소득 ↑ → 수입 ↑ → 경상 <b>적자</b>(가) / 화폐 수요 ↑ → 이자율 <b>상승</b>(나) → 자본 유입. 그런데 이동성이 <b>낮아야</b>(다) 유출 > 유입 → 환율 ↑.",
+      trap: {
+        wrong: "(나)를 '이자율 하락'으로 채우면 ③이 아니라 다른 답으로 간다",
+        right: "소득 증가는 화폐 수요를 늘려 이자율을 <b>올린다</b>. 내리는 건 통화량을 늘렸을 때"
+      },
+      ans: "③ 적자 · 상승 · 낮은"
+    },
+    {
+      no: "26", tag: "사례 적용",
+      what: "갑국(이동성 높음) · 을국(낮음) 재정 확대",
+      core: "환율 상승으로 수출이 늘면 줄어드는 것은 <b>경상 수지 적자</b>다. 자본 수지 흑자가 줄어드는 게 아니다.",
+      trap: {
+        wrong: "\"환율 상승으로 수출이 늘어 <b>자본 수지 흑자</b>가 축소된다\" — 주체를 바꿔치기한 선지",
+        right: "적자 축소의 대상은 경상 수지. 을국은 유출 > 유입 → 환율 ↑ → 수출 ↑ → 경상 적자 축소"
+      },
+      ans: "⑤"
+    },
+    {
+      no: "30", tag: "두 모형 비교",
+      what: "갑은 상승, 을은 하락 — 왜 갈리나",
+      core: "두 사람의 <b>전제(환율 제도)는 같고 모형이 다르다</b>. 갑 = 수요 증가 → 경상 적자 → 환율 ↑ / 을 = 화폐 수요 ↑ → 자국 통화 가치 ↑ → 환율 ↓.",
+      trap: {
+        wrong: "\"예측이 다르니 환율 제도 가정이 다를 것\" — 추론이 그럴듯해서 더 위험한 함정",
+        right: "먼델-플레밍도 통화주의도 변동 환율제를 전제로 한다"
+      },
+      ans: "⑤"
+    },
+    {
+      no: "32", tag: "전제 추론",
+      what: "자산 시장 접근법을 전제로 삼으면 가능해지는 설명",
+      core: "환율을 <b>수출입 규모</b>가 아니라 <b>'투자자들이 어떤 통화 표시 자산을 갖고 싶어 하는가'</b>의 결과로 설명할 수 있게 된다.",
+      trap: {
+        wrong: "\"국제 수지가 0이 되는 균형점에서 적정 환율이 결정된다\" / \"수출입 규모에 비례한다\" — 둘 다 유량 접근법",
+        right: "자산 거래 규모가 수출입보다 훨씬 크다는 전제에서 나오는 결론이 '자산 수요의 결과'라는 설명"
+      },
+      ans: "①"
+    },
+    {
+      no: "33", tag: "반응형",
+      what: "모형은 무엇을 갖춰야 선택되나",
+      core: "모형은 <b>내적 정합성 + 현실 설명력</b>. 논리만 맞으면 채택된다는 생각이 함정.",
+      trap: {
+        wrong: "\"내적 정합성이 있으면 현실과 안 맞아도 문제없다\" — 이 말이 틀린 선지",
+        right: "현실 경제를 설명해야 모형으로 선택된다"
+      },
+      ans: "⑤"
+    },
+    {
+      no: "45", tag: "빈칸 채우기",
+      what: "통화량 증가 → (가)(나)(다)",
+      core: "통화량 ↑ → 이자율 <b>하락</b> → 자본 <b>유출</b>(자본 수지 적자) → 환율 ↑ → 수출 ↑ → 경상 수지 <b>흑자</b> → 균형.",
+      trap: {
+        wrong: "\"이자율이 오르면 자본이 유출된다\"고 뒤집어 외우면 ④·⑤로 간다",
+        right: "이자율 ↓ → 국내 수익률 ↓ → 자본 유출. 이 한 칸이 전부를 결정한다"
+      },
+      ans: "① 하락 · 유출 · 흑자"
+    },
+    {
+      no: "60", tag: "개념 적용",
+      what: "자본 통제가 강한 나라의 환율",
+      core: "자본 이동성이 낮으면 환율이 <b>덜</b> 오를 뿐, 통화량이 늘면 환율은 오른다. 제자리에 머물지 않는다.",
+      trap: {
+        wrong: "\"자본이 거의 안 움직이니 환율도 그대로\" — '폭이 작다'를 '변화 없음'으로 바꾼 함정",
+        right: "이자율 ↓ → 수입 물가·경상 수지 경로로 환율은 여전히 상승. 크기만 다르다"
+      },
+      ans: "⑤"
+    }
+  ]
+},
+{
+  id: "land",
+  tab: "물권",
+  kicker: "물권과 물권 변동",
+  title: "물권과 물권 변동",
+  sub: "채권 행위 → 물권 행위 → 공시. 이 세 단어의 순서만 잡으면 선지가 다 걸러진다.",
+  made: "2026.12.08",
+  summary: {
+    flow: [
+      {t:"매매 계약", k:false},
+      {t:"채권 행위 · 채무 발생", k:false},
+      {t:"물권 행위 (이전 의사)", k:true},
+      {t:"+ 등기·인도 (공시)", k:true},
+      {t:"물권 변동", k:true}
+    ],
+    head: ["구분", "의사주의 (프랑스)", "형식주의 · 성립요건주의 (독일, 우리 민법)"],
+    rows: [
+      ["효력 발생", "당사자의 <b>의사 표시만</b>으로 물권 변동", "목적물의 <b>공시 방법</b>을 갖춰야 물권 변동"],
+      ["공시의 역할", "제3자에게 <b>대항</b>하기 위한 요건", "<b>효력 발생(성립)</b> 요건 그 자체"],
+      ["당사자 사이", "계약만으로 소유권이 넘어감", "등기·인도 전에는 <b>당사자 사이에서도</b> 안 넘어감"],
+      ["물권·채권 구분", "구분은 유지 (다만 계약이 곧 이전 효력)", "원인 행위(채권 행위)와 물권 행위를 <b>엄격히 분리</b>"],
+      ["비교", "거래가 빠르지만 제3자가 다칠 수 있음", "법률관계가 명확하고 <b>거래 안전</b>에 유리"]
+    ],
+    foot: "물권은 배타적(모두에게 주장), 채권은 상대적(그 사람에게만). 그래서 물권 변동에는 공시가 붙는다."
+  },
+  rules: [
+    "<b>채권 행위는 빚을 만들 뿐</b>이다. 소유권이 넘어가려면 물권 행위 + (형식주의에서는) 공시가 따로 필요하다.",
+    "<b>의사주의 = 공시는 대항요건</b>. 계약만으로 넘어가지만, 등기 전에는 제3자에게 \"내 물건\"이라고 못 한다.",
+    "<b>형식주의 = 공시는 성립요건</b>. 등기·인도가 없으면 당사자끼리도 소유권이 안 넘어간다.",
+    "우리 민법은 <b>성립요건주의</b>. 부동산은 <b>등기</b>, 동산은 <b>인도</b>. 대금을 냈다고 소유자가 되는 게 아니다.",
+    "성립요건주의에서 효력은 <b>당사자·제3자 모두 같다</b>. 효력이 생긴 순간 이미 공시로 세상에 드러나 있기 때문.",
+    "\"계약\"과 \"물권 행위\"를 바꿔 부르는 선지가 함정. 계약은 채권 행위, 소유권 이전 합의가 물권 행위다."
+  ],
+  ox: [
+    {ox:"X", say:"등기는 제3자에게 대항하기 위한 것이니, 당사자 사이의 효력과는 상관없다.", why:"형식주의에서 등기는 당사자 사이의 효력 요건이기도 하다."},
+    {ox:"X", say:"매매 계약만 체결하면 소유권은 매수인에게 넘어간다.", why:"채권 행위일 뿐. 물권 변동은 별개다."},
+    {ox:"X", say:"대금을 지급하면 동산의 소유권이 넘어간다.", why:"동산은 인도해야 넘어간다. 대금 지급은 채무 이행일 뿐."},
+    {ox:"O", say:"의사주의에서도 부동산을 산 사람이 등기를 하지 않으면 제3자에게 소유권을 주장할 수 없다.", why:"대항요건. 이 한 줄이 의사주의의 유일한 안전장치다."}
+  ],
+  items: [
+    {
+      no: "127", tag: "사례 적용",
+      what: "계약만 맺은 상태 — 소유권은 누구에게 있나",
+      core: "매매 <b>계약</b>은 채권 행위다. 갑·을 사이에 채권·채무가 생겼을 뿐, <b>소유권은 그대로 갑</b>에게 있다.",
+      trap: {
+        wrong: "\"계약서에 도장 찍었으니 건물은 이미 내 것\" — 계약과 물권 변동을 붙여 읽는 것이 함정",
+        right: "계약 → 채무 발생 → (물권 행위 + 공시) → 이전. 대금 지급일·소유권 이전일이 오기 전이므로 아직 갑의 소유."
+      },
+      picks: [
+        {l:"✓", s:"o", t:"\"채권·채무 관계만 발생, 소유권은 아직 갑\"이 정확한 서술"}
+      ],
+      ans: "①"
+    },
+    {
+      no: "128", tag: "개념 구별",
+      what: "㉠ '채권 행위에 남는 이행의 문제'의 정체",
+      core: "채권 행위는 <b>채무를 만들기만</b> 하므로 이행이 따라와야 하고, 물권 행위는 <b>권리 자체를 바꿔</b> 이행이 남지 않는다.",
+      trap: {
+        wrong: "\"채권 행위도 이행 여부와 상관없이 그 자체로 물권 변동을 완성한다\"고 읽으면 정반대",
+        right: "채권 행위는 \"빚을 만든 것\" → 반드시 갚아야(이행해야) 권리가 넘어간다"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"<b>채권 행위가 스스로 물권 변동을 완성한다</b>는 선지 — 채권 행위의 성질을 정반대로 뒤집은 것"},
+        {l:"✓", s:"o", t:"이행의 문제란 \"발생한 채무를 당사자가 실제로 이행해야 하는 일\""}
+      ],
+      ans: "④"
+    },
+    {
+      no: "134", tag: "까닭 추론",
+      what: "성립요건주의에서 효력이 당사자·제3자 모두 같은 이유",
+      core: "공시를 갖춰야 효력이 생기니, <b>효력이 생긴 순간 이미 등기·인도로 외부에 드러나 있다</b>. 그래서 사람에 따라 효력이 달라질 틈이 없다.",
+      trap: {
+        wrong: "\"등기는 제3자에게 대항하기 위한 것이니 당사자 사이에서는 등기 없이 넘어간다\" → 그건 의사주의",
+        right: "공시가 곧 효력 요건 → 변동이 일어났다면 그 사실은 이미 공개돼 있다"
+      },
+      ans: "②",
+      answhy: "효력 발생이 공시와 연결되어 있다는 점"
+    },
+    {
+      no: "135", tag: "두 나라 비교",
+      what: "A국(의사주의) · B국(형식주의)에서 소유권은 언제 누구에게",
+      core: "A국은 <b>계약 시점</b>에 이전, 등기는 <b>대항요건</b>. B국은 <b>등기해야</b> 효력 발생 — 그 전엔 갑이 소유자.",
+      trap: {
+        wrong: "\"B국에서 매매 계약이 등기와 결합해 하나의 물권 행위가 된다\" — 매매 계약을 물권 행위로 부르면 틀린다",
+        right: "결합하는 것은 <b>물권 행위(소유권 이전 합의) + 등기</b>. 매매 계약은 채권 행위로 남는다"
+      },
+      picks: [
+        {l:"A", s:"o", t:"계약 때 이전 + 등기 전에는 제3자에게 주장 불가 → 두 문장 모두 맞다"},
+        {l:"B", s:"o", t:"등기 전에는 갑에 대해서도 소유자가 아니다 → 맞다"},
+        {l:"✗", s:"x", t:"A국에서도 등기 전엔 당사자 사이에서도 안 넘어간다? → 그건 B국 이야기"}
+      ]
+    },
+    {
+      no: "153", tag: "사례 적용",
+      what: "자전거 — 대금은 먼저, 인도는 나중",
+      core: "우리 민법은 형식주의. 동산은 <b>인도</b>해야 소유권이 넘어간다. 대금 지급은 채무 이행이지 물권 변동이 아니다.",
+      trap: {
+        wrong: "\"돈을 냈으니 자전거는 내 것\" — 금전 지급과 물건 인도를 같은 사건으로 묶는 함정",
+        right: "대금 지급 → 금전 소유권 이전(물권 변동 1) / 자전거 인도 → 자전거 소유권 이전(물권 변동 2). 서로 다른 변동이다"
+      },
+      ans: "③",
+      answhy: "대금 지급 시점에 소유자가 되었다는 서술이 틀림"
+    },
+    {
+      no: "172", tag: "반응형",
+      what: "같은 매매, 다른 나라 — 무엇이 달라지나",
+      core: "어느 나라 민법이 적용되느냐에 따라 <b>소유권이 넘어가는 시점</b>이 달라진다. 이 한 줄이 이 지문의 결론이다.",
+      trap: {
+        wrong: "\"형식주의 나라에서는 매매 계약 자체가 공시 절차를 거쳐야 성립한다\" — 공시가 필요한 건 계약이 아니다",
+        right: "공시는 <b>물권 변동</b>의 요건. 계약(채권 행위)은 공시와 무관하게 성립한다"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"의사주의라서 물권·채권 구분이 사라진다 / 등기 없이 제3자에게 주장할 수 있다 → 둘 다 틀림"},
+        {l:"✗", s:"x", t:"동산은 계약만으로, 부동산은 등기로 넘어온다 → 동산도 인도가 필요"}
+      ],
+      ans: "①"
+    },
+    {
+      no: "65", tag: "질문 판별",
+      what: "지문으로 답할 수 없는 질문",
+      core: "지문에 없는 것은 <b>제재·처벌·수치</b> 같은 바깥 정보. 절차와 효력만 서술되어 있다.",
+      trap: {
+        wrong: "지문에 나온 단어(공시·등기·물권 변동)가 질문에 보이면 답할 수 있다고 넘어감",
+        right: "질문의 <b>술어</b>를 본다. \"제재가 가해지는가\"는 지문에 없는 개념"
+      },
+      ans: "②"
+    },
+    {
+      no: "68", tag: "표 채우기",
+      what: "매매 사례의 네 단계 — 빈칸 Ⓒ",
+      core: "갑→을: <b>소유권</b> 이전 / 을→갑: <b>금전</b> 소유권 이전. 표의 Ⓒ에는 <b>채권</b>이 들어간다.",
+      trap: {
+        wrong: "네 단계를 모두 '물권 변동'으로 채우면 표가 무너진다",
+        right: "1·2단계는 채무가 생기는 단계(채권), 3·4단계가 실제 물권 변동. 둘 다 일어나면 이행 문제가 남지 않는다"
+      },
+      ans: "③ 채권"
+    },
+    {
+      no: "69", tag: "까닭 추론",
+      what: "물권 행위에는 왜 이행의 문제가 안 남나",
+      core: "물권 행위는 <b>권리 자체를 변동</b>시킬 뿐, 상대방에게 어떤 행위를 청구할 권리를 만들어 내지 않는다. 청구할 게 없으니 이행도 없다.",
+      trap: {
+        wrong: "\"채권 행위에서 생긴 채무는 물권 행위를 거치지 않고는 이행될 수 없다\" — 채무 이행과 물권 행위를 인과로 엮는 함정",
+        right: "물권 행위는 이행의 <b>결과</b>를 곧바로 일으킨다. 그래서 뒤에 할 일이 남지 않는다"
+      },
+      ans: "①"
+    },
+    {
+      no: "72", tag: "여러 개 고르기",
+      what: "[B] 프랑스 민법(의사주의) 설명 — 틀린 것 있는 대로",
+      core: "의사주의에서도 <b>부동산은 공시해야 제3자에게 주장 가능</b>, <b>동산은 인도</b>로 효력이 생긴다. 계약만으로 이전되는 건 당사자 사이 이야기.",
+      trap: {
+        wrong: "\"부동산 공시는 당사자를 보호하려는 것\" — 보호 대상은 <b>제3자</b>",
+        right: "공시가 없으면 모르는 제3자가 피해를 본다 → 그래서 프랑스 민법도 부동산에는 공시를 요구"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"동산 소유권이 인도 없이 제3자에게도 효력 있다 → 동산은 인도로 효력 발생"},
+        {l:"✗", s:"x", t:"의사주의에서 공시 전엔 당사자 사이에서도 이전 안 됨 → 그건 형식주의"},
+        {l:"✗", s:"x", t:"공시는 당사자 보호를 위한 것 → 제3자 보호"}
+      ],
+      ans: "③④⑤"
+    },
+    {
+      no: "77", tag: "도식 채우기",
+      what: "ⓐ 계약 → ⓑ 물권 행위 → ⓒ 공시 → ⓓ 이전",
+      core: "ⓐ 매매 계약(채권 행위) → ⓑ 소유권 이전 합의(물권 행위) + <b>ⓒ 등기</b> → ⓓ 소유권 이전.",
+      trap: {
+        wrong: "\"ⓓ 뒤에도 ⓐ에서 생긴 이행의 문제가 <b>모두</b> 남아 있다\" — '모두'가 함정",
+        right: "ⓓ로 소유권 이전 채무는 이행 완료. 남는 것은 <b>대금 지급 채무</b> 하나뿐"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"ⓐ에는 '채권', ⓒ에는 '등기'가 들어간다"},
+        {l:"✗", s:"x", t:"ⓒ에 '물권'이 들어간다 → ⓒ는 공시 방법(등기)이다"}
+      ],
+      ans: "②"
+    },
+    {
+      no: "79", tag: "견해 비교",
+      what: "학자 A(분리설) vs 학자 B(불가분설)",
+      core: "A는 채권 행위와 물권 행위를 <b>분리</b> → 원인 행위가 무효여도 이전은 유효할 수 있음. B는 매매 계약 안에 이전 의사가 <b>포함</b>된다고 봄 → 계약이 무효면 등기가 있어도 이전 안 됨.",
+      trap: {
+        wrong: "\"등기·인도를 요구하니 의사주의다\" — 공시를 요구하면 형식주의",
+        right: "A도 B도 <b>형식주의 안의 견해</b>. 갈리는 것은 '물권 행위를 따로 세우느냐'뿐"
+      },
+      ans: "③"
+    },
+    {
+      no: "89", tag: "반응형 · 여러 개",
+      what: "맞는 반응 골라내기",
+      core: "\"권리는 있는데 이행 전\"과 \"권리조차 없음\"을 구별해야 한다. 등기 전 매수인도 <b>채권은 가진다</b>.",
+      picks: [
+        {l:"✓", s:"o", t:"의사주의에서도 등기는 쓸모가 있다(대항요건으로서)"},
+        {l:"✓", s:"o", t:"성립요건주의가 법률관계를 명확히 하는 까닭 = 효력 발생이 공시와 연결"},
+        {l:"✗", s:"x", t:"등기 전 매수인은 아무 권리도 없다 → 채권은 있다"},
+        {l:"✗", s:"x", t:"소유자가 상대방 없이 혼자 소유권을 넘긴다 → 물권도 상대가 필요"}
+      ]
+    },
+    {
+      no: "90", tag: "까닭 추론",
+      what: "성립요건주의의 장점이 '거래 안전'인 이유",
+      core: "공시 덕분에 <b>거래하려는 사람이 권리 상태를 확인</b>할 수 있다. 확인할 수 있으면 속지 않는다 = 거래 안전.",
+      trap: {
+        wrong: "\"등기가 있으면 소유권이 빨리 넘어가서\" — 속도가 아니라 <b>확인 가능성</b>이 핵심",
+        right: "공시를 통해 현재 물권 상태를 누구나 볼 수 있다 → 믿고 거래할 수 있다"
+      },
+      ans: "①"
+    }
+  ]
+},
+{
+  id: "build",
+  tab: "건축물",
+  kicker: "건축물의 규모",
+  title: "건축물의 규모를 정하는 법적 기준",
+  sub: "대지면적 → 건폐율 → 건축면적, 용적률 → 연면적 → 층수. 계산은 늘 이 순서다.",
+  made: "2026.12.08",
+  summary: {
+    flow: [
+      {t:"접도 요건", k:false},
+      {t:"건축선 지정", k:false},
+      {t:"가각정리", k:false},
+      {t:"대지면적 확정", k:true},
+      {t:"건폐율 → 최대 건축면적", k:true},
+      {t:"용적률 → 최대 연면적", k:true},
+      {t:"층수", k:true}
+    ],
+    head: ["기준", "내용", "숫자 · 함정"],
+    rows: [
+      ["대지", "「건축법」상 <b>건축이 가능한 토지</b>", "도로에 <b>2m 이상</b> 접해야 한다(접도 요건)"],
+      ["도로", "보행과 자동차 통행이 모두 가능한 길", "너비 <b>4m</b>가 소요 너비"],
+      ["대지면적", "지형 경사를 무시한 <b>수평투영면적</b>", "실제 표면적이 아니다"],
+      ["건축선", "대지와 도로의 경계선", "도로가 4m 미만이면 중심선에서 <b>2m</b> 물러난 선"],
+      ["가각정리", "모퉁이 대지를 잘라 도로에 편입", "두 도로 <b>모두 8m 미만</b> + 교차각 <b>120° 미만</b>일 때만"],
+      ["건폐율", "건축면적 ÷ 대지면적", "공지 확보 → 일조·통풍·화재 확산 방지"],
+      ["용적률", "연면적 ÷ 대지면적", "지상 주차장·피난 안전 구역은 <b>제외</b>(공공 이익)"],
+      ["최대 층수", "최대 용적률 ÷ 최대 건폐율", "200% ÷ 50% = <b>4층</b>"]
+    ],
+    foot: "건축선이 먼저 확정되고, 그 다음 대지면적, 그 다음 건축면적·연면적이다. 순서를 바꾼 선지가 1순위 함정."
+  },
+  rules: [
+    "대지면적은 <b>경사를 다 무시하고 위에서 본 넓이</b>. \"지표면을 따라 잰 실제 면적\"이 나오면 바로 오선지.",
+    "도로가 4m보다 좁으면 <b>중심선에서 2m</b> 물러난 선이 건축선. 양쪽에 대지가 있으면 건축선 사이가 정확히 4m가 된다.",
+    "가각정리는 <b>8m 미만 도로끼리</b> 부딪히는 모퉁이에서만. 한쪽이라도 8m 이상이거나 교차각이 120° 이상이면 적용 없음.",
+    "건폐율이 낮을수록 건축면적이 줄고 <b>공지가 넓어진다</b>. 공지 = 대지면적 − 건축면적.",
+    "최대 층수 = <b>용적률 ÷ 건폐율</b>. 모든 층을 최대 건축면적으로 채운다는 조건이 붙으면 이 한 줄로 끝난다.",
+    "접도 요건의 목적은 <b>사람이 도로에서 건물로 드나들 수 있게</b>. 그래서 도로는 보행 + 자동차 통행이 모두 가능해야 한다."
+  ],
+  ox: [
+    {ox:"X", say:"「국토의 계획 및 이용에 관한 법률」이 건축물의 규모 기준을, 「건축법」이 토지의 용도·개발 밀도를 정한다.", why:"주체가 뒤바뀜. 용도·밀도는 국토계획법, 규모 기준은 건축법."},
+    {ox:"X", say:"연면적은 지표면의 굴곡을 반영한 실제 표면적이다.", why:"건축법은 수평투영면적. 경사는 계산에서 빠진다."},
+    {ox:"O", say:"건축선은 대지와 도로의 경계선으로, 도로와 접한 부분에서 건축할 수 있는 선이다.", why:"기본 정의. 단, 도로가 좁으면 2m 물러난 선으로 새로 정해진다."},
+    {ox:"X", say:"접도 요건은 도로의 너비와 관계없이 결정된다.", why:"2m 이상 접하는 것 + 도로 너비 4m까지 함께 따진다."}
+  ],
+  items: [
+    {
+      no: "232", tag: "내용 일치",
+      what: "순서를 바꿔 놓은 선지 찾기",
+      core: "건축선 확정 → <b>대지면적</b> 산정 → 건축면적·연면적. 이 순서가 뒤집히면 틀린 문장이다.",
+      trap: {
+        wrong: "\"대지면적을 산정한 뒤 건축선을 지정해 건축면적을 낸다\" — 익숙한 '면적 먼저' 순서로 읽으면 걸린다",
+        right: "건축선이 대지를 깎아내므로(가각정리 포함) 대지면적은 건축선 다음이다"
+      },
+      ans: "①"
+    },
+    {
+      no: "233", tag: "개념 관계",
+      what: "토지 · 대지 · 도로의 포함 관계",
+      core: "<b>대지는 토지의 일부</b>다. 「건축법」상 건축이 가능한 토지만 대지가 된다. 도로는 대지가 아니다.",
+      trap: {
+        wrong: "\"대지면적은 토지의 실제 표면적\" / \"2m만 접하면 무조건 건축 가능\" — 접도만 보고 도로 너비를 빼먹는 함정",
+        right: "대지 = 조건(접도)을 갖춘 토지 → 모든 토지가 대지가 아니다"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"길이 2m 이상 접하면 너비와 상관없이 도로 인정 → 4m 요건이 남는다"},
+        {l:"✗", s:"x", t:"보행·자동차 통행이 가능한 길은 너비와 무관하게 도로 → 너비도 본다"}
+      ],
+      ans: "⑤"
+    },
+    {
+      no: "235", tag: "개념 적용",
+      what: "공지가 넓어지는 조건",
+      core: "공지 = <b>대지면적 − 건축면적</b>. 대지면적이 같다면 <b>건폐율이 낮을수록</b> 공지가 넓다.",
+      trap: {
+        wrong: "\"공지의 넓이는 대지면적과 관계없이 건축면적으로만 정해진다\" — 공지가 뺄셈이라는 걸 잊으면 걸린다",
+        right: "건폐율이 낮다 = 건축면적이 작다 = 남는 땅(공지)이 많다"
+      },
+      ans: "④"
+    },
+    {
+      no: "237", tag: "계산 적용",
+      what: "너비 3m 도로 양쪽에 대지가 있을 때",
+      core: "3m는 4m에 못 미치므로 <b>양쪽 대지 모두</b> 중심선에서 <b>2m씩</b> 물러난다. 그러면 두 건축선 사이가 4m가 된다.",
+      trap: {
+        wrong: "\"경계선(1.5m 지점)이 그대로 건축선\" / \"한쪽만 물러나면 된다\" / \"도로가 좁으니 아예 못 짓는다\"",
+        right: "중심선 기준 2m × 2쪽 = 4m. 조정해 주는 제도이지 금지가 아니다"
+      },
+      ans: "③",
+      answhy: "두 건축선 사이 거리 = 4m"
+    },
+    {
+      no: "238", tag: "까닭 추론",
+      what: "접도 요건이 '보행 + 자동차 통행'을 요구하는 이유",
+      core: "목적은 하나 — <b>사람이 도로에서 대지 안 건물로 드나드는 데 지장이 없게</b>. 출입 문제다.",
+      trap: {
+        wrong: "\"도로의 중심선을 쉽게 정하려고\" / \"모퉁이에서 자동차 통행을 막지 않으려고\" — 중심선·모퉁이는 다른 제도(건축선·가각정리)의 언어",
+        right: "출입 보장이 접도 요건의 존재 이유"
+      },
+      ans: "②"
+    },
+    {
+      no: "245", tag: "도면 적용",
+      what: "평면도 — 토지 C·D의 건축선과 층수",
+      core: "도로 <b>10m(㉠)은 4m를 넘으니 물러날 필요 없음</b>, 3m(㉡)는 2m 물러남, 6m(㉢)도 충분. 층수는 200 ÷ 50 = <b>4층</b>.",
+      trap: {
+        wrong: "\"넓은 도로 쪽(㉠)도 2m 물러난다\" — 도로를 하나로 뭉뚱그리면 걸린다",
+        right: "도로마다 따로 판단. 좁은 ㉡ 쪽만 2m 후퇴, ㉠·㉢는 경계선이 그대로 건축선"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"C는 ㉠이 10m(8m 이상)이라 가각정리 없음"},
+        {l:"✓", s:"o", t:"D는 3m·6m 모두 8m 미만 + 90° 교차 → 가각정리 적용"},
+        {l:"✗", s:"x", t:"C의 ㉠ 쪽도 2m 물러난다 → 10m 도로는 그럴 필요 없다"}
+      ],
+      ans: "①"
+    },
+    {
+      no: "269", tag: "질문 판별",
+      what: "지문에서 답을 확인할 수 있는 질문",
+      core: "지문에 <b>규칙이 적혀 있는지</b>만 본다. \"무엇을 기준으로 정해지는가\"는 지문이 답을 준다(소요 너비의 2분의 1).",
+      trap: {
+        wrong: "\"지하층 주차장은 용적률에 포함되나\" — 지문은 <b>지상층</b> 주차장만 말했다. 지하층은 판단 근거가 없다",
+        right: "피난 안전 구역 설치 간격, 초고층의 정의, 가각정리 크기 → 전부 지문에 없는 바깥 지식"
+      },
+      ans: "④"
+    },
+    {
+      no: "276", tag: "도면 적용",
+      what: "토지 W — 4m 도로와 2m 도로가 만나는 모퉁이",
+      core: "㉠ 4m는 <b>소요 너비를 채우므로</b> 건축선이 물러나지 않는다. ㉡ 2m만 2m 후퇴. 층수는 150 ÷ 50 = <b>3층</b>.",
+      trap: {
+        wrong: "\"4m 도로도 소요 너비에 못 미치니 물러나야 한다\" — 4m는 딱 기준값, 미달이 아니다",
+        right: "미달은 4m <b>미만</b>일 때. 4m는 통과. 가각정리로 대지면적이 줄면 건축면적도 같이 줄어든다"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"두 도로가 모두 8m 미만, 90° 교차 → 가각정리 적용 O"},
+        {l:"✗", s:"x", t:"㉠ 쪽 건축선도 물러나야 한다 → 4m는 충족"},
+        {l:"✓", s:"o", t:"대지면적이 줄면 최대 건축면적도 줄어든다"}
+      ],
+      ans: "③"
+    }
+  ]
+},
+{
+  id: "lacan",
+  tab: "라캉",
+  kicker: "욕망 이론",
+  title: "라캉의 욕망 이론",
+  sub: "상상계 → 상징계 → 실재계. 그리고 욕구 ≠ 요구 ≠ 욕망. 이 두 축만 잡으면 된다.",
+  made: "2026.12.08",
+  summary: {
+    flow: [
+      {t:"거울 단계", k:false},
+      {t:"자아 = 거짓 이미지 (상상계)", k:true},
+      {t:"언어 습득 · 사회 편입", k:false},
+      {t:"소외와 결핍 (상징계)", k:true},
+      {t:"대타자의 욕망", k:true},
+      {t:"생톰 · 주이상스", k:false},
+      {t:"실재계", k:true}
+    ],
+    head: ["", "상상계", "상징계", "실재계"],
+    rows: [
+      ["언제 · 어디", "거울 단계 (생후 6~18개월 무렵)", "언어를 배우며 사회 질서에 <b>완전히 편입</b>", "현실 질서를 <b>초월</b>한 바깥"],
+      ["지배하는 것", "거울 이미지", "언어와 규범 = <b>대타자</b>", "현실의 쾌락 원칙을 넘어선 것"],
+      ["인간이 겪는 것", "<b>불안</b> (파편화된 몸 vs 완전한 이미지)", "<b>소외와 결핍</b>", "<b>고통스러운 쾌락</b> = 주이상스"],
+      ["핵심 개념", "자아 (스스로 만든 <b>거짓 이미지</b>)", "대타자 · 무의식", "주이상스 · <b>생톰</b>"],
+      ["욕망은 어디로", "완전한 이미지에 끌림", "<b>대타자의 욕망</b>", "욕망의 <b>궁극적 방향</b>"]
+    ],
+    foot: "라캉은 자아를 '내 것이면서 내 것이 아닌' 것으로 본다. 그래서 인간은 늘 불안하고, 늘 채워지지 않는다."
+  },
+  rules: [
+    "<b>욕구</b>는 생물학적 필요(갈증·식욕). 확실한 대상이 있어 충족된다.",
+    "<b>요구</b>는 욕구를 언어로 표현한 것. 겨냥한 대상(물)은 <b>경유</b>일 뿐, 진짜 목적은 보호자의 <b>무조건적인 사랑</b> → 현실에서 실현될 수 없다.",
+    "<b>욕망</b>은 요구에서 욕구를 뺀 나머지. 결핍에서 생기고 대상이 권력·부·명예로 바뀌어도 <b>영원히 충족되지 않는다</b>.",
+    "언어는 나보다 <b>먼저</b> 있다 → 새로 만들거나 고칠 수 없고 복종해야 한다. 그래서 욕망은 언어에 종속되고, 무의식은 언어·대타자 관계에서 형성된다.",
+    "주이상스는 쾌락 원칙을 넘어서므로 <b>고통이 따라온다</b> → '고통스러운 쾌락'. 그래서 생톰은 힘들어도 멈출 수 없는 행위다.",
+    "생톰 = 주체 고유의 증상. 상징계의 법칙 대신 <b>자기 고유의 법칙</b>을 만들어 새 세계를 창조하는 통로."
+  ],
+  ox: [
+    {ox:"X", say:"아이는 언어를 익힌 뒤에도 사회적 질서의 바깥에 일부 남는다.", why:"언어를 배우며 질서 속에 '완전히' 편입된다."},
+    {ox:"X", say:"욕망은 권력·부 같은 대상으로 옮겨 가는 과정에서 점차 충족된다.", why:"치환될 뿐 충족되지 않는다."},
+    {ox:"X", say:"대타자는 아이가 태어난 뒤 타인과 관계를 맺으면서 형성된다.", why:"태어나기 전부터 언어와 질서로 이미 존재한다."},
+    {ox:"O", say:"거울 단계의 불안은 파편화된 신체와 완벽한 거울 이미지 사이의 괴리에서 온다.", why:"자아는 그 괴리를 메우려 만든 거짓 이미지."}
+  ],
+  items: [
+    {
+      no: "147", tag: "질문 판별",
+      what: "지문으로 답할 수 없는 질문",
+      core: "지문이 말한 것과 <b>말하지 않은 것</b>을 가른다. 생톰이 '새 세계를 창조한다'까지는 나오지만, 그 세계에서 <b>욕망이 어떻게 달라지는지</b>는 없다.",
+      trap: {
+        wrong: "소재(생톰·주이상스·무의식)가 지문에 있으니 답할 수 있다고 넘어감",
+        right: "질문의 <b>술어</b>(달라지는가·어떻게 형성되는가)가 지문에 있는지 본다"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"거울 이미지에 끌리는 이유 / 요구가 실현될 수 없는 까닭 / 주이상스가 고통스러운 쾌락인 이유 → 모두 지문에 있음"},
+        {l:"✗", s:"x", t:"새 세상에서 주체의 욕망이 어떻게 달라지는가 → 지문에 없음"}
+      ],
+      ans: "④"
+    },
+    {
+      no: "148", tag: "여러 개 고르기",
+      what: "내용과 일치하지 않는 것 있는 대로",
+      core: "두 개가 뒤집혀 있다 — <b>① 편입은 '완전히'</b>, <b>② 욕망은 '충족'되지 않는다</b>. 이 두 단어만 잡으면 된다.",
+      trap: {
+        wrong: "\"욕망이 점차 충족되어 간다\" — 지문의 결론과 정반대인데 문장이 부드러워서 지나가기 쉽다",
+        right: "욕망은 결핍에서 나와 대상만 바뀐다. '충족'이라는 단어가 나오면 오선지"
+      },
+      ans: "③④"
+    },
+    {
+      no: "149", tag: "거리가 먼 것",
+      what: "(가)~(마) 이해 — 가장 거리가 먼 진술",
+      core: "대타자는 <b>태어나기 전부터</b> 있는 질서다. 아이가 만드는 것이 아니다.",
+      trap: {
+        wrong: "\"대타자는 아이가 태어난 뒤 타인과 관계를 맺으며 형성된다\" — 시간 순서를 뒤집은 함정",
+        right: "언어가 나보다 먼저 있듯, 대타자도 먼저 있다. 아이는 그 질서에 들어갈 뿐"
+      },
+      ans: "③"
+    },
+    {
+      no: "161", tag: "전개 방식",
+      what: "인용 · 구체적 상황 · 비유를 가려내기",
+      core: "ㄱ <b>인용</b>(\"인간의 욕망은 대타자의 욕망이다\"), ㄴ <b>구체적 상황</b>(물 달라는 아이, 거울), ㄹ <b>비유</b>(\"실재계의 손짓\")는 모두 쓰였다. 없는 것은 <b>문답 형식</b>.",
+      trap: {
+        wrong: "비유(손짓)를 놓치고 ㄴ만 고르면 ③에서 멈춘다",
+        right: "선택지 조합을 볼 때 '빠진 것'을 먼저 찾으면 빠르다. ㄷ(묻고 답하기)은 이 글에 없다"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"ㄱ 인용 O · ㄴ 구체적 상황 O · ㄹ 비유 O"},
+        {l:"✗", s:"x", t:"ㄷ 묻고 답하는 방식 → 이 글은 평서문 설명문이다"}
+      ],
+      ans: "ㄱ, ㄴ, ㄹ"
+    },
+    {
+      no: "164", tag: "표 검증",
+      what: "세 범주 정리표에서 맞는 줄",
+      core: "실재계를 <b>'현실의 쾌락 원칙'</b>이라 하면 틀린다. 실재계는 쾌락 원칙을 <b>초월</b>한 곳이고, 욕망이 향하는 <b>궁극적 방향</b>이다.",
+      trap: {
+        wrong: "\"실재계 = 현실의 쾌락 원칙\" / \"실재계는 윗글에서 설명하지 않았다\" — 실재계를 비워 두는 표가 함정",
+        right: "실재계 칸에 들어갈 것은 '고통스러운 쾌락(주이상스)'과 '욕망의 궁극적 방향'"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"상상계 = 생후 6~18개월 · 불안 · 거울 이미지"},
+        {l:"✓", s:"o", t:"상징계 = 언어를 배우면서부터 · 소외와 결핍 · 언어와 규범"},
+        {l:"✗", s:"x", t:"실재계 = 현실의 쾌락 원칙 / 설명하지 않았다 → 둘 다 아님"}
+      ],
+      ans: "①③"
+    },
+    {
+      no: "175", tag: "견해 연결",
+      what: "비트겐슈타인을 라캉에게 옮겨 보기",
+      core: "말할 수 없는 것 = <b>실재계</b>. 언어의 한계 = <b>상징계의 한계</b>. 이 대응 하나만 잡으면 선지가 정리된다.",
+      trap: {
+        wrong: "\"침묵하라고 한 것 = 주이상스\" / \"말할 수 없는 것을 더 중요시한 것 = 상징계 안에서 욕망을 pursued하는 것\"",
+        right: "비트겐슈타인의 '말할 수 없는 것'은 라캉이 상징계로 포착할 수 없다고 한 <b>실재계</b>와 견줄 수 있다"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"언어의 한계 밖 = 실재계 → 견줄 수 있다"},
+        {l:"✗", s:"x", t:"침묵의 요구 = 주이상스? → 주이상스는 실재계의 쾌락이지 언어 시도가 아니다"},
+        {l:"✗", s:"x", t:"라캉은 무의식이 언어와 무관하게 형성된다고 봤다? → 무의식은 언어·대타자로 구조화된다"}
+      ]
+    },
+    {
+      no: "179", tag: "사례 비교",
+      what: "물을 주면 그치는 아이 vs 안아 주면 그치는 아이",
+      core: "요구는 <b>표면적 대상</b>으로 겨냥하지만, 그 대상이 주어져도 안 그치면 진짜 목적은 <b>보호자의 사랑</b>이다. 사례2는 그 증거.",
+      trap: {
+        wrong: "\"물을 받고도 운 것은 물이 욕구의 대상이 아니어서\" — 물은 욕구의 대상 맞다. 요구의 대상이 아닐 뿐",
+        right: "사례1 = 표면 대상(물)이 오자 호소 종료 / 사례2 = 사랑에 응답(안아 주며 말 걸기)이 오자 종료"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"사례1은 겨냥한 대상이, 사례2는 사랑의 응답이 오자 그쳤다"},
+        {l:"✗", s:"x", t:"엄마의 말이 갈증을 채워서 / 무조건적 사랑에 대한 요구가 실현돼서 → 요구는 실현될 수 없다"}
+      ],
+      ans: "②"
+    }
+  ]
+},
+{
+  id: "hobbes",
+  tab: "홉스·헤일스",
+  kicker: "정신의 담론 · 인지",
+  title: "홉스의 정신의 담론 · 헤일스의 인지",
+  sub: "홉스는 '운동'으로, 헤일스는 '정보 처리'로 정신을 설명한다. 두 사람을 섞는 선지가 절반이다.",
+  made: "2026.12.08",
+  summary: {
+    flow: [
+      {t:"외부 자극", k:false},
+      {t:"감각", k:false},
+      {t:"상상", k:false},
+      {t:"정동 (욕망·혐오)", k:false},
+      {t:"숙고 → 의지", k:true},
+      {t:"의지적 운동", k:true}
+    ],
+    head: ["", "홉스 — 정신의 담론", "헤일스 — 인지"],
+    rows: [
+      ["출발점", "유물론. 정신은 <b>신체와 분리 불가</b>, 정신 활동도 운동으로 설명", "통념(인간만 인지)을 고쳐 인지를 <b>암호 해석·처리</b>로 재규정"],
+      ["기본 단위", "<b>생명적 운동</b>(호흡·순환, 정신 개입 X) / <b>의지적 운동</b>(정신 개입 O)", "<b>인지자</b> — 의미를 다루는 주체"],
+      ["핵심 구분", "규제 <b>되지 않은</b> 정신의 담론(자유 연상) / 규제<b>된</b> 정신의 담론(의지로 이어짐)", "<b>핵심 의식</b> / <b>확장 의식</b> / <b>비의식적 인지</b>"],
+      ["동물과 인간", "결과→원인 추적은 <b>동물도</b>, 원인→결과 예상은 <b>인간만</b>", "핵심 의식은 포유류·문어 등 / 확장 의식은 <b>언어 사용자와 일부 영장류</b>"],
+      ["언어", "인간만. 그래서 계약(사회)이 가능", "확장 의식의 도구"],
+      ["속도", "—", "<b>비의식적 인지가 의식적 인지보다 훨씬 빠르다</b>"]
+    ],
+    foot: "의식이 있어야 인지가 되는 게 아니다(헤일스). 인지의 전제가 아니라 결과로 본다."
+  },
+  rules: [
+    "홉스의 사슬은 하나다: <b>감각 → 상상 → 정동(욕망·혐오) → 숙고 → 의지 → 의지적 운동</b>.",
+    "규제된 정신의 담론은 두 갈래. <b>결과→원인</b>(수단 찾기, 동물도)과 <b>원인→결과</b>(인간만, 과학·기술의 바탕).",
+    "헤일스의 인지는 <b>의식의 개입 없이도</b> 일어난다. 뉴런 수준의 정보 처리가 비의식적 인지.",
+    "<b>핵심 의식</b> = 지금 여기 환경 탐색. <b>확장 의식</b> = 과거·현재·미래를 잇고 정체성을 세우는 것(언어·추상적 사고).",
+    "확장 의식의 예: 눈앞에 없는 대상 이해, 공통 법칙 찾기, '나는 어떤 사람인가', 미래 계획. 전부 <b>핵심 의식을 토대로</b> 한다.",
+    "선지에서 누가 말하는지 먼저 확인. '인지자·비의식적 인지·확장 의식'은 헤일스, '정동·의지적 운동·규제된 담론'은 홉스의 언어다."
+  ],
+  ox: [
+    {ox:"X", say:"홉스는 정신이 신체 없이 존재할 수 있다고 보았다.", why:"정신을 신체와 분리 불가로 봄. 분리를 주장한 쪽은 데카르트."},
+    {ox:"X", say:"홉스는 동물에게 정신 활동이 없다고 보았다.", why:"동물도 감각·상상·정동을 거쳐 의지적 운동을 한다. 인간만의 것은 원인→결과 예상."},
+    {ox:"X", say:"헤일스는 의식이 가능해야 인지가 일어난다고 본다.", why:"의식은 인지의 전제가 아니라 결과. 비의식적 인지가 따로 있다."},
+    {ox:"X", say:"비의식적 인지는 의식적 인지보다 정보를 느리게 처리한다.", why:"훨씬 빠르다. 그래서 패턴을 먼저 찾아낸다."},
+    {ox:"X", say:"확장 의식은 인간을 비롯한 대다수 포유동물이 가진다.", why:"그건 핵심 의식. 확장 의식은 언어 사용자와 일부 영장류."},
+    {ox:"O", say:"라메트리처럼 인간을 기계로 보는 관점은 홉스의 유물론과 이어진다.", why:"정신을 물질·운동으로 설명하는 계열. 단 '인지자' 개념은 헤일스의 것."}
+  ],
+  items: [
+    {
+      no: "304", tag: "여러 개 고르기",
+      what: "핵심 의식 vs 확장 의식 — 틀린 설명 있는 대로",
+      core: "핵심 의식은 <b>환경 탐색</b>, 확장 의식은 <b>눈앞에 없는 것·미래·정체성</b>. 그리고 <b>비의식적 인지가 가장 빠르다</b>.",
+      trap: {
+        wrong: "\"두 의식이 비의식적 인지보다 빠르다\" — 속도 비교를 뒤집은 함정. / \"핵심 의식만 가진 존재도 확장 의식을 갖는다\"",
+        right: "확장 의식은 핵심 의식을 <b>토대로</b> 하지만, 핵심 의식만 가진 동물도 많다(문어 등)"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"핵심·확장 의식이 비의식적 인지보다 빠르다 → 반대"},
+        {l:"✗", s:"x", t:"핵심 의식이 있는 인지자는 모두 확장 의식으로 정체성을 구축한다 → 아님"},
+        {l:"✓", s:"o", t:"문어 등 일부 수생 동물도 핵심 의식 / 확장 의식은 눈앞에 없는 대상을 논리적으로 이해"}
+      ],
+      ans: "③⑤"
+    },
+    {
+      no: "305", tag: "개념 구별",
+      what: "[A] 생명적 운동 vs 의지적 운동",
+      core: "가르는 기준은 <b>정신 활동의 개입 여부</b> 하나. 호흡·순환·배설은 개입 없이 계속되고, 몸을 '하려고' 움직이면 의지적 운동이다.",
+      trap: {
+        wrong: "\"생명적 운동에도 정신 활동이 개입한다\" / \"생명적 운동은 태어나서 한동안은 없다\"",
+        right: "생명적 운동은 태어나는 순간부터 죽을 때까지 끊이지 않는다. 둘 다 생명체의 <b>물리적 변화</b>에 속한다"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"생명적·의지적 운동은 모두 물리적 변화에 속한다"},
+        {l:"✓", s:"o", t:"생명적 운동은 태어난 순간부터 죽을 때까지 계속된다"}
+      ]
+    },
+    {
+      no: "307", tag: "분류 적용",
+      what: "'원인에서 결과를 예상하는' 활동만 고르기",
+      core: "방향이 핵심. <b>목표를 정하고 수단을 찾으면 결과→원인</b>(동물도), <b>원인을 두고 일어날 일을 따지면 원인→결과</b>(인간만).",
+      trap: {
+        wrong: "까마귀의 물병(ㄱ)을 '미리 예상한 것'으로 읽으면 ④로 간다",
+        right: "까마귀는 물을 마시기 위해 돌을 넣었다 = <b>결과(물)를 위한 수단</b> → 결과→원인. 예상은 ㄴ(댐의 영향)과 ㄷ(커피→잠)뿐"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"ㄱ 까마귀 → 결과를 얻기 위한 수단 추적(결과→원인)"},
+        {l:"✗", s:"x", t:"ㄹ 교재 찾기 → 목표(점수)를 위한 수단 탐색"},
+        {l:"✗", s:"x", t:"ㅁ 노래 → 가수 → 영화 → 도시 → 자유 연상(규제되지 않은 담론)"},
+        {l:"✓", s:"o", t:"ㄴ 댐의 파급 영향 / ㄷ 커피가 낳을 결과 → 원인→결과 예상"}
+      ],
+      ans: "ㄴ, ㄷ"
+    },
+    {
+      no: "315", tag: "여러 개 고르기",
+      what: "A~D 네 사례를 헤일스 개념에 배치",
+      core: "<b>핵심 의식</b>=지금 환경 훑기(문어), <b>확장 의식</b>=경험으로 미래 계획(침팬지), <b>비의식적 인지</b>=패턴을 빠르게 처리(바둑 AI, 브레이크).",
+      trap: {
+        wrong: "\"발이 먼저 움직인 것은 의식적 인지가 더 빨라서\" — 속도를 뒤집으면 ④",
+        right: "생각하기 전에 발이 나간 것 = 비의식적 인지가 더 빠르다는 증거"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"침팬지의 계획 = 확장 의식이 일부 영장류에도 있다는 견해와 부합"},
+        {l:"✓", s:"o", t:"바둑 AI가 방대한 기보에서 패턴을 찾아 수를 내는 것 = 비의식적 인지"},
+        {l:"✗", s:"x", t:"비의식적 인지를 가진 인지자는 C·D뿐 → 오토의 수첩처럼 모든 인지자가 해당"},
+        {l:"✗", s:"x", t:"문어가 확장 의식을 토대로 삼는다 → 문어는 핵심 의식까지"}
+      ],
+      ans: "②③"
+    },
+    {
+      no: "316", tag: "두 이론 섞기",
+      what: "양치기 A · 개 B · 드론 C 사례",
+      core: "가장 큰 함정은 <b>'인지자'를 홉스에게 붙이는 것</b>. 인지자는 헤일스의 개념이다. 홉스에게는 감각·상상·정동·의지뿐.",
+      trap: {
+        wrong: "\"홉스는 인간이 외부의 인지자와 협력해 정보를 처리한다고 본다\" — 없는 개념을 붙인 선지",
+        right: "홉스는 드론을 '정보를 처리하는 인지자'로 보지 않는다. 그 설명은 헤일스의 몫"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"개 B가 휘파람에 달려간 것 = 감각 → 상상 → 정동 → 의지적 운동(홉스)"},
+        {l:"✓", s:"o", t:"B가 양 모는 법을 익힌 것 = 결과→원인 수단 추적(동물도 가능)"},
+        {l:"✓", s:"o", t:"A가 폭설의 결과를 따져 대비한 것 = 확장 의식(헤일스)"},
+        {l:"✓", s:"o", t:"C가 다리 저는 양을 찾아낸 것 = 패턴 기반 비의식적 인지(헤일스)"}
+      ],
+      ans: "①"
+    },
+    {
+      no: "318", tag: "사례 분류",
+      what: "'확장 의식'이 작동한 사례만 묶기",
+      core: "확장 의식의 세 표지 — <b>추상적 사고(공통 법칙)</b>, <b>정체성</b>, <b>눈앞에 없는 대상</b>. 하나라도 해당하면 확장 의식.",
+      trap: {
+        wrong: "ㄹ(보이지 않는 달)을 빼고 ㄴ·ㄷ만 고르면 ②에서 멈춘다",
+        right: "'달'이라는 말로 지금 없는 것을 떠올린 것도 <b>언어를 이용한 확장 의식</b>"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"ㄱ 개가 냄새 맡으며 돌아다님 / ㅁ 고양이가 창밖을 봄 → 핵심 의식"},
+        {l:"✓", s:"o", t:"ㄴ 공통 법칙 / ㄷ '나는 어떤 사람인가' / ㄹ 보이지 않는 달 → 확장 의식"}
+      ],
+      ans: "ㄴ, ㄷ, ㄹ"
+    },
+    {
+      no: "319", tag: "견해 비교",
+      what: "데카르트를 홉스·헤일스와 나란히",
+      core: "데카르트는 정신과 물체를 <b>분리</b>. 홉스는 <b>붙인다</b>. 데카르트는 동물을 정신 없는 기계로 봤지만, 홉스는 동물에게도 정신 활동이 있다고 본다.",
+      trap: {
+        wrong: "\"홉스도 정신이 신체 없이 존재한다고 본다\" — 홉스의 유물론을 데카르트와 바꿔치기",
+        right: "분리=데카르트, 결합=홉스. 이 한 쌍만 확실히 잡으면 ③은 바로 걸러진다"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"둘 다 동물 행동을 물체의 운동 법칙으로 설명 / 다만 홉스는 동물에게도 정신 활동을 인정"},
+        {l:"✗", s:"x", t:"홉스도 정신이 신체 없이 존재 → 틀림"},
+        {l:"✗", s:"x", t:"데카르트가 '비의식적 인지'라는 말로 동물을 설명한다 → 그 단어는 헤일스의 것"}
+      ],
+      ans: "①"
+    },
+    {
+      no: "320", tag: "인물 지도",
+      what: "라메트리(기계적 유물론)를 끼워 넣기",
+      core: "라메트리는 인간도 기계라고 본 18세기 유물론자. <b>홉스와는 '정신=물질'에서 통하고</b>, 헤일스와는 '인지자·의식/비의식' 언어에서 갈린다.",
+      trap: {
+        wrong: "\"라메트리가 의식적 인지와 비의식적 인지를 구분했다\" — 그 구분은 헤일스의 것",
+        right: "라메트리는 기계 비유로 정신을 설명. 홉스의 운동론과 같은 계열, 헤일스의 정보 처리론과는 다른 층위"
+      }
+    },
+    {
+      no: "322", tag: "확장된 마음",
+      what: "클라크·차머스의 '오토의 수첩'",
+      core: "수첩이 마음의 일부가 되려면 두 조건 — <b>늘 쉽게 이용할 수 있고</b>, <b>내용을 의심 없이 받아들여야</b> 한다. 조건이 붙는다는 점이 함정 포인트.",
+      trap: {
+        wrong: "\"수첩이 패턴을 찾아내니 비의식적 인지를 가진 인지자\" — 수첩은 인지자가 아니라 도구",
+        right: "인지가 두개골 안에 갇혀 있지 않다는 주장. 헤일스가 인지를 신체·물질적 과정으로 넓힌 것과 맞닿는 지점이 있다"
+      },
+      picks: [
+        {l:"✓", s:"o", t:"인지가 신체 내부에서만 이루어지는 것은 아니라는 점에서 헤일스와 통한다"},
+        {l:"✗", s:"x", t:"인지가 신체 내부에서만 이루어진다고 봤다 → 정반대"},
+        {l:"✗", s:"x", t:"잉가의 기억과 수첩이 모두 '확장 의식을 지닌 인지자' → 수첩은 인지자가 아니다"}
+      ]
+    },
+    {
+      no: "325", tag: "대화 판단",
+      what: "학생 ㉠·㉡에 홉스와 헤일스가 각각 동의하는가",
+      core: "㉠(동물도 원하는 것을 얻을 방법을 생각한다)은 <b>둘 다 동의</b>. ㉡(인간 아닌 동물은 정체성·미래 계획을 못 한다)은 <b>홉스 동의, 헤일스 비동의</b>.",
+      trap: {
+        wrong: "\"헤일스도 ㉡에 동의한다\" — 헤일스에게 확장 의식은 일부 영장류에도 있다",
+        right: "확장 의식 = 정체성 구축 + 미래 계획. 헤일스가 이걸 동물 전체에서 배제하지 않는다는 점이 갈림길"
+      },
+      picks: [
+        {l:"홉스", s:"o", t:"㉠ 동의 — 결과를 얻기 위한 수단 추적은 동물도 한다"},
+        {l:"홉스", s:"o", t:"㉡ 동의 — 언어가 없으면 확장적 사고는 인간만"},
+        {l:"헤일스", s:"o", t:"㉠ 동의 — 동물도 인지자(정보를 처리하는 주체)"},
+        {l:"헤일스", s:"x", t:"㉡ 비동의 — 확장 의식은 일부 영장류도 가진다"}
+      ]
+    },
+    {
+      no: "338", tag: "전개 방식",
+      what: "(가)·(나)의 서술 방식",
+      core: "(가)는 한 학자의 견해를 <b>차례로 쌓아</b> 간다(시간에 따른 변화 아님). (나)는 <b>통념을 먼저 세우고 그것을 고치는</b> 방식.",
+      trap: {
+        wrong: "ㄱ \"견해가 시간 흐름에 따라 변해 간 과정\" — 변한 게 아니라 단계별로 정리한 것",
+        right: "ㄴ 통념 수정 O, ㄷ 개념이 나타나는 주체의 범위 밝히기 O(동물/인간, 인지자), ㄹ 다른 학자와 대조해 부각 → (나)에는 없음"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"ㄱ 시간에 따른 변화 과정 → 아님"},
+        {l:"✗", s:"x", t:"ㄹ 다른 학자의 견해와 대조 → (나)는 통념을 다룰 뿐"},
+        {l:"✓", s:"o", t:"ㄴ 통념 제시 후 수정 / ㄷ 주체의 범위 밝히기"}
+      ],
+      ans: "ㄴ, ㄷ"
+    },
+    {
+      no: "340", tag: "사례 적용",
+      what: "프로 야구 타자 K",
+      core: "0.4초 판단·몸이 먼저 = <b>비의식적 인지</b>. 영상 복기 = <b>과거 경험(확장 의식)</b>. 다음 경기 전략 = <b>미래 계획(확장 의식)</b>.",
+      trap: {
+        wrong: "\"상대 투수의 공을 예측해 전략을 세우는 것은 핵심 의식이 현재 환경을 탐색한 결과\" — 미래 계획은 확장 의식",
+        right: "핵심 의식은 '지금 눈앞'만. 예측·전략·복기는 전부 확장 의식이다"
+      },
+      picks: [
+        {l:"✗", s:"x", t:"전략 수립 = 핵심 의식의 환경 탐색 → 확장 의식"},
+        {l:"✓", s:"o", t:"0.4초 궤적 판단 = 뉴런 수준 비의식적 인지 / 헛스윙 복기 = 확장 의식"}
+      ],
+      ans: "④"
+    }
+  ]
+},
+{ id: "eye", tab: "안구 안전도", kicker: "곧 추가", soon: true, note: "지문 사진을 보내 주면 같은 형식으로 바로 채워집니다." },
+{ id: "sci", tab: "과학상대주의", kicker: "곧 추가", soon: true, note: "지문 사진을 보내 주면 같은 형식으로 바로 채워집니다." },
+{ id: "text", tab: "교과서", kicker: "곧 추가", soon: true, note: "교과서 지문도 같은 형식으로 정리할 수 있어요." }
+];
+const LS = 'reading-notes.v1';
+let state = {tab:null, checks:{}, filter:'all'};
+try{ const s = JSON.parse(localStorage.getItem(LS)||'{}'); if(s&&typeof s==='object') state = Object.assign(state,s); }catch(e){}
+
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){} }
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderTabs(){
+  const nav = document.getElementById('tabs');
+  nav.innerHTML = PASSAGES.map((p,i)=>{
+    const n = p.items ? p.items.length : 0;
+    const sel = p.id===state.tab;
+    return `<button class="tab${p.soon?' soon':''}" role="tab" aria-selected="${sel}" data-id="${p.id}">
+      ${esc(p.tab)}${n?`<span class="badge">${n}</span>`:''}
+      <small>${esc(p.kicker||'')}</small>
+    </button>`;
+  }).join('');
+  nav.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+    state.tab = b.dataset.id; save();
+    location.hash = state.tab;
+    window.scrollTo({top:0,behavior:'instant'});
+    render();
+  }));
+}
+
+function passage(){ return PASSAGES.find(p=>p.id===state.tab) || PASSAGES[0]; }
+
+function render(){
+  renderTabs();
+  const p = passage();
+  const app = document.getElementById('app');
+  document.getElementById('subline').textContent = p.soon ? '곧 추가될 지문' : `${p.items.length}개 오답 포인트 · 개념 먼저, 함정은 아래로`;
+  if(p.soon){
+    app.innerHTML = `<div class="card soonbox"><div class="ic">🗂️</div><h3>${esc(p.tab)}</h3>
+      <p>${esc(p.note||'이 지문은 아직 사진을 받지 못했어요. 사진만 보내 주면 같은 형식으로 바로 추가됩니다.')}</p></div>`;
+    return;
+  }
+  const done = p.items.filter(i=>state.checks[key(p,i)]).length;
+  const total = p.items.length;
+  let list = p.items;
+  if(state.filter==='again') list = list.filter(i=>!state.checks[key(p,i)]);
+  if(state.filter==='done') list = list.filter(i=>state.checks[key(p,i)]);
+
+  app.innerHTML = `
+  <div class="lede">
+    <h2>${esc(p.title)}</h2>
+    <p>${esc(p.sub)}</p>
   </div>
 
-  <details class="cheat">
-    <summary>🧭 먼델-플레밍 vs 통화주의 한눈에 요약<span class="arw">▼</span></summary>
-    <div class="cheat-body">
-      <div class="cmp">
-        <div class="ch hd"><div class="k">구분</div><div>먼델-플레밍 (유량 접근법)</div><div>통화주의 (자산 시장 접근법)</div></div>
-        <div class="ch"><div class="k">환율 결정</div><div>국제 수지(경상+자본)의 흐름이 균형을 이루는 수준</div><div>두 나라 통화 표시 자산의 상대적 수요</div></div>
-        <div class="ch"><div class="k">핵심 변수</div><div>소득 · 이자율 · 수출입 · 자본 이동성</div><div>화폐 수요 · 자산 구성</div></div>
-        <div class="ch"><div class="k">전제</div><div>가격 경직, 총생산은 수요가 결정, 변동 환율제</div><div>변동 환율제, 거래 규모는 수출입보다 훨씬 큼</div></div>
-        <div class="ch"><div class="k">소득 ↑이면</div><div>수입 ↑ → 경상 수지 적자 → 환율 <b>↑</b></div><div>화폐 수요 ↑ → 자국 통화 가치 ↑ → 환율 <b>↓</b></div></div>
-      </div>
-
-      <h3>한 줄 규칙</h3>
-      <div class="rule"><span class="mk">1</span><div><b>통화량 ↑ → 환율 ↑.</b> 이자율 ↓ → 자본 유출. 자본 이동성이 높으면 상승 폭이 크고, 낮으면 폭이 작을 뿐 <b>방향은 언제나 상승</b>.</div></div>
-      <div class="rule"><span class="mk">2</span><div><b>재정 지출 ↑은 자본 이동성에 따라 방향이 갈린다.</b> 높으면 자본 유입이 경상 적자를 덮어 환율 ↓, 낮으면 유입이 적어 경상 적자가 남아 환율 ↑.</div></div>
-      <div class="rule"><span class="mk">3</span><div><b>환율 ↑ = 자국 통화 가치 ↓ = 수출 유리.</b> 환율이 올라 수출이 늘면 줄어드는 것은 <b>경상 수지 적자</b>이고, 자본 수지 흑자가 아니다.</div></div>
-      <div class="rule"><span class="mk">4</span><div><b>두 모형 모두 변동 환율제를 전제.</b> 예측이 갈리는 까닭은 환율 제도가 아니라 환율을 결정한다고 보는 논리(모형)가 달라서.</div></div>
-      <p class="note">모형은 논리가 맞아야 할 뿐 아니라 현실 경제를 설명해야 선택된다. 내적 정합성만으로는 부족.</p>
+  <section>
+    <div class="sec-head"><h3>한눈에 보는 지문 구조</h3><span>먼저 훑고</span></div>
+    ${p.summary.flow?`<div class="card" style="padding:13px 12px 8px">
+      <div class="flow">${p.summary.flow.map((f,i)=>`${i?'<span class="arw">→</span>':''}<span class="step${f.key?' key':''}">${esc(f.t)}</span>`).join('')}</div>
+    </div>`:''}
+    <div class="card" style="margin-top:${p.summary.flow?'12px':'0'}">
+      <div class="tbl-wrap"><table class="sum">
+        <thead><tr>${p.summary.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${p.summary.rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<th>${esc(c)}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>
+      ${p.summary.foot?`<p class="hint">↔ ${esc(p.summary.foot)}</p>`:''}
     </div>
-  </details>
+  </section>
 
-  <p class="nojs" id="nojs">지금은 자바스크립트가 꺼진 상태라 정답·해설이 모두 펼쳐져 있어요. 문제와 해설은 그대로 볼 수 있습니다.</p>
+  ${p.rules&&p.rules.length?`<section>
+    <div class="sec-head"><h3>시험에 그대로 나오는 원리</h3><span>${p.rules.length}개</span></div>
+    <div class="card"><ul class="rules">${p.rules.map((r,i)=>`<li><span class="n">${i+1}</span><span>${r}</span></li>`).join('')}</ul></div>
+  </section>`:''}
 
-  <main class="list" id="list">
-<article class="card" data-no="24" data-answer="3"><div class="chead"><span class="badge">24</span><span class="tag">먼델-플레밍</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">먼델-플레밍 모형에 대한 설명으로 적절하지 않은 것은?</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">유량 접근법에서 자주 이용되는 모형으로, 국제 수지가 균형을 이루는 수준에서 적정 환율이 결정된다고 본다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">경상 수지 적자와 자본 수지 흑자가 함께 나타날 때 국제 수지의 방향은 두 수지의 상대적 규모에 달려 있다고 본다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">환율 상승이 수출을 늘려 경상 수지 적자를 줄여 가는 과정을 통해 국제 수지가 균형을 회복한다고 본다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">통화량 증가가 환율에 미치는 효과는 자본 이동성이 높은 국가와 낮은 국가에서 서로 반대 방향으로 나타난다고 본다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">가격이 경직적이라고 가정하므로 한 경제의 총생산이 전적으로 수요 요인에 의해 결정된다고 본다.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">④</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>통화량이 늘면 자본 이동성이 높든 낮든 환율은 같은 방향(상승)으로 움직이고, 상승 폭만 달라진다.</p></div><div class="part"><span class="lbl">해설</span><p>통화량 ↑ → 이자율 ↓ → 자본 이동성이 높은 나라는 자본이 빠져나가 자본 수지 적자가 되고, 낮은 나라는 유출은 적지만 수입 물가·경상 수지 경로로 역시 환율이 오른다. 갈리는 것은 방향이 아니라 폭이다.</p></div><div class="trap"><b>조심!</b> ‘자본 이동성에 따라 방향이 갈린다’는 말이 그럴듯하게 들리지만, 방향은 같고 크기만 다르다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
-<article class="card" data-no="25" data-answer="2"><div class="chead"><span class="badge">25</span><span class="tag">먼델-플레밍 · 구조도</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">〈보기〉는 ㉡에서 환율이 상승하기까지의 과정을 먼델-플레밍 모형에 따라 정리한 것이다. (가)~(다)에 들어갈 말을 바르게 짝지은 것은?</p><div class="box"><span class="bh">보기</span><div class="flow"><div>소득 증가 → 수입재에 대한 추가 수요 → 수입 증가 → 경상 수지 (가) ↓</div><div>소득 증가 → 화폐 수요 증가 → 국내 이자율 (나) → 외국 자본 유입 → 자본 수지 흑자</div><div>자본 이동성이 (다) 경우 : 외국 통화의 유출량이 유입량을 상회 → 자국 통화 가치 하락 → 환율 상승</div></div></div><p class="cap">선지는 (가) · (나) · (다) 순서</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">적자 · 하락 · 높은</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">흑자 · 상승 · 낮은</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">적자 · 상승 · 낮은</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">적자 · 상승 · 높은</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">흑자 · 하락 · 낮은</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">③</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>경상 수지 적자(유출)가 자본 수지 흑자(유입)보다 커야 환율이 오르므로, 외국 자본이 조금만 들어오는 ‘자본 이동성이 낮은’ 나라다.</p></div><div class="part"><span class="lbl">해설</span><p>소득 ↑ → 수입 ↑ → 경상 수지는 적자(가). 소득 ↑ → 화폐 수요 ↑ → 이자율 상승(나) → 외국 자본 유입 → 자본 수지 흑자. 자본 이동성이 높으면 유입이 커서 적자를 덮지만, 낮으면(다) 유출량이 유입량보다 많아 환율이 상승한다.</p></div><div class="trap"><b>조심!</b> (나)는 ‘이자율 상승’이다. 소득이 늘면 화폐 수요가 늘어 이자율이 오른다 — 통화량 증가(이자율 하락)와 헷갈리지 말 것.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
-<article class="card" data-no="26" data-answer="4"><div class="chead"><span class="badge">26</span><span class="tag">먼델-플레밍 · 상황 적용</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글의 먼델-플레밍 모형에 따라 〈보기〉의 상황을 이해한 내용으로 적절하지 않은 것은?</p><div class="box"><span class="bh">보기</span><p>갑국과 을국은 모두 경상 수지와 자본 수지가 0인 상태에서 재정 지출을 확대하여 소득이 증가하였다. 갑국은 외국 자본이 매우 자유롭게 드나드는 나라고, 을국은 외국 자본의 이동이 크게 제한된 나라이다.</p></div><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">갑국과 을국 모두 수입재에 대한 수요가 늘어 경상 수지는 적자가 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">갑국과 을국 모두 국내 이자율이 올라 이자율 수익에 민감한 자본이 유입된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">갑국은 자본 수지 흑자 규모가 경상 수지 적자 규모를 상회하여 국제 수지가 흑자가 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">을국은 경상 수지 적자에 따른 외국 통화의 유출량이 자본 수지 흑자에 따른 유입량보다 많아 환율이 상승한다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">을국에서는 환율 상승으로 수출이 늘어 자본 수지 흑자가 축소되면서 국제 수지가 균형을 회복한다.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">⑤</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>환율이 올라 수출이 늘면 줄어드는 것은 ‘경상 수지 적자’다. 자본 수지 흑자가 줄어드는 게 아니다.</p></div><div class="part"><span class="lbl">해설</span><p>을국(자본 이동성 낮음)은 재정 확대 → 소득 ↑ → 경상 수지 적자, 자본 유입은 적어 유출량 &gt; 유입량 → 환율 상승. 이때 환율 상승으로 수출이 늘어 줄어드는 것은 경상 수지 적자이며, 국제 수지는 그 경로로 균형을 되찾는다.</p></div><div class="trap"><b>조심!</b> ⑤는 주체를 바꿔치기했다. ‘적자 축소’의 대상은 경상 수지다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
-<article class="card" data-no="30" data-answer="4"><div class="chead"><span class="badge">30</span><span class="tag">두 모형 비교</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글을 바탕으로 〈보기〉를 이해한 내용으로 적절하지 않은 것은?</p><div class="box"><span class="bh">보기</span><p>최근 A국의 소득이 크게 증가하였다. 이에 대해 경제학자 갑은 A국의 환율이 상승할 것이라고 예측하였고, 경제학자 을은 A국의 환율이 하락할 것이라고 예측하였다. 갑은 먼델-플레밍 모형에, 을은 통화주의 모형에 기대어 판단하였다.</p></div><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">갑은 A국의 소득 증가가 생산성 증가가 아니라 수요 증가에 의한 것이라고 보았을 것이다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">갑은 늘어난 수요를 채우기 위한 수입 증가로 A국의 경상 수지가 적자를 보일 것이라고 판단하였을 것이다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">을은 A국의 소득 증가가 기술 혁신과 같은 공급 요인의 개선에서 비롯되었다고 보았을 것이다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">을은 A국 통화 표시 자산에 대한 수요가 외국 통화 표시 자산에 비해 상대적으로 커질 것이라고 보았을 것이다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">갑과 을의 예측이 갈린 것은 두 사람이 서로 다른 환율 제도를 가정하였기 때문이다.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">⑤</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>먼델-플레밍과 통화주의 모형은 둘 다 변동 환율제를 전제로 한다. 예측이 갈린 것은 환율 제도 때문이 아니라 모형(논리)이 달라서다.</p></div><div class="part"><span class="lbl">해설</span><p>갑(먼델-플레밍): 소득 ↑는 수요 ↑ → 수입 ↑ → 경상 수지 적자 → 환율 ↑. 을(통화주의): 소득 ↑ → 화폐 수요 ↑ → 자국 통화 표시 자산 수요 ↑ → 자국 통화 가치 ↑ → 환율 ↓. 두 사람의 전제는 같고 결론만 다르다.</p></div><div class="trap"><b>조심!</b> ‘예측이 다르니 제도 가정이 다를 것’이라는 추론이 함정. 제도는 같고 모형이 다르다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
-<article class="card" data-no="32" data-answer="0"><div class="chead"><span class="badge">32</span><span class="tag">자산 시장 접근법</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">㉠을 전제로 삼음으로써 가능해지는 설명으로 가장 적절한 것은?</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">외환의 수요와 공급을 수출입에 따른 외국 화폐의 증감이 아니라 투자자들이 어떤 자산을 보유하려 하는가의 결과로 설명할 수 있게 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">화폐가 이자와 배당금을 지급하는 금융 상품이라는 점을 근거로 환율의 변동을 예측할 수 있게 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">국제 수지가 영(0)이 되는 균형 수준에서 적정 환율이 결정된다는 설명이 가능해진다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">환율이 고정된 수준에서 유지되는 고정 환율제의 작동 원리를 설명할 수 있게 된다.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">자국 통화와 외국 통화의 교환 비율이 두 나라의 수출입 규모에 비례함을 보일 수 있게 된다.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">①</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>자산 시장 접근법(통화주의)은 환율을 ‘수출입 규모’가 아니라 ‘투자자들이 어떤 통화 표시 자산을 갖고 싶어 하는가’로 설명한다.</p></div><div class="part"><span class="lbl">해설</span><p>자산 구성 목적의 거래 규모가 수출입에 따른 외국 화폐의 증감보다 훨씬 크므로, 외환의 수요·공급을 자산 수요의 결과로 보는 것이다.</p></div><div class="trap"><b>조심!</b> ⑤(수출입 규모에 비례)와 ③(국제 수지 균형점)은 유량 접근법 쪽 설명이다. 모형을 바꿔 끼운 선지를 조심.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
-<article class="card" data-no="33" data-answer="4"><div class="chead"><span class="badge">33</span><span class="tag">모형의 성립 조건</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글을 읽은 학생의 반응으로 적절하지 않은 것은?</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">환율 상승이 자국 통화의 가치 하락을 뜻한다는 말은 환율을 어느 통화로 평가하여 표시하느냐를 전제로 한 말이겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">같은 경제 충격을 두고 예측이 엇갈리는 것은 경제학자들이 어떤 환율 결정 모형을 상정하느냐와도 관련이 있겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">먼델-플레밍 모형에서 재정 지출 확대가 환율에 미치는 영향은 그 나라의 자본 이동성이 어느 정도인지에 따라 달라지겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">통화주의 모형은 자산 구성을 위한 거래 규모가 수출입에 따른 외국 화폐의 증감보다 훨씬 크다고 보니까, 환율을 설명할 때 자산 시장을 중시하겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">내적 정합성을 갖춘 모형이라면 현실 경제와 맞지 않더라도 모형으로 선택되는 데 아무 문제가 없겠군.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">⑤</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>모형은 논리적으로 앞뒤가 맞아야 할 뿐 아니라 현실 경제를 설명할 수 있어야 선택된다. 내적 정합성만으로는 부족하다.</p></div><div class="part"><span class="lbl">해설</span><p>⑤처럼 생각하면 현실과 동떨어진 이론도 모두 채택된다는 뜻이 되어 틀린다. 모형은 현실에 대한 설명력까지 갖춰야 한다.</p></div><div class="trap"><b>조심!</b> 논리적 일관성(내적 정합성)과 현실 적합성을 같은 것으로 보는 것이 함정.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
-<article class="card" data-no="45" data-answer="0"><div class="chead"><span class="badge">45</span><span class="tag">통화량 증가 · 자본 유출</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글을 바탕으로 〈보기〉의 (가)~(다)에 들어갈 말을 바르게 짝지은 것은?</p><div class="box"><span class="bh">보기</span><p>먼델-플레밍 모형에서 경상 수지와 자본 수지가 모두 0인 국가가 자국 통화의 공급량을 늘리면, 국내 이자율이 (가) 하여 해외 투자의 수익률이 상대적으로 높아진다. 그 결과 자본 (나) 이 발생하여 자본 수지는 적자를 보이지만, 이 과정에서 환율이 상승하여 수출이 증가하므로 경상 수지는 (다) 를 기록하여 국제 수지는 균형을 이룬다.</p></div><p class="cap">선지는 (가) · (나) · (다) 순서</p><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">하락 · 유출 · 흑자</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">하락 · 유입 · 흑자</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">하락 · 유출 · 적자</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">상승 · 유입 · 흑자</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">상승 · 유출 · 적자</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">①</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>통화량 ↑ → 이자율 ↓ → 해외 투자 수익률이 상대적으로 높아짐 → 자본 유출(자본 수지 적자) → 환율 ↑ → 수출 ↑ → 경상 수지 흑자 → 국제 수지 균형.</p></div><div class="part"><span class="lbl">해설</span><p>국내 이자율이 하락하면 국내 자산의 수익률이 낮아져 자본이 해외로 나간다. 환율 상승이 수출을 늘려 경상 수지가 흑자가 되면서 자본 수지 적자를 상쇄한다.</p></div><div class="trap"><b>조심!</b> ‘이자율이 오르면 자본이 유출된다’고 뒤집어 외우면 ④·⑤로 간다. 이자율 ↓일 때 유출이다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>
-<article class="card" data-no="60" data-answer="4"><div class="chead"><span class="badge">60</span><span class="tag">자본 이동성 · 방향 불변</span><button class="pin" data-act="pin" type="button" aria-pressed="false">헷갈림</button></div><p class="stem">윗글을 바탕으로 〈보기〉를 이해한 내용으로 적절하지 않은 것은?</p><div class="box"><span class="bh">보기</span><p>자본 이동성이란 나라 사이의 이자율 차이에 자본이 얼마나 민감하게 반응하여 국경을 넘어 이동하는가를 뜻한다. 자본 이동이 완전히 자유로운 나라에서는 작은 이자율 차이에도 대규모 자본이 이동하지만, 자본 통제가 강한 나라에서는 이자율 차이가 커도 자본이 거의 움직이지 않는다.</p></div><ul class="choices"><li><button class="choice" data-act="pick" data-i="0" type="button"><span class="num">①</span><span class="txt">자본 통제가 강한 나라는 윗글에서 말한 낮은 수준의 자본 이동성을 가진 나라에 해당하겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="1" type="button"><span class="num">②</span><span class="txt">자본 이동이 완전히 자유로운 나라에서 재정 지출 확대로 이자율이 오르면 자본 수지 흑자 규모가 경상 수지 적자 규모를 상회하기 쉽겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="2" type="button"><span class="num">③</span><span class="txt">자본 통제가 강한 나라에서 재정 지출이 확대되면 외국 자본의 유입이 적어 외국 통화의 유출량이 유입량을 상회하겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="3" type="button"><span class="num">④</span><span class="txt">자본 이동이 자유로운 나라와 자본 통제가 강한 나라는 통화량 증가에 따른 환율 변화의 크기가 서로 다르게 나타나겠군.</span><span class="mark"></span></button></li><li><button class="choice" data-act="pick" data-i="4" type="button"><span class="num">⑤</span><span class="txt">자본 통제가 강한 나라에서는 통화량이 늘어도 자본이 거의 움직이지 않으므로 환율은 통화량 증가 이전과 같은 수준에 머물겠군.</span><span class="mark"></span></button></li></ul><div class="ans"><div class="ansTop"><span>정답</span><span class="big">⑤</span></div><div class="ansBody"><div class="part"><span class="lbl">핵심</span><p>자본 통제가 강하면 환율이 ‘덜’ 오를 뿐, 통화량이 늘면 환율은 오른다. 원래 수준에 머물지 않는다.</p></div><div class="part"><span class="lbl">해설</span><p>자본 이동성이 낮으면 자본 유출이 작아 상승 폭이 작을 뿐, 이자율 하락 → 수입 물가·경상 수지 악화 경로로 환율은 여전히 상승한다. 크기만 다르고 방향은 같다.</p></div><div class="trap"><b>조심!</b> 24번·45번과 같은 뿌리다. ‘자본 이동성이 낮다’를 ‘환율이 안 변한다’로 읽으면 틀린다.</div></div><div class="ansBottom"><button class="mini" data-act="again" type="button">이 문제 다시 풀기</button></div></div><button class="toggle" data-act="reveal" type="button">해설 접기</button></article>  </main>
+  ${p.ox&&p.ox.length?`<section>
+    <div class="sec-head"><h3>O/X로 뒤집히는 문장</h3><span>한 단어만 바꿔서 낸다</span></div>
+    <div class="card"><div class="oxlist">${p.ox.map(o=>`<div class="oxrow">
+      <span class="oxmark ${o.ox==='X'?'x':'o'}">${o.ox}</span>
+      <span><span class="say">${o.say}</span><span class="why">${o.why}</span></span></div>`).join('')}</div></div>
+  </section>`:''}
 
-  <div class="empty" id="empty">아직 ‘헷갈림’으로 표시한 문제가 없어요.<br>카드 오른쪽 <b>헷갈림</b>을 누르면 여기에 모여요.</div>
+  <section>
+    <div class="sec-head"><h3>오답 함정 노트</h3><span>읽으면서 적립</span></div>
+    <div class="bar2">
+      <div class="bar">
+        <button class="chip" aria-pressed="${state.filter==='all'}" data-f="all">전체 ${total}</button>
+        <button class="chip" aria-pressed="${state.filter==='again'}" data-f="again">다시 볼 ${total-done}</button>
+        <button class="chip" aria-pressed="${state.filter==='done'}" data-f="done">이해함 ${done}</button>
+      </div>
+      <div class="prog"><i style="width:${total?Math.round(done/total*100):0}%"></i></div>
+    </div>
+    <div id="notes">${list.map((it,idx)=>noteCard(p,it)).join('') || `<div class="card empty">해당하는 문제가 없어요.</div>`}</div>
+  </section>
 
   <footer>
-    <div>영파여고 기말 대비 · 환율 모형 오답 8문항</div>
-    <button id="resetAll" type="button">기록(체크·채점) 모두 지우기</button>
-  </footer>
-</div>
-<script>
-(function(){
-  "use strict";
-  var K_PIN = "fxnote.pin.v1", K_PICK = "fxnote.pick.v1";
-  var pinned = {}, picks = {};
+    ${esc(p.title)} · 정리한 날 ${esc(p.made||'')}<br>
+    체크는 이 기기에만 저장됩니다 (서버 전송 없음)
+    <div><button id="reset">이 지문 체크 초기화</button></div>
+  </footer>`;
 
-  try{
-    var a = JSON.parse(localStorage.getItem(K_PIN) || "{}");
-    if (a && typeof a === "object") pinned = a;
-    var b = JSON.parse(localStorage.getItem(K_PICK) || "{}");
-    if (b && typeof b === "object") picks = b;
-  }catch(e){}
-
-  function save(){
-    try{
-      localStorage.setItem(K_PIN, JSON.stringify(pinned));
-      localStorage.setItem(K_PICK, JSON.stringify(picks));
-    }catch(e){}
-  }
-
-  var cards = [].slice.call(document.querySelectorAll(".card"));
-  var list = document.getElementById("list");
-  var empty = document.getElementById("empty");
-  var pinCountEl = document.getElementById("pinCount");
-  var statEl = document.getElementById("stat");
-  var fAll = document.getElementById("f-all");
-  var fPin = document.getElementById("f-pin");
-  var btnAll = document.getElementById("btnAll");
-  var filter = "all";
-  var nojs = document.getElementById("nojs");
-  function hideNojs(){ if (nojs) nojs.style.display = "none"; }
-
-  function no(c){ return parseInt(c.getAttribute("data-no"), 10); }
-  function ansIdx(c){ return parseInt(c.getAttribute("data-answer"), 10); }
-
-  function paint(c){
-    var n = no(c), pick = picks[n], answered = (typeof pick === "number");
-    var right = ansIdx(c);
-    var btns = c.querySelectorAll(".choice");
-    for (var i = 0; i < btns.length; i++){
-      var b = btns[i], mk = b.querySelector(".mark");
-      b.classList.remove("ok", "no");
-      mk.textContent = "";
-      if (answered){
-        b.disabled = true;
-        if (i === right){ b.classList.add("ok"); mk.textContent = "정답"; }
-        else if (i === pick){ b.classList.add("no"); mk.textContent = "내 선택"; }
-      } else {
-        b.disabled = false;
-      }
-    }
-  }
-
-  function revealCard(c, on){
-    var ans = c.querySelector(".ans");
-    var tg = c.querySelector(".toggle");
-    if (on){ ans.classList.add("open"); ans.removeAttribute("hidden"); }
-    else { ans.classList.remove("open"); }
-    tg.textContent = on ? "해설 접기" : "정답·해설 보기";
-  }
-
-  function isOpen(c){ return c.querySelector(".ans").classList.contains("open"); }
-
-  function stats(){
-    var ok = 0, bad = 0;
-    cards.forEach(function(c){
-      var p = picks[no(c)];
-      if (typeof p === "number"){
-        if (p === ansIdx(c)) ok++; else bad++;
-      }
-    });
-    statEl.innerHTML = "정답 <b>" + ok + "</b> · 오답 <i>" + bad + "</i>";
-  }
-
-  function pinState(){
-    var n = 0;
-    cards.forEach(function(c){
-      var on = !!pinned[no(c)];
-      var p = c.querySelector(".pin");
-      c.classList.toggle("pinned", on);
-      p.setAttribute("aria-pressed", on ? "true" : "false");
-      p.textContent = on ? "★ 헷갈림" : "헷갈림";
-      if (on) n++;
-    });
-    pinCountEl.textContent = String(n);
-  }
-
-  function applyFilter(){
-    var shown = 0;
-    cards.forEach(function(c){
-      var show = (filter === "all") || !!pinned[no(c)];
-      c.classList.toggle("off", !show);
-      if (show) shown++;
-    });
-    empty.classList.toggle("show", shown === 0);
-    fAll.setAttribute("aria-pressed", filter === "all" ? "true" : "false");
-    fPin.setAttribute("aria-pressed", filter === "pin" ? "true" : "false");
-  }
-
-  function visibleAnyOpen(){
-    var any = false;
-    cards.forEach(function(c){
-      if (c.classList.contains("off")) return;
-      if (isOpen(c)) any = true;
-    });
-    return any;
-  }
-
-  function syncBtn(){
-    btnAll.textContent = visibleAnyOpen() ? "정답·해설 모두 가리기" : "정답·해설 모두 보기";
-  }
-
-  list.addEventListener("click", function(e){
-    var t = e.target.closest ? e.target.closest("button") : null;
-    if (!t) return;
-    var c = t.closest(".card");
-    if (!c) return;
-    var n = no(c), act = t.getAttribute("data-act");
-
-    if (act === "pin"){
-      if (pinned[n]) delete pinned[n]; else pinned[n] = true;
-      save(); pinState(); applyFilter(); syncBtn();
-      return;
-    }
-    if (act === "pick"){
-      if (typeof picks[n] === "number") return;
-      picks[n] = parseInt(t.getAttribute("data-i"), 10);
-      save(); paint(c); stats(); revealCard(c, true); syncBtn();
-      return;
-    }
-    if (act === "reveal"){
-      revealCard(c, !isOpen(c));
-      syncBtn();
-      return;
-    }
-    if (act === "again"){
-      delete picks[n];
-      save(); paint(c); stats(); syncBtn();
-      c.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
+  const notes = document.getElementById('notes');
+  notes.querySelectorAll('.note-h').forEach(h=>h.addEventListener('click',e=>{
+    if(e.target.closest('.tick')) return;
+    const b = h.parentElement.querySelector('.note-b');
+    b.hidden = !b.hidden;
+  }));
+  notes.querySelectorAll('.tick').forEach(t=>t.addEventListener('click',e=>{
+    e.stopPropagation();
+    const k = t.dataset.k;
+    state.checks[k] = !state.checks[k];
+    if(!state.checks[k]) delete state.checks[k];
+    save(); render();
+  }));
+  app.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{ state.filter=c.dataset.f; save(); render(); }));
+  const rs = document.getElementById('reset');
+  if(rs) rs.addEventListener('click',()=>{
+    p.items.forEach(i=>delete state.checks[key(p,i)]);
+    save(); render();
   });
+}
 
-  fAll.addEventListener("click", function(){ filter = "all"; applyFilter(); syncBtn(); });
-  fPin.addEventListener("click", function(){ filter = "pin"; applyFilter(); syncBtn(); });
+function key(p,it){ return p.id + '#' + it.no; }
 
-  btnAll.addEventListener("click", function(){
-    var open = visibleAnyOpen();
-    cards.forEach(function(c){ revealCard(c, !open); });
-    btnAll.textContent = open ? "정답·해설 모두 보기" : "정답·해설 모두 가리기";
-  });
+function noteCard(p,it){
+  const k = key(p,it);
+  const on = !!state.checks[k];
+  return `<article class="card note" data-k="${esc(k)}">
+    <div class="note-h">
+      <span class="num">${esc(it.no)}</span>
+      ${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}
+      <span class="when">${esc(it.what)}</span>
+      <button class="tick" aria-pressed="${on}" data-k="${esc(k)}" title="이해 완료">${on?'✓':'○'}</button>
+    </div>
+    <div class="note-b"${on?'':''}>
+      ${it.core?`<div class="core">${it.core}</div>`:''}
+      ${(it.trap)?`<div class="trap">
+        <div class="tr bad"><span class="lab">✗ 이렇게 읽으면 함정</span><span class="txt">${it.trap.wrong}</span></div>
+        <div class="tr good"><span class="lab">✓ 지문은 이렇게</span><span class="txt">${it.trap.right}</span></div>
+      </div>`:''}
+      ${it.picks&&it.picks.length?`<div class="picks">${it.picks.map(pk=>`<div class="pick ${pk.s}">
+        <span class="p">${esc(pk.l)}</span><span class="pt">${pk.t}</span></div>`).join('')}</div>`:''}
+      ${it.ans?`<div class="ansline">정답 <b>${esc(it.ans)}</b>${it.answhy?` · ${esc(it.answhy)}`:''}</div>`:''}
+      ${it.bogi?`<details class="bogi"><summary>${esc(it.bogi.title||'참고: <보기> 적용 포인트')}</summary><div class="bd">${it.bogi.body}</div></details>`:''}
+    </div>
+  </article>`;
+}
 
-  document.getElementById("resetAll").addEventListener("click", function(){
-    if (!window.confirm("체크한 ‘헷갈림’과 채점 기록을 모두 지울까요?")) return;
-    pinned = {}; picks = {}; save();
-    cards.forEach(function(c){ paint(c); revealCard(c, false); });
-    pinState(); stats(); applyFilter(); syncBtn();
-  });
-
-  try{
-    cards.forEach(function(c){ paint(c); revealCard(c, false); });
-    pinState(); stats(); applyFilter(); syncBtn();
-    hideNojs();
-  }catch(err){
-    // 스크립트가 실패하면 정답·해설이 그대로 보이도록 되돌린다.
-    document.documentElement.className = document.documentElement.className.replace(/\bjs\b/g, "");
-    if (nojs) nojs.style.display = "block";
-  }
-})();
+const h = (location.hash||'').replace('#','');
+if(h && PASSAGES.some(p=>p.id===h)) state.tab = h;
+if(!state.tab) state.tab = PASSAGES[0].id;
+render();
 </script>
 </body>
 </html>

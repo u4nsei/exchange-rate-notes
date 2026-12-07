@@ -1,3 +1,10 @@
-# 환율 모형 오답노트
+# 독서 오답 정리 노트
 
-경제(환율 모형) 기말 대비 오답 8문항 정리. GitHub Pages: https://u4nsei.github.io/exchange-rate-notes/
+국어 독서 기말 대비 — 5개 지문의 핵심 구조와 오답 함정을 눈으로 읽으며 정리하는 노트.
+GitHub Pages: https://u4nsei.github.io/exchange-rate-notes/
+
+- 환율 모형 (먼델-플레밍 · 통화주의)
+- 물권과 물권 변동
+- 건축물의 규모를 정하는 법적 기준
+- 라캉의 욕망 이론
+- 홉스의 정신의 담론 · 헤일스의 인지
