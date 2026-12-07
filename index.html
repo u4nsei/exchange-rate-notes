@@ -23,7 +23,7 @@
     --line:#2b3037; --line2:#23272d;
     --accent:#9bb9ff; --accent-soft:#1c2536; --accent-ink:#d3e0ff;
     --bad:#8b929c; --good-bg:#151c1a; --good-line:#2b3a35;
-    --r:#ff8a80; --b:#82b1ff; --g:#6ee7a8; --y:rgba(254,240,138,.32); --yline:rgba(254,240,138,.5);
+    --r:#ff8a80; --b:#82b1ff; --g:#6ee7a8; --y:rgba(253,224,71,.42); --yline:rgba(253,224,71,.6);
   }
 }
 html{background:var(--bg); -webkit-text-size-adjust:100%}
@@ -76,6 +76,10 @@ section{margin:54px 0 0}
 .kb{color:var(--b);font-weight:700}
 .kg{color:var(--g);font-weight:600}
 mark{background:linear-gradient(180deg,transparent 52%, var(--y) 52%);color:inherit;font-weight:750;padding:0 2px;border-radius:2px}
+
+@media (prefers-color-scheme: dark){
+  mark{color:#ffffff}
+}
 
 /* flow */
 .flowcap{margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
