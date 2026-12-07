@@ -81,6 +81,7 @@ td b,th b{font-weight:750;color:var(--ink)}
   tbody td{display:block;padding:1px 0;border:none;font-size:15.5px;line-height:1.55}
   tbody td + td{margin-top:4px;padding-left:10px;border-left:2px solid var(--line2)}
   tbody td::before{content:attr(data-label);display:inline;margin-right:5px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+  table.nolab tbody td::before{display:none}
 }
 
 /* principles */
@@ -224,6 +225,7 @@ const PASSAGES = [
     {t:"층수", key:true}
   ],
   table: {
+    labels: false,
     head: ["", "기준", "숫자"],
     rows: [
       ["대지", "건축 가능한 토지", "도로에 <b>2m</b> 이상 접함"],
@@ -371,7 +373,7 @@ function render(){
   <section>
     <div class="step"><span class="n">1</span><h3>핵심 개념 한눈에</h3></div>
     ${p.flow?`<div class="flow">${p.flow.map((f,i)=>`${i?'<span class="ar">→</span>':''}<span class="s${f.key?' key':''}">${f.t}</span>`).join('')}</div>`:''}
-    ${p.table?`<table>
+    ${p.table?`<table${p.table.labels===false?' class="nolab"':''}>
       <thead><tr>${p.table.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
       <tbody>${p.table.rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<th>${c}</th>`:`<td data-label="${p.table.head[i]||''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
     </table>`:''}
