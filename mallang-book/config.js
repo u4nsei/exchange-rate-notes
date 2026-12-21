@@ -37,7 +37,7 @@ window.MALLANG_BOOK_CONFIG = {
   // --- 이벤트 정보 (임시 설정) ---
   dateLabel: "2026년 12월 24일 (목) · 송학제",
   eventDate: "2026-12-24",
-  locationLabel: "추후 공지",
+  locationLabel: "공용6실",
   slotMinutes: 30,
   capacity: 12,
   slots: [
