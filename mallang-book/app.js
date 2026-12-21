@@ -905,7 +905,7 @@
   function smsMessage(slot, party) {
     var n = parseInt(party, 10);
     var partyText = (isFinite(n) && n >= 2) ? ('(' + n + '명)') : '';
-    return '[말랑학개론] 곧 예약하신 ' + slot + ' 타임' + partyText + '이에요! 5분 전까지 부스로 와 주세요.';
+    return '[말랑학개론] 곧 예약하신 ' + slot + ' 타임' + partyText + '이에요! 5분 전까지 공용6실 부스로 와 주세요.';
   }
 
   function smsHref(phones, slot, party) {
