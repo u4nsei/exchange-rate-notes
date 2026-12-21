@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>말랑학개론 · 부스 예약 | 영파여고 교육탐구부 EDV</title>
+<meta name="description" content="영파여고 교육탐구부 EDV 말랑학개론 부스 체험 예약 — 시간대별 남은 자리를 확인하고 미리 예약해요.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%2318181B'/%3E%3Crect%20x='24'%20y='28'%20width='52'%20height='46'%20rx='9'%20fill='none'%20stroke='%23fff'%20stroke-width='7'/%3E%3Cpath%20d='M24%2044h52M38%2022v12M62%2022v12'%20stroke='%23fff'%20stroke-width='7'%20stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="previewBar" class="preview-bar" hidden></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1 class="brand-title">말랑학개론</h1>
+      <p class="brand-sub">영파여고 교육탐구부 EDV · 예약</p>
+    </div>
+    <button type="button" class="mypage-btn" id="openMyBtn">내 예약</button>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- 이벤트 안내 -->
+  <section class="event-card" aria-label="운영 안내">
+    <dl class="event-rows">
+      <div class="event-row">
+        <dt>일시</dt>
+        <dd id="eventDateText">2026년 12월 24일 (목) · 송학제</dd>
+      </div>
+      <div class="event-row">
+        <dt>운영</dt>
+        <dd id="eventTimeText">08:40 – 12:00 · 20분 간격 · 한 타임 12명</dd>
+      </div>
+      <div class="event-row">
+        <dt>장소</dt>
+        <dd id="eventLocationText">추후 공지</dd>
+      </div>
+    </dl>
+    <p class="event-notice">※ 시간·장소는 변경될 수 있어요</p>
+  </section>
+
+  <!-- 지금 입장 중 배너 (운영진이 선택하면 표시) -->
+  <div id="nowBanner" class="now-banner" hidden>
+    <span class="now-dot" aria-hidden="true"></span>
+    <span id="nowBannerText"></span>
+  </div>
+
+  <!-- 시간표 -->
+  <div class="section-head">
+    <h2>시간 선택</h2>
+    <span class="section-meta" id="leftSummary"></span>
+  </div>
+  <p class="grid-error" id="gridError" role="alert" hidden></p>
+  <div id="slotGrid" class="slot-grid" role="list" aria-label="시간대별 예약 현황"></div>
+  <p class="legend" aria-hidden="true">
+    <span><i class="legend-dot is-used"></i>예약된 자리</span>
+    <span><i class="legend-dot"></i>남은 자리</span>
+  </p>
+
+  <footer class="footer">
+    <p class="footer-note">※ 시간·장소는 변경될 수 있어요</p>
+    <p class="footer-org">영파여고 교육탐구부 EDV · 말랑학개론</p>
+    <button type="button" class="admin-link" id="openAdminBtn">운영진</button>
+  </footer>
+</main>
+
+<!-- ================= 예약 바텀시트 ================= -->
+<div id="sheetBackdrop" class="backdrop" hidden></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-handle" aria-hidden="true"></div>
+
+  <!-- 1) 예약 신청 폼 -->
+  <div id="viewForm" class="sheet-view" hidden>
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow">예약 신청</p>
+        <h2 class="sheet-title" id="sheetTitle"><span id="formSlotTime">10:40</span> 타임</h2>
+        <p class="sheet-sub" id="formSlotLeft">남은 자리 11 / 12</p>
+      </div>
+      <button type="button" class="icon-btn" data-close-sheet aria-label="닫기">✕</button>
+    </div>
+
+    <form id="reserveForm" novalidate>
+      <label class="field" for="inputStudent">
+        <span class="field-label">학번·이름 <em>필수</em></span>
+        <input id="inputStudent" name="student" type="text" inputmode="text" autocomplete="name"
+               maxlength="30" placeholder="예: 20101 오시온" enterkeyhint="next">
+      </label>
+      <label class="field" for="inputPhone">
+        <span class="field-label">전화번호 <em>필수</em></span>
+        <input id="inputPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel"
+               maxlength="13" placeholder="010-1234-5678" enterkeyhint="done">
+      </label>
+      <p class="privacy-note">예약 시간 알림 문자를 보내는 용도로만 사용하며, 행사 종료 후 삭제해요.</p>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <button type="submit" class="btn-primary" id="submitReserveBtn">예약하기</button>
+    </form>
+  </div>
+
+  <!-- 2) 예약 완료 -->
+  <div id="viewDone" class="sheet-view" hidden>
+    <div class="done-hero">
+      <div class="done-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+      </div>
+      <p class="eyebrow">예약 완료</p>
+      <h2 class="done-time" id="doneTime">10:40</h2>
+      <p class="done-msg">예약이 확정됐어요.</p>
+    </div>
+
+    <dl class="done-info">
+      <div class="done-row"><dt>예약 번호</dt><dd id="doneCode">ML-XXXXXX</dd></div>
+      <div class="done-row"><dt>예약자</dt><dd id="doneStudent">20101 오시온</dd></div>
+      <div class="done-row"><dt>부스 장소</dt><dd id="doneLocation">추후 공지</dd></div>
+    </dl>
+
+    <div class="callout">
+      <strong>“5분 전까지 와 주세요”</strong>
+      <span>예약 시간에 늦으면 자리가 다른 분께 넘어갈 수 있어요.</span>
+    </div>
+    <p class="tiny-note">※ 시간·장소는 변경될 수 있어요</p>
+
+    <div class="done-actions">
+      <button type="button" class="btn-secondary" id="doneIcsBtn">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+        휴대폰 캘린더에 추가 (.ics)
+      </button>
+      <button type="button" class="btn-primary" id="doneCloseBtn">확인</button>
+    </div>
+  </div>
+
+  <!-- 3) 내 예약 확인 -->
+  <div id="viewMy" class="sheet-view" hidden>
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow">내 예약</p>
+        <h2 class="sheet-title">내 예약 확인</h2>
+        <p class="sheet-sub">학번·이름 또는 전화번호로 조회해요.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close-sheet aria-label="닫기">✕</button>
+    </div>
+
+    <form id="myForm" class="my-form" novalidate>
+      <label class="sr-only" for="inputMyQuery">학번·이름 또는 전화번호</label>
+      <input id="inputMyQuery" type="text" autocomplete="off" maxlength="30"
+             placeholder="예: 20101 오시온 또는 010-1234-5678" enterkeyhint="search">
+      <button type="submit" class="btn-primary btn-inline" id="mySearchBtn">조회</button>
+    </form>
+    <p class="form-error" id="myError" role="alert" hidden></p>
+    <div id="myResults" class="my-results"></div>
+    <p class="my-empty" id="myEmpty" hidden>예약 내역이 없어요.<br>학번·이름은 띄어쓰기까지 똑같이 입력해 주세요.</p>
+  </div>
+</section>
+
+<!-- ================= 운영진 PIN ================= -->
+<div id="pinBackdrop" class="backdrop" hidden></div>
+<section id="pinModal" class="pin-modal" role="dialog" aria-modal="true" aria-labelledby="pinTitle" hidden>
+  <button type="button" class="icon-btn pin-close" id="pinCloseBtn" aria-label="닫기">✕</button>
+  <p class="eyebrow">운영진</p>
+  <h2 class="pin-title" id="pinTitle">운영진 확인</h2>
+  <p class="sheet-sub">PIN을 입력해 주세요.</p>
+  <form id="pinForm" novalidate>
+    <label class="sr-only" for="inputPin">운영진 PIN</label>
+    <input id="inputPin" class="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+    <p class="form-error" id="pinError" role="alert" hidden></p>
+    <button type="submit" class="btn-primary">확인</button>
+  </form>
+</section>
+
+<!-- ================= 운영진 화면 ================= -->
+<section id="adminPanel" class="admin-panel" role="dialog" aria-modal="true" aria-label="운영진 예약 현황" hidden>
+  <header class="admin-head">
+    <div class="admin-head-inner">
+      <div>
+        <p class="eyebrow">운영진</p>
+        <h2 class="admin-title">예약 현황</h2>
+      </div>
+      <div class="admin-head-actions">
+        <button type="button" class="mini-btn" id="adminRefreshBtn">새로고침</button>
+        <button type="button" class="icon-btn" id="adminCloseBtn" aria-label="닫기">✕</button>
+      </div>
+    </div>
+  </header>
+  <div class="admin-body">
+    <div class="admin-summary" id="adminSummary"></div>
+    <div class="admin-now">
+      <label for="nowSlotSelect">지금 입장 중인 타임 배너</label>
+      <select id="nowSlotSelect"></select>
+    </div>
+    <p class="admin-mode-note" id="adminModeNote"></p>
+    <div id="adminList"></div>
+    <p class="admin-sms-guide">
+      문자 버튼은 휴대폰 기본 문자 앱을 열어요. iPhone·Android 모두 호환되는
+      <code>sms:번호,번호?&amp;body=...</code> 형식을 써요. 자동으로 전송되지는 않으니
+      문자 앱에서 수신인·내용을 확인하고 전송 버튼을 눌러 주세요.
+    </p>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
