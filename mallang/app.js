@@ -219,6 +219,11 @@
       .map(toLocalRow);
     let trimmed = 0;
     while (list.length > LOCAL_MAX_POSTS) { list.pop(); trimmed++; }
+    if (!list.length) {
+      // 마지막 사진까지 지운 경우: 빈 목록을 저장해야 새로고침해도 되살아나지 않아요.
+      try { localStorage.setItem(LOCAL_KEY, '[]'); } catch (e) { /* 무시 */ }
+      return 0;
+    }
     while (list.length) {
       try {
         localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
