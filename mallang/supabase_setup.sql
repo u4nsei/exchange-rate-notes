@@ -14,7 +14,7 @@
 create table if not exists public.mallang_posts (
   id           uuid primary key default gen_random_uuid(),
   image_path   text not null,              -- Storage 'mallang-photos' 버킷 안 사진 경로 (예: 3f2c...jpg)
-  author       text,                       -- 학번·이름 또는 별명 (예: 20223 차주하) — 선택
+  author       text,                       -- 학번·이름 (예: 20101 김민지) — 선택
   mallang_name text,                       -- 말랑이 이름 (예: 민트 찹쌀떡, 꾹꾹이) — 선택
   caption      text,                       -- 한줄 소개 — 선택
   likes        integer not null default 0, -- 하트(좋아요) 수
@@ -34,12 +34,14 @@ grant select, insert on public.mallang_posts to anon, authenticated;
 alter table public.mallang_posts enable row level security;
 
 drop policy if exists "mallang_posts public read" on public.mallang_posts;
-create policy "mallang_posts public read"
+drop policy if exists mallang_posts_public_read on public.mallang_posts;
+create policy mallang_posts_public_read
   on public.mallang_posts for select
   using (true);
 
 drop policy if exists "mallang_posts public insert" on public.mallang_posts;
-create policy "mallang_posts public insert"
+drop policy if exists mallang_posts_public_insert on public.mallang_posts;
+create policy mallang_posts_public_insert
   on public.mallang_posts for insert
   with check (
     char_length(coalesce(author, ''))          <= 30
@@ -76,13 +78,14 @@ on conflict (id) do update
       file_size_limit    = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
+-- public 버킷은 공개 URL(/storage/v1/object/public/mallang-photos/...) 로 바로 읽히므로
+-- select 정책은 두지 않아요. (select 정책이 있으면 버킷 파일 목록까지 열람돼요)
 drop policy if exists "mallang-photos public read" on storage.objects;
-create policy "mallang-photos public read"
-  on storage.objects for select
-  using (bucket_id = 'mallang-photos');
+drop policy if exists mallang_photos_public_read on storage.objects;
 
 drop policy if exists "mallang-photos public upload" on storage.objects;
-create policy "mallang-photos public upload"
+drop policy if exists mallang_photos_public_upload on storage.objects;
+create policy mallang_photos_public_upload
   on storage.objects for insert
   with check (bucket_id = 'mallang-photos');
 
