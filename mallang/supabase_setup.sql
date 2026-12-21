@@ -14,7 +14,7 @@
 create table if not exists public.mallang_posts (
   id           uuid primary key default gen_random_uuid(),
   image_path   text not null,              -- Storage 'mallang-photos' 버킷 안 사진 경로 (예: 3f2c...jpg)
-  author       text,                       -- 학번·이름 (예: 20101 김민지) — 선택
+  author       text,                       -- 학번·이름 (예: 20101 오시온) — 선택
   mallang_name text,                       -- 말랑이 이름 (예: 민트 찹쌀떡, 꾹꾹이) — 선택
   caption      text,                       -- 한줄 소개 — 선택
   likes        integer not null default 0, -- 하트(좋아요) 수
@@ -78,10 +78,14 @@ on conflict (id) do update
       file_size_limit    = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
--- public 버킷은 공개 URL(/storage/v1/object/public/mallang-photos/...) 로 바로 읽히므로
--- select 정책은 두지 않아요. (select 정책이 있으면 버킷 파일 목록까지 열람돼요)
+-- 공개 URL(/storage/v1/object/public/mallang-photos/...) 로 사진을 읽고,
+-- 업로드(insert) 시 반환되는 행을 읽으려면 select 정책이 함께 있어야 해요.
+-- (대시보드에 "버킷 파일 목록 열람 가능" 안내가 뜨지만, 사진 주소는 어차피 공개 게시판용이에요)
 drop policy if exists "mallang-photos public read" on storage.objects;
 drop policy if exists mallang_photos_public_read on storage.objects;
+create policy mallang_photos_public_read
+  on storage.objects for select
+  using (bucket_id = 'mallang-photos');
 
 drop policy if exists "mallang-photos public upload" on storage.objects;
 drop policy if exists mallang_photos_public_upload on storage.objects;
