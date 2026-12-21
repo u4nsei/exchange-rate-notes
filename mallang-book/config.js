@@ -27,8 +27,8 @@
  */
 window.MALLANG_BOOK_CONFIG = {
   // --- Supabase (비워 두면 미리보기 모드) ---
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://kpwfslawtleiugcsndyo.supabase.co",
+  supabaseAnonKey: "sb_publishable_ghZz7mq0B_GPRkVZKGJdRg_U3VPjVrx",
   table: "mallang_reservations",
 
   // --- 운영진 PIN ---
