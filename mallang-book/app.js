@@ -12,7 +12,7 @@
   var TABLE = String(CFG.table || 'mallang_reservations');
   var ADMIN_PIN = String(CFG.adminPin == null ? '' : CFG.adminPin).trim();
   var EVENT_DATE = String(CFG.eventDate || '').trim();
-  var SLOT_MINUTES = Number(CFG.slotMinutes) > 0 ? Math.floor(Number(CFG.slotMinutes)) : 20;
+  var SLOT_MINUTES = Number(CFG.slotMinutes) > 0 ? Math.floor(Number(CFG.slotMinutes)) : 30;
   var LOCATION = String(CFG.locationLabel || '추후 공지');
   var DATE_LABEL = String(CFG.dateLabel || '');
   var SUPABASE_URL = String(CFG.supabaseUrl || '').trim().replace(/\/+$/, '');

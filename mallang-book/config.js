@@ -38,18 +38,15 @@ window.MALLANG_BOOK_CONFIG = {
   dateLabel: "2026년 12월 24일 (목) · 송학제",
   eventDate: "2026-12-24",
   locationLabel: "추후 공지",
-  slotMinutes: 20,
+  slotMinutes: 30,
   capacity: 12,
   slots: [
     "08:40",
-    "09:00",
-    "09:20",
+    "09:10",
     "09:40",
-    "10:00",
-    "10:20",
+    "10:10",
     "10:40",
-    "11:00",
-    "11:20",
+    "11:10",
     "11:40"
   ]
 };
