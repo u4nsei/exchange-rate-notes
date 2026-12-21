@@ -8,7 +8,8 @@
  * 2) Supabase 를 연결하면 즉시 "실시간 공유 모드"로 바뀌어요.
  *    a. https://supabase.com 에서 새 프로젝트를 만들어요.
  *    b. SQL Editor 에 supabase_setup.sql 내용을 통째로 붙여넣고 Run!
- *    c. Project Settings → API 에서 Project URL 과 anon public key 를 복사해 아래에 붙여넣어요.
+ *    c. Project Settings → API Keys 에서 Publishable key 를 복사해 아래에 붙여넣어요.
+ *       (supabaseUrl 은 https://<프로젝트ref>.supabase.co)
  *    (SDK 없이 순수 fetch 로 Storage 업로드 + Postgres REST 조회·좋아요를 호출해요)
  *
  * 3) adminPin (선택)
@@ -18,8 +19,8 @@
  *      (가장 안전한 삭제는 Supabase 대시보드에서 직접 지우는 것이에요!)
  */
 window.MALLANG_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://kpwfslawtleiugcsndyo.supabase.co",
+  supabaseAnonKey: "sb_publishable_ghZz7mq0B_GPRkVZKGJdRg_U3VPjVrx",
   bucket: "mallang-photos",
   table: "mallang_posts",
   adminPin: ""

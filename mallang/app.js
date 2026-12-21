@@ -41,6 +41,7 @@
   const state = {
     posts: [],
     sort: 'new',            // 'new' | 'popular'
+    view: 'grid',           // 'grid' | 'feed'
     admin: false,
     uploadOpen: false,
     lightboxId: null,
@@ -71,7 +72,8 @@
       'inputAuthor', 'inputMallangName', 'inputCaption', 'formError', 'submitBtn', 'submitLabel',
       'lightbox', 'lightboxCount', 'lightboxClose', 'lightboxPrev', 'lightboxNext',
       'lightboxStage', 'lightboxImg', 'lightboxName', 'lightboxCaption', 'lightboxAuthor',
-      'lightboxTime', 'lightboxLike', 'lightboxDelete', 'toast'
+      'lightboxTime', 'lightboxLike', 'lightboxDelete', 'lightboxLikesText', 'toast',
+      'statsPosts', 'statsLikes', 'statsPeople'
     ].forEach(function (id) { el[id] = $(id); });
   }
 
@@ -327,10 +329,37 @@
     });
   }
 
+  function updateStats() {
+    const posts = state.posts;
+    const likes = posts.reduce(function (sum, p) { return sum + (Number(p.likes) || 0); }, 0);
+    const people = new Set();
+    posts.forEach(function (p) {
+      const a = String(p.author || '').trim().toLowerCase();
+      if (a) people.add(a);
+    });
+    if (el.statsPosts) el.statsPosts.textContent = String(posts.length);
+    if (el.statsLikes) el.statsLikes.textContent = String(likes);
+    if (el.statsPeople) el.statsPeople.textContent = String(people.size);
+  }
+
+  function syncView() {
+    document.querySelectorAll('.view-btn[data-view]').forEach(function (btn) {
+      const on = btn.dataset.view === state.view;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (el.gallery) {
+      el.gallery.classList.toggle('is-grid', state.view === 'grid');
+      el.gallery.classList.toggle('is-feed', state.view === 'feed');
+    }
+  }
+
   function renderGallery(opts) {
     opts = opts || {};
     const posts = sortedPosts();
-    el.postCount.textContent = String(state.posts.length);
+    if (el.postCount) el.postCount.textContent = String(state.posts.length);
+    updateStats();
+    syncView();
     el.gallery.textContent = '';
 
     const hasPosts = posts.length > 0;
@@ -346,14 +375,25 @@
     el.gallery.appendChild(frag);
   }
 
+  function buildDeleteBtn(post) {
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'card-del';
+    del.dataset.delId = post.id;
+    del.setAttribute('aria-label', displayName(post) + ' 삭제');
+    del.textContent = '✕';
+    return del;
+  }
+
   function buildCard(post) {
     const liked = isLiked(post.id);
+    const likes = Number(post.likes) || 0;
 
     const card = document.createElement('article');
     card.className = 'card';
     card.dataset.id = post.id;
 
-    /* 사진 (누르면 라이트박스) */
+    /* 사진 (누르면 게시물 모달) */
     const photoBtn = document.createElement('button');
     photoBtn.type = 'button';
     photoBtn.className = 'card-photo';
@@ -365,41 +405,53 @@
     img.decoding = 'async';
     photoBtn.appendChild(img);
 
-    /* 본문: 말랑이 이름(크게) → 한줄 소개 → 학번·이름 / 시간 + 하트 */
-    const body = document.createElement('div');
-    body.className = 'card-body';
+    /* --- 그리드 타일: 사진만 꽉 차게 (+ 호버 하트 수) --- */
+    if (state.view === 'grid') {
+      const overlay = document.createElement('div');
+      overlay.className = 'tile-overlay';
+      overlay.setAttribute('aria-hidden', 'true');
+      const heart = document.createElement('span');
+      heart.className = 'heart';
+      heart.textContent = '♥';
+      const cnt = document.createElement('span');
+      cnt.textContent = String(likes);
+      overlay.appendChild(heart);
+      overlay.appendChild(cnt);
+      card.appendChild(photoBtn);
+      card.appendChild(overlay);
+      if (state.admin) card.appendChild(buildDeleteBtn(post));
+      return card;
+    }
 
+    /* --- 피드 카드: 인스타그램 게시물 그대로 --- */
+    const head = document.createElement('header');
+    head.className = 'card-head';
+    const avatar = document.createElement('div');
+    avatar.className = 'card-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = 'EDV';
+    const headText = document.createElement('div');
+    headText.className = 'card-head-text';
     const name = document.createElement('p');
     name.className = 'card-name';
     name.textContent = displayName(post);
-    body.appendChild(name);
-
-    if (post.caption) {
-      const cap = document.createElement('p');
-      cap.className = 'card-caption';
-      cap.textContent = post.caption;
-      body.appendChild(cap);
-    }
-
-    const meta = document.createElement('div');
-    meta.className = 'card-meta';
-
-    const by = document.createElement('div');
-    by.className = 'card-by';
-
     const author = document.createElement('span');
     author.className = 'card-author' + (String(post.author || '').trim() ? '' : ' is-muted');
     author.textContent = displayAuthor(post);
-
+    headText.appendChild(name);
+    headText.appendChild(author);
     const time = document.createElement('time');
     time.className = 'card-time';
     time.dateTime = post.created_at;
     time.dataset.ts = post.created_at;
     time.title = fullTime(post.created_at);
     time.textContent = relativeTime(post.created_at);
+    head.appendChild(avatar);
+    head.appendChild(headText);
+    head.appendChild(time);
 
-    by.appendChild(author);
-    by.appendChild(time);
+    const body = document.createElement('div');
+    body.className = 'card-body';
 
     const likeBtn = document.createElement('button');
     likeBtn.type = 'button';
@@ -410,26 +462,30 @@
     likeBtn.appendChild(document.createTextNode(liked ? '♥ ' : '♡ '));
     const cnt = document.createElement('span');
     cnt.className = 'like-count';
-    cnt.textContent = String(Number(post.likes) || 0);
+    cnt.textContent = String(likes);
     likeBtn.appendChild(cnt);
+    body.appendChild(likeBtn);
 
-    meta.appendChild(by);
-    meta.appendChild(likeBtn);
-    body.appendChild(meta);
+    const likesLine = document.createElement('p');
+    likesLine.className = 'likes-line';
+    likesLine.dataset.likesId = post.id;
+    likesLine.textContent = '좋아요 ' + likes + '개';
+    body.appendChild(likesLine);
 
+    if (post.caption) {
+      const cap = document.createElement('p');
+      cap.className = 'card-caption';
+      cap.dataset.name = displayName(post);
+      cap.textContent = post.caption;
+      body.appendChild(cap);
+    }
+
+    card.appendChild(head);
     card.appendChild(photoBtn);
     card.appendChild(body);
 
     /* 관리자 모드일 때만 삭제 버튼 */
-    if (state.admin) {
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'card-del';
-      del.dataset.delId = post.id;
-      del.setAttribute('aria-label', displayName(post) + ' 삭제');
-      del.textContent = '✕';
-      card.appendChild(del);
-    }
+    if (state.admin) card.appendChild(buildDeleteBtn(post));
 
     return card;
   }
@@ -461,6 +517,19 @@
       if (btn.dataset.likeId === post.id) applyLikeToButton(btn, liked, post.likes);
     });
     if (state.lightboxId === post.id) applyLikeToButton(el.lightboxLike, liked, post.likes);
+    const likes = Number(post.likes) || 0;
+    document.querySelectorAll('.likes-line[data-likes-id]').forEach(function (line) {
+      if (line.dataset.likesId === post.id) line.textContent = '좋아요 ' + likes + '개';
+    });
+    document.querySelectorAll('.gallery .card[data-id]').forEach(function (card) {
+      if (card.dataset.id !== post.id) return;
+      const ov = card.querySelector('.tile-overlay span:last-child');
+      if (ov) ov.textContent = String(likes);
+    });
+    if (state.lightboxId === post.id && el.lightboxLikesText) {
+      el.lightboxLikesText.textContent = '좋아요 ' + likes + '개';
+    }
+    updateStats();
   }
 
   /* ============================================================
@@ -666,7 +735,7 @@
 
   function updateSubmitUI() {
     el.submitBtn.disabled = state.uploading || !state.pendingBlob;
-    el.submitLabel.textContent = state.uploading ? '⏳ 올리는 중...' : '🚀 말랑이 올리기';
+    el.submitLabel.textContent = state.uploading ? '올리는 중...' : '말랑이 올리기';
   }
 
   function setPickerBusy(busy) {
@@ -869,6 +938,7 @@
 
     el.lightboxLike.dataset.likeId = post.id;
     applyLikeToButton(el.lightboxLike, isLiked(post.id), post.likes);
+    if (el.lightboxLikesText) el.lightboxLikesText.textContent = '좋아요 ' + (Number(post.likes) || 0) + '개';
 
     const multi = posts.length > 1;
     el.lightboxPrev.hidden = !multi;
@@ -1111,6 +1181,15 @@
       });
     });
 
+    document.querySelectorAll('.view-btn[data-view]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.view === btn.dataset.view) return;
+        state.view = btn.dataset.view;
+        syncView();
+        renderGallery();
+      });
+    });
+
     el.refreshBtn.addEventListener('click', function () { loadPosts({ manual: true }); });
     el.retryBtn.addEventListener('click', function () { loadPosts({}); });
     el.gallery.addEventListener('click', onGalleryClick);
@@ -1134,7 +1213,7 @@
     el.lightboxLike.addEventListener('click', function () { if (state.lightboxId) handleLike(state.lightboxId); });
     el.lightboxDelete.addEventListener('click', function () { if (state.lightboxId) deletePost(state.lightboxId); });
     el.lightbox.addEventListener('click', function (e) {
-      if (e.target === el.lightbox || e.target === el.lightboxStage) closeLightbox();
+      if (e.target === el.lightbox) closeLightbox();
     });
 
     /* 라이트박스 좌우 스와이프 */
@@ -1180,6 +1259,8 @@
     initShare();
     bindEvents();
     syncTabs();
+    syncView();
+    updateStats();
     loadPosts({});
 
     if (IS_REMOTE) {
