@@ -9,6 +9,7 @@
   var CFG = window.MALLANG_BOOK_CONFIG || {};
   var SLOTS = Array.isArray(CFG.slots) ? CFG.slots.slice() : [];
   var CAPACITY = Number(CFG.capacity) > 0 ? Math.floor(Number(CFG.capacity)) : 12;
+  var MAX_PARTY = 12; // 한 예약당 최대 인원 (남은 자리와 무관하게 12명 상한)
   var TABLE = String(CFG.table || 'mallang_reservations');
   var ADMIN_PIN = String(CFG.adminPin == null ? '' : CFG.adminPin).trim();
   var EVENT_DATE = String(CFG.eventDate || '').trim();
@@ -51,10 +52,18 @@
     reserveForm: $('#reserveForm'),
     inputStudent: $('#inputStudent'),
     inputPhone: $('#inputPhone'),
+    inputParty: $('#inputParty'),
+    partyMinusBtn: $('#partyMinusBtn'),
+    partyPlusBtn: $('#partyPlusBtn'),
+    partyValue: $('#partyValue'),
+    partyHint: $('#partyHint'),
     formError: $('#formError'),
     submitReserveBtn: $('#submitReserveBtn'),
 
     doneTime: $('#doneTime'),
+    doneParty: $('#doneParty'),
+    doneMsg: $('#doneMsg'),
+    donePartyText: $('#donePartyText'),
     doneCode: $('#doneCode'),
     doneStudent: $('#doneStudent'),
     doneLocation: $('#doneLocation'),
@@ -86,8 +95,9 @@
   };
 
   /* ---------- 상태 ---------- */
-  var reservations = [];      // [{id, code, slot, student, phone, created_at}]
+  var reservations = [];      // [{id, code, slot, student, phone, party_size, created_at}]
   var currentSlot = null;     // 예약 폼에 열린 타임
+  var partySize = 1;          // 예약 폼에서 선택한 인원 (1 ~ Math.min(남은 자리, 12))
   var activeSheetView = null; // 'viewForm' | 'viewDone' | 'viewMy' | null
   var lastReservation = null; // 방금 만든 예약 (완료 화면 .ics 용)
   var mySearched = false;
@@ -219,6 +229,12 @@
   }
 
   /* ---------- 데이터 ---------- */
+  function normalizePartySize(value) {
+    var n = parseInt(value, 10);
+    if (!isFinite(n) || n < 1) return 1;
+    return Math.min(MAX_PARTY, Math.floor(n));
+  }
+
   function normalizeRow(row) {
     if (!row || typeof row !== 'object') return null;
     var slot = String(row.slot == null ? '' : row.slot);
@@ -231,6 +247,7 @@
       slot: slot,
       student: student,
       phone: phone,
+      party_size: normalizePartySize(row.party_size),
       created_at: row.created_at ? String(row.created_at) : new Date().toISOString()
     };
   }
@@ -280,7 +297,7 @@
 
   function fetchAll() {
     if (!LIVE) return Promise.resolve(localRows());
-    return api(TABLE + '?select=id,code,slot,student,phone,created_at&order=created_at.asc')
+    return api(TABLE + '?select=id,code,slot,student,phone,party_size,created_at&order=created_at.asc')
       .then(function (rows) { return Array.isArray(rows) ? rows : []; });
   }
 
@@ -309,23 +326,28 @@
     });
   }
 
-  function countBySlot() {
+  function seatCount(r) {
+    return normalizePartySize(r && r.party_size);
+  }
+
+  // 타임별 "사용 자리 수" = 예약 건수가 아니라 sum(party_size)
+  function seatsBySlot() {
     var map = Object.create(null);
     reservations.forEach(function (r) {
-      map[r.slot] = (map[r.slot] || 0) + 1;
+      map[r.slot] = (map[r.slot] || 0) + seatCount(r);
     });
     return map;
   }
 
   function remainingFor(slot) {
-    return Math.max(0, CAPACITY - (countBySlot()[slot] || 0));
+    return Math.max(0, CAPACITY - (seatsBySlot()[slot] || 0));
   }
 
   function slotIndex(slot) { return SLOTS.indexOf(slot); }
 
   /* ---------- 시간표 렌더 ---------- */
   function renderSlots() {
-    var counts = countBySlot();
+    var counts = seatsBySlot();
     var totalCap = SLOTS.length * CAPACITY;
     var totalUsed = 0;
 
@@ -412,11 +434,29 @@
     el.formError.hidden = false;
   }
 
+  function updatePartyUI() {
+    var left = currentSlot ? remainingFor(currentSlot) : 0;
+    var maxParty = Math.min(left, MAX_PARTY);
+    if (left < 1) maxParty = 1;
+
+    if (partySize > maxParty) partySize = maxParty;
+    if (partySize < 1) partySize = 1;
+
+    el.partyValue.textContent = partySize + '명';
+    if (el.inputParty) el.inputParty.value = String(partySize);
+    el.partyMinusBtn.disabled = left < 1 || partySize <= 1;
+    el.partyPlusBtn.disabled = left < 1 || partySize >= maxParty;
+    el.partyHint.textContent = left > 0
+      ? ('남은 자리 ' + maxParty + '명까지 예약할 수 있어요')
+      : '남은 자리가 없어 예약할 수 없어요';
+  }
+
   function updateFormSlotInfo() {
     if (!currentSlot) return;
     var left = remainingFor(currentSlot);
     el.formSlotTime.textContent = currentSlot;
     el.formSlotLeft.textContent = left > 0 ? ('남은 자리 ' + left + ' / ' + CAPACITY) : '마감된 타임이에요';
+    updatePartyUI();
     if (left <= 0 && activeSheetView === 'viewForm') {
       el.submitReserveBtn.disabled = true;
       showFormError('이 타임은 방금 마감됐어요. 다른 타임을 선택해 주세요.');
@@ -434,6 +474,7 @@
       return;
     }
     currentSlot = slot;
+    partySize = 1;
     el.reserveForm.reset();
     el.inputPhone.value = '';
     clearFormError();
@@ -474,11 +515,21 @@
       return;
     }
 
-    // 최신 현황으로 한 번 더 확인
-    var used = countBySlot()[currentSlot] || 0;
+    var party = normalizePartySize(partySize);
+
+    // 최신 현황으로 한 번 더 확인 (사용 자리 수 = sum(party_size))
+    var used = seatsBySlot()[currentSlot] || 0;
     if (used >= CAPACITY) {
       showFormError('아쉽게도 이 타임은 방금 마감됐어요. 다른 타임을 선택해 주세요.');
       updateFormSlotInfo();
+      refresh({ silent: true });
+      return;
+    }
+    if (used + party > CAPACITY) {
+      var leftNow = Math.max(0, CAPACITY - used);
+      partySize = Math.max(1, Math.min(partySize, leftNow));
+      updatePartyUI();
+      showFormError('남은 자리 ' + leftNow + '명까지만 예약할 수 있어요. 인원을 다시 선택해 주세요.');
       refresh({ silent: true });
       return;
     }
@@ -503,7 +554,8 @@
           p_slot: slot,
           p_student: student,
           p_phone: digits,
-          p_capacity: CAPACITY
+          p_capacity: CAPACITY,
+          p_party_size: party
         })
       }).then(function (out) {
         var created = Array.isArray(out) ? out[0] : out;
@@ -513,8 +565,9 @@
     } else {
       createPromise = new Promise(function (resolve, reject) {
         var rows = localRows();
-        var localUsed = rows.filter(function (r) { return String(r.slot) === slot; }).length;
-        if (localUsed >= CAPACITY) { reject(new Error('SLOT_FULL')); return; }
+        var localUsed = rows.filter(function (r) { return String(r.slot) === slot; })
+          .reduce(function (sum, r) { return sum + normalizePartySize(r.party_size); }, 0);
+        if (localUsed + party > CAPACITY) { reject(new Error('SLOT_FULL')); return; }
         var localDup = rows.some(function (r) {
           return String(r.slot) === slot && normKey(r.student) === normKey(student);
         });
@@ -526,6 +579,7 @@
           slot: slot,
           student: student,
           phone: digits,
+          party_size: party,
           created_at: new Date().toISOString()
         };
         rows.push(created);
@@ -563,7 +617,11 @@
   }
 
   function showDone(r) {
+    var n = normalizePartySize(r.party_size);
     el.doneTime.textContent = r.slot;
+    el.doneParty.textContent = n + '명';
+    el.donePartyText.textContent = n + '명';
+    el.doneMsg.textContent = n >= 2 ? (n + '명 예약이 확정됐어요.') : '예약이 확정됐어요.';
     el.doneCode.textContent = r.code || '-';
     el.doneStudent.textContent = r.student;
     el.doneLocation.textContent = LOCATION;
@@ -595,7 +653,8 @@
     };
 
     var summary = '말랑학개론 부스 체험 (' + r.slot + ')';
-    var description = '예약 번호 ' + (r.code || '-') + ' · 5분 전까지 와 주세요. ※ 시간·장소는 변경될 수 있어요.';
+    var partyN = normalizePartySize(r.party_size);
+    var description = '예약 번호 ' + (r.code || '-') + (partyN >= 2 ? ' · ' + partyN + '명' : '') + ' · 5분 전까지 와 주세요. ※ 시간·장소는 변경될 수 있어요.';
 
     var lines = [
       'BEGIN:VCALENDAR',
@@ -720,9 +779,13 @@
 
     el.myEmpty.hidden = true;
     el.myResults.innerHTML = hits.map(function (r) {
+      var n = normalizePartySize(r.party_size);
       return '<article class="res-card" data-id="' + esc(r.id) + '">' +
         '<div class="res-top">' +
-          '<span class="res-time">' + esc(r.slot) + '</span>' +
+          '<div class="res-top-left">' +
+            '<span class="res-time">' + esc(r.slot) + '</span>' +
+            '<span class="party-badge res-party">' + n + '명</span>' +
+          '</div>' +
           '<span class="res-code">' + esc(r.code || '') + '</span>' +
         '</div>' +
         '<p class="res-line"><b>' + esc(r.student) + '</b></p>' +
@@ -839,29 +902,28 @@
     if (el.sheet.hidden && el.pinModal.hidden) document.body.classList.remove('no-scroll');
   }
 
-  function smsMessage(slot) {
-    return '[말랑학개론] 곧 예약하신 ' + slot + ' 타임이에요! 5분 전까지 부스로 와 주세요.';
+  function smsMessage(slot, party) {
+    var n = parseInt(party, 10);
+    var partyText = (isFinite(n) && n >= 2) ? ('(' + n + '명)') : '';
+    return '[말랑학개론] 곧 예약하신 ' + slot + ' 타임' + partyText + '이에요! 5분 전까지 부스로 와 주세요.';
   }
 
-  function smsHref(phones, slot) {
-    return 'sms:' + phones.join(',') + '?&body=' + encodeURIComponent(smsMessage(slot));
+  function smsHref(phones, slot, party) {
+    return 'sms:' + phones.join(',') + '?&body=' + encodeURIComponent(smsMessage(slot, party));
   }
 
   function renderAdmin() {
-    var counts = countBySlot();
+    var seats = seatsBySlot();
     var totalCap = SLOTS.length * CAPACITY;
     var totalUsed = 0;
-    var closedCount = 0;
     SLOTS.forEach(function (s) {
-      var n = counts[s] || 0;
-      totalUsed += Math.min(CAPACITY, n);
-      if (n >= CAPACITY) closedCount++;
+      totalUsed += Math.min(CAPACITY, seats[s] || 0);
     });
 
     el.adminSummary.innerHTML =
-      '<div class="stat"><span>전체 예약</span><b>' + totalUsed + '</b></div>' +
+      '<div class="stat"><span>총 예약 인원</span><b>' + totalUsed + '</b></div>' +
       '<div class="stat"><span>남은 자리</span><b>' + Math.max(0, totalCap - totalUsed) + '</b></div>' +
-      '<div class="stat"><span>마감 타임</span><b>' + closedCount + '</b></div>';
+      '<div class="stat"><span>예약 건수</span><b>' + reservations.length + '</b></div>';
 
     var options = '<option value="">선택 안 함</option>';
     SLOTS.forEach(function (s) {
@@ -873,15 +935,16 @@
       var list = reservations.filter(function (r) { return r.slot === slot; }).sort(function (a, b) {
         return String(a.created_at).localeCompare(String(b.created_at));
       });
-      var used = list.length;
+      var used = list.reduce(function (sum, r) { return sum + seatCount(r); }, 0);
+      var usedShown = Math.min(CAPACITY, used);
       var full = used >= CAPACITY;
       var phones = list.map(function (r) { return onlyDigits(r.phone); }).filter(Boolean);
 
       var head = '<div class="admin-slot-head">' +
         '<div><span class="admin-slot-time">' + esc(slot) + '</span>' +
-        '<span class="admin-slot-count">' + used + ' / ' + CAPACITY + (full ? ' · 마감' : '') + '</span></div>' +
+        '<span class="admin-slot-count">' + usedShown + ' / ' + CAPACITY + (full ? ' · 마감' : '') + '</span></div>' +
         (phones.length
-          ? '<a class="btn-sms-all" href="' + esc(smsHref(phones, slot)) + '" data-sms-all="' + esc(slot) + '">전체 문자 보내기</a>'
+          ? '<a class="btn-sms-all" href="' + esc(smsHref(phones, slot, used)) + '" data-sms-all="' + esc(slot) + '">전체 문자 보내기</a>'
           : '<span class="btn-sms-all is-disabled">전체 문자 보내기</span>') +
       '</div>';
 
@@ -889,13 +952,14 @@
         return '<section class="admin-slot">' + head + '<p class="admin-empty">예약 없음</p></section>';
       }
 
-      var msg = smsMessage(slot);
       var cards = list.map(function (r) {
+        var n = seatCount(r);
+        var msg = smsMessage(slot, n);
         var oneHref = 'sms:' + onlyDigits(r.phone) + '?&body=' + encodeURIComponent(msg);
         var phoneText = formatPhone(r.phone);
         return '<article class="admin-res" data-id="' + esc(r.id) + '">' +
           '<div class="admin-res-top">' +
-            '<span class="admin-res-name">' + esc(r.student) + '</span>' +
+            '<span class="admin-res-name">' + esc(r.student) + ' <span class="admin-res-party">· ' + n + '명</span></span>' +
             '<span class="admin-res-code">' + esc(r.code || '') + '</span>' +
           '</div>' +
           '<div class="admin-res-sub">' +
@@ -1037,6 +1101,19 @@
       var digits = onlyDigits(el.inputPhone.value).slice(0, 11);
       var formatted = formatPhone(digits);
       if (el.inputPhone.value !== formatted) el.inputPhone.value = formatted;
+    });
+
+    // 인원 선택 스테퍼 (- / 1명 / +)
+    el.partyMinusBtn.addEventListener('click', function () {
+      if (!currentSlot) return;
+      if (partySize > 1) partySize--;
+      updatePartyUI();
+    });
+    el.partyPlusBtn.addEventListener('click', function () {
+      if (!currentSlot) return;
+      var maxParty = Math.min(remainingFor(currentSlot), MAX_PARTY);
+      if (partySize < maxParty) partySize++;
+      updatePartyUI();
     });
 
     // 예약 제출
