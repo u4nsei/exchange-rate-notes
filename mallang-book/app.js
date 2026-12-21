@@ -912,6 +912,17 @@
     return 'sms:' + phones.join(',') + '?&body=' + encodeURIComponent(smsMessage(slot, party));
   }
 
+  // 전체 문자용 인원: 한 타임 예약들이 모두 같은 인원이면 그 인원,
+  // 섞여 있으면(1명+3명 등) 모두에게 맞는 숫자가 없으므로 인원 문구를 생략(1)
+  function batchPartyFor(list) {
+    if (!list.length) return 1;
+    var first = seatCount(list[0]);
+    for (var i = 1; i < list.length; i++) {
+      if (seatCount(list[i]) !== first) return 1;
+    }
+    return first;
+  }
+
   function renderAdmin() {
     var seats = seatsBySlot();
     var totalCap = SLOTS.length * CAPACITY;
@@ -944,7 +955,7 @@
         '<div><span class="admin-slot-time">' + esc(slot) + '</span>' +
         '<span class="admin-slot-count">' + usedShown + ' / ' + CAPACITY + (full ? ' · 마감' : '') + '</span></div>' +
         (phones.length
-          ? '<a class="btn-sms-all" href="' + esc(smsHref(phones, slot, used)) + '" data-sms-all="' + esc(slot) + '">전체 문자 보내기</a>'
+          ? '<a class="btn-sms-all" href="' + esc(smsHref(phones, slot, batchPartyFor(list))) + '" data-sms-all="' + esc(slot) + '">전체 문자 보내기</a>'
           : '<span class="btn-sms-all is-disabled">전체 문자 보내기</span>') +
       '</div>';
 
