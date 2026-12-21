@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>말랑학개론 · 말랑이 자랑 게시판 | 영파여고 교육탐구부 EDV</title>
+<meta name="description" content="영파여고 송학제 말랑학개론 부스 — 내 말랑이 사진을 올리고 친구들의 말랑이를 구경하고 하트로 응원해요! (교육탐구부 EDV · @edv26_youngpa)">
+<meta name="theme-color" content="#FFE600">
+<meta property="og:title" content="말랑학개론 · 말랑이 자랑 게시판">
+<meta property="og:description" content="내 말랑이를 올리고 하트로 응원해요! 영파여고 교육탐구부 EDV · @edv26_youngpa">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23FFE600'/%3E%3Ccircle cx='50' cy='54' r='31' fill='%23111'/%3E%3Ccircle cx='40' cy='48' r='5' fill='%23FFE600'/%3E%3Ccircle cx='60' cy='48' r='5' fill='%23FFE600'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="previewBar" class="preview-bar" hidden>미리보기 중 · 저장소 연결 후 모든 친구와 공유돼요</div>
+
+<div class="page">
+
+  <!-- ================= 상단 헤더 (노란 전단지 감성) ================= -->
+  <header class="hero">
+    <h1 class="hero-logo">말랑학개론</h1>
+    <p class="hero-org-top">영파여고 교육탐구부 <strong>EDV</strong> · @edv26_youngpa</p>
+
+    <div class="hero-band-wrap">
+      <span class="burst burst-left" aria-hidden="true">급구</span>
+      <div class="hero-band">말랑이 자랑 게시판</div>
+      <span class="burst burst-right" aria-hidden="true">실시간</span>
+    </div>
+
+    <ul class="hero-points" aria-label="게시판에서 할 수 있는 것">
+      <li>내 말랑이 자랑하기</li>
+      <li>친구 말랑이 구경</li>
+      <li>하트로 응원하기</li>
+      <li>전학년 누구나 OK</li>
+    </ul>
+
+    <div class="hero-banner">
+      <span class="b-yellow">전학년 가능</span> / 선생님 우대
+    </div>
+
+    <ul class="hero-chips" aria-label="이용 안내">
+      <li>사진 1장이면 OK</li>
+      <li>학번·이름 선택 가능</li>
+      <li>하트로 인기순 정렬</li>
+      <li>얼굴 말고 말랑이!</li>
+    </ul>
+  </header>
+
+  <!-- ================= 큰 업로드 버튼 ================= -->
+  <section class="cta-wrap" aria-label="말랑이 올리기">
+    <button type="button" class="cta-main" data-open-upload>
+      <span class="cta-emoji" aria-hidden="true">📸</span> 내 말랑이 올리기
+    </button>
+    <p class="cta-sub">사진 고르고 한 줄 쓰면 끝 · 10초면 돼요!</p>
+  </section>
+
+  <!-- ================= 실시간 갤러리 ================= -->
+  <main class="board" aria-label="말랑이 갤러리">
+    <div class="board-head">
+      <div class="board-title-wrap">
+        <h2 class="board-title">말랑이 갤러리</h2>
+        <span class="count-pill" id="postCount" aria-label="올라온 말랑이 수">0</span>
+      </div>
+      <div class="board-tools">
+        <div class="tabs" role="tablist" aria-label="정렬 방식">
+          <button type="button" class="tab is-active" role="tab" aria-selected="true" data-sort="new">최신순</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sort="popular">인기순</button>
+        </div>
+        <button type="button" class="icon-btn" id="refreshBtn" aria-label="새로고침" title="새로고침">↻</button>
+      </div>
+    </div>
+
+    <div class="load-state" id="loadingState" hidden><span class="spinner" aria-hidden="true"></span> 말랑이 불러오는 중...</div>
+    <div class="load-state is-error" id="errorState" hidden>
+      앗, 갤러리를 불러오지 못했어요.
+      <button type="button" class="retry-btn" id="retryBtn">다시 시도</button>
+    </div>
+
+    <div class="gallery" id="gallery" aria-live="polite"></div>
+
+    <div class="empty" id="emptyState" hidden>
+      <div class="empty-emoji" aria-hidden="true">🫠</div>
+      <p class="empty-title">아직 올라온 말랑이가 없어요!</p>
+      <p class="empty-desc">첫 번째 말랑이를 자랑해 주세요.<br>사진 한 장이면 충분해요.</p>
+      <button type="button" class="cta-main is-small" data-open-upload>📸 내 말랑이 올리기</button>
+    </div>
+  </main>
+
+  <!-- ================= 부스 안내 / 주의사항 ================= -->
+  <section class="notice" aria-label="부스 안내와 주의사항">
+    <h3 class="notice-title">📢 부스 안내 · 꼭 읽어 주세요</h3>
+    <ul>
+      <li>다른 사람 얼굴이 나오지 않게 <strong>말랑이 위주로</strong> 찍어 주세요.</li>
+      <li>부적절한 사진은 운영진이 <strong>삭제할 수 있어요.</strong></li>
+      <li><span id="noticeStorageNote">올린 사진은 이 게시판 갤러리에 공개돼요.</span></li>
+      <li>학번·이름은 <strong>선택</strong>이에요. 별명으로 적어도 OK!</li>
+    </ul>
+  </section>
+
+  <!-- ================= 공유 (QR용 심플 안내) ================= -->
+  <section class="share" aria-label="친구에게 공유">
+    <div class="share-text">
+      <strong>🔗 친구에게 공유하기</strong>
+      <span class="share-url" id="shareUrl"></span>
+    </div>
+    <button type="button" class="share-btn" id="shareBtn">링크 복사</button>
+  </section>
+
+  <!-- ================= 푸터 ================= -->
+  <footer class="footer">
+    <p>영파여고 교육탐구부 <strong>EDV</strong> · @edv26_youngpa</p>
+    <p class="footer-sub">말랑학개론 · 말랑이 자랑 게시판</p>
+    <button type="button" class="admin-link" id="adminBtn" hidden>관리자</button>
+  </footer>
+</div>
+
+<!-- ================= 우하단 플로팅 + 올리기 ================= -->
+<button type="button" class="fab" data-open-upload aria-label="말랑이 올리기">＋ 올리기</button>
+
+<!-- ================= 업로드 시트(모달) ================= -->
+<div class="sheet-backdrop" id="uploadBackdrop" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="sheetTitle">📸 내 말랑이 올리기</h2>
+      <button type="button" class="sheet-close" id="sheetClose" aria-label="닫기">✕</button>
+    </header>
+
+    <form class="sheet-body" id="uploadForm" novalidate>
+      <div class="photo-zone" id="photoZone">
+        <div class="photo-empty" id="photoEmpty">
+          <span class="photo-empty-emoji" aria-hidden="true">🟡</span>
+          <p>사진을 고르거나 카메라로 찍어 주세요</p>
+        </div>
+        <img class="photo-preview" id="photoPreview" alt="선택한 말랑이 사진 미리보기" hidden>
+      </div>
+
+      <div class="photo-btns">
+        <button type="button" class="btn-photo" id="pickAlbumBtn">📁 사진 고르기</button>
+        <button type="button" class="btn-photo" id="pickCameraBtn">📷 카메라로 찍기</button>
+      </div>
+      <input type="file" id="fileAlbum" accept="image/*" hidden>
+      <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
+
+      <div class="field">
+        <label for="inputAuthor">학번·이름 <span class="opt">(선택)</span></label>
+        <input type="text" id="inputAuthor" name="author" maxlength="20" placeholder="예: 20223 차주하 (또는 별명)" autocomplete="off" enterkeyhint="next">
+      </div>
+
+      <div class="field">
+        <label for="inputMallangName">말랑이 이름 <span class="opt">(선택)</span></label>
+        <input type="text" id="inputMallangName" name="mallang_name" maxlength="20" placeholder="예: 민트 찹쌀떡, 꾹꾹이" autocomplete="off" enterkeyhint="next">
+      </div>
+
+      <div class="field">
+        <label for="inputCaption">한줄 소개 <span class="opt">(선택)</span></label>
+        <input type="text" id="inputCaption" name="caption" maxlength="40" placeholder="예: 쭉 늘어나요, 만지면 말랑말랑" autocomplete="off" enterkeyhint="done">
+      </div>
+
+      <p class="form-note">다른 사람 얼굴이 나오지 않게 말랑이 위주로 찍어 주세요 · 부적절한 사진은 삭제될 수 있어요</p>
+
+      <p class="form-error" id="formError" role="alert" hidden></p>
+
+      <button type="submit" class="btn-submit" id="submitBtn" disabled>
+        <span id="submitLabel">🚀 말랑이 올리기</span>
+      </button>
+    </form>
+  </section>
+</div>
+
+<!-- ================= 라이트박스(크게 보기) ================= -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <div class="lightbox-top">
+    <span class="lightbox-count" id="lightboxCount">1 / 1</span>
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="닫기">✕</button>
+  </div>
+  <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="이전 사진">‹</button>
+  <div class="lightbox-stage" id="lightboxStage">
+    <img class="lightbox-img" id="lightboxImg" alt="">
+  </div>
+  <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="다음 사진">›</button>
+  <div class="lightbox-info">
+    <p class="lightbox-name" id="lightboxName"></p>
+    <p class="lightbox-caption" id="lightboxCaption" hidden></p>
+    <div class="lightbox-meta">
+      <span id="lightboxAuthor"></span>
+      <span class="dot" aria-hidden="true">·</span>
+      <time id="lightboxTime"></time>
+    </div>
+    <div class="lightbox-actions">
+      <button type="button" class="like-btn big" id="lightboxLike" aria-pressed="false" aria-label="하트 보내기">♡ <span class="like-count">0</span></button>
+      <button type="button" class="delete-btn" id="lightboxDelete" hidden>🗑 삭제</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
