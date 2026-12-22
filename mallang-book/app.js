@@ -9,7 +9,8 @@
   var CFG = window.MALLANG_BOOK_CONFIG || {};
   var SLOTS = Array.isArray(CFG.slots) ? CFG.slots.slice() : [];
   var CAPACITY = Number(CFG.capacity) > 0 ? Math.floor(Number(CFG.capacity)) : 12;
-  var MAX_PARTY = 12; // 한 예약당 최대 인원 (남은 자리와 무관하게 12명 상한)
+  var SLOT_CAPACITIES = (CFG.slotCapacities && typeof CFG.slotCapacities === 'object') ? CFG.slotCapacities : {};
+  var MAX_PARTY = 12; // 한 예약당 최대 인원 (DB 제약 party_size <= 12, 남은 자리와 무관하게 12명 상한)
   var TABLE = String(CFG.table || 'mallang_reservations');
   var ADMIN_PIN = String(CFG.adminPin == null ? '' : CFG.adminPin).trim();
   var EVENT_DATE = String(CFG.eventDate || '').trim();
@@ -212,7 +213,7 @@
     if (SLOTS.length) {
       var first = SLOTS[0];
       var lastEnd = addMinutes(SLOTS[SLOTS.length - 1], SLOT_MINUTES);
-      timeText = first + ' – ' + lastEnd + ' · ' + SLOT_MINUTES + '분 간격 · 한 타임 ' + CAPACITY + '명';
+      timeText = first + ' – ' + lastEnd + ' · ' + SLOT_MINUTES + '분 간격 · 총 ' + totalCapacity() + '자리';
     }
     el.eventTime.textContent = timeText;
 
@@ -339,8 +340,20 @@
     return map;
   }
 
+  // 타임별 정원: config.slotCapacities 에 값이 있으면 그 정원, 없으면 기본 capacity
+  function capacityFor(slot) {
+    var n = Number(SLOT_CAPACITIES[slot]);
+    return (isFinite(n) && Math.floor(n) > 0) ? Math.floor(n) : CAPACITY;
+  }
+
+  function totalCapacity() {
+    var sum = 0;
+    SLOTS.forEach(function (s) { sum += capacityFor(s); });
+    return sum;
+  }
+
   function remainingFor(slot) {
-    return Math.max(0, CAPACITY - (seatsBySlot()[slot] || 0));
+    return Math.max(0, capacityFor(slot) - (seatsBySlot()[slot] || 0));
   }
 
   function slotIndex(slot) { return SLOTS.indexOf(slot); }
@@ -348,17 +361,18 @@
   /* ---------- 시간표 렌더 ---------- */
   function renderSlots() {
     var counts = seatsBySlot();
-    var totalCap = SLOTS.length * CAPACITY;
+    var totalCap = totalCapacity();
     var totalUsed = 0;
 
     var html = SLOTS.map(function (slot) {
-      var used = Math.min(CAPACITY, counts[slot] || 0);
+      var cap = capacityFor(slot);
+      var used = Math.min(cap, counts[slot] || 0);
       totalUsed += used;
-      var left = Math.max(0, CAPACITY - used);
+      var left = Math.max(0, cap - used);
       var full = left <= 0;
 
       var dots = '';
-      for (var i = 0; i < CAPACITY; i++) {
+      for (var i = 0; i < cap; i++) {
         dots += '<span class="dot' + (i < used ? ' is-used' : '') + '"></span>';
       }
 
@@ -375,7 +389,7 @@
           '<span class="slot-time">' + esc(slot) + '</span>' +
           badge +
         '</span>' +
-        '<span class="slot-meta">남은 자리 <b>' + left + '</b> / ' + CAPACITY + '</span>' +
+        '<span class="slot-meta">남은 자리 <b>' + left + '</b> / ' + cap + '</span>' +
         '<span class="slot-dots" aria-hidden="true">' + dots + '</span>' +
       '</button>';
     }).join('');
@@ -455,7 +469,7 @@
     if (!currentSlot) return;
     var left = remainingFor(currentSlot);
     el.formSlotTime.textContent = currentSlot;
-    el.formSlotLeft.textContent = left > 0 ? ('남은 자리 ' + left + ' / ' + CAPACITY) : '마감된 타임이에요';
+    el.formSlotLeft.textContent = left > 0 ? ('남은 자리 ' + left + ' / ' + capacityFor(currentSlot)) : '마감된 타임이에요';
     updatePartyUI();
     if (left <= 0 && activeSheetView === 'viewForm') {
       el.submitReserveBtn.disabled = true;
@@ -518,15 +532,16 @@
     var party = normalizePartySize(partySize);
 
     // 최신 현황으로 한 번 더 확인 (사용 자리 수 = sum(party_size))
+    var cap = capacityFor(currentSlot);
     var used = seatsBySlot()[currentSlot] || 0;
-    if (used >= CAPACITY) {
+    if (used >= cap) {
       showFormError('아쉽게도 이 타임은 방금 마감됐어요. 다른 타임을 선택해 주세요.');
       updateFormSlotInfo();
       refresh({ silent: true });
       return;
     }
-    if (used + party > CAPACITY) {
-      var leftNow = Math.max(0, CAPACITY - used);
+    if (used + party > cap) {
+      var leftNow = Math.max(0, cap - used);
       partySize = Math.max(1, Math.min(partySize, leftNow));
       updatePartyUI();
       showFormError('남은 자리 ' + leftNow + '명까지만 예약할 수 있어요. 인원을 다시 선택해 주세요.');
@@ -554,7 +569,7 @@
           p_slot: slot,
           p_student: student,
           p_phone: digits,
-          p_capacity: CAPACITY,
+          p_capacity: capacityFor(slot),
           p_party_size: party
         })
       }).then(function (out) {
@@ -567,7 +582,7 @@
         var rows = localRows();
         var localUsed = rows.filter(function (r) { return String(r.slot) === slot; })
           .reduce(function (sum, r) { return sum + normalizePartySize(r.party_size); }, 0);
-        if (localUsed + party > CAPACITY) { reject(new Error('SLOT_FULL')); return; }
+        if (localUsed + party > capacityFor(slot)) { reject(new Error('SLOT_FULL')); return; }
         var localDup = rows.some(function (r) {
           return String(r.slot) === slot && normKey(r.student) === normKey(student);
         });
@@ -925,10 +940,10 @@
 
   function renderAdmin() {
     var seats = seatsBySlot();
-    var totalCap = SLOTS.length * CAPACITY;
+    var totalCap = totalCapacity();
     var totalUsed = 0;
     SLOTS.forEach(function (s) {
-      totalUsed += Math.min(CAPACITY, seats[s] || 0);
+      totalUsed += Math.min(capacityFor(s), seats[s] || 0);
     });
 
     el.adminSummary.innerHTML =
@@ -947,13 +962,14 @@
         return String(a.created_at).localeCompare(String(b.created_at));
       });
       var used = list.reduce(function (sum, r) { return sum + seatCount(r); }, 0);
-      var usedShown = Math.min(CAPACITY, used);
-      var full = used >= CAPACITY;
+      var cap = capacityFor(slot);
+      var usedShown = Math.min(cap, used);
+      var full = used >= cap;
       var phones = list.map(function (r) { return onlyDigits(r.phone); }).filter(Boolean);
 
       var head = '<div class="admin-slot-head">' +
         '<div><span class="admin-slot-time">' + esc(slot) + '</span>' +
-        '<span class="admin-slot-count">' + usedShown + ' / ' + CAPACITY + (full ? ' · 마감' : '') + '</span></div>' +
+        '<span class="admin-slot-count">' + usedShown + ' / ' + cap + (full ? ' · 마감' : '') + '</span></div>' +
         (phones.length
           ? '<a class="btn-sms-all" href="' + esc(smsHref(phones, slot, batchPartyFor(list))) + '" data-sms-all="' + esc(slot) + '">전체 문자 보내기</a>'
           : '<span class="btn-sms-all is-disabled">전체 문자 보내기</span>') +

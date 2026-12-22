@@ -8,7 +8,8 @@
  *    - eventDate    : 휴대폰 캘린더(.ics) 저장용 실제 날짜 (YYYY-MM-DD)
  *    - locationLabel: 부스 장소 (정해지면 "본관 1층 시청각실"처럼 바꾸기)
  *    - slots        : 운영 타임 목록 (여기 적은 순서대로 표시)
- *    - capacity     : 타임당 정원 (12자리)
+ *    - capacity     : 타임당 기본 정원 (12자리)
+ *    - slotCapacities: 타임별로 정원이 다를 때만 적기 (없으면 capacity 사용)
  *    - slotMinutes  : 한 타임 길이(분) — 캘린더 종료 시각 계산용
  *
  * 2) 운영진 PIN
@@ -38,15 +39,21 @@ window.MALLANG_BOOK_CONFIG = {
   dateLabel: "2026년 12월 24일 (목) · 송학제",
   eventDate: "2026-12-24",
   locationLabel: "공용6실",
-  slotMinutes: 30,
+  slotMinutes: 20,
   capacity: 12,
+  slotCapacities: {
+    "08:20": 13,
+    "11:00": 14
+  },
   slots: [
+    "08:20",
     "08:40",
-    "09:10",
+    "09:00",
+    "09:20",
     "09:40",
-    "10:10",
+    "10:00",
+    "10:20",
     "10:40",
-    "11:10",
-    "11:40"
+    "11:00"
   ]
 };
